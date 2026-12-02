@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:finrun:draft:evidence-block",
+  "title": "evidence-block draft",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "document_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "block_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "section_path": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "type": {
+      "enum": [
+        "heading",
+        "paragraph",
+        "table",
+        "footnote"
+      ]
+    },
+    "source_text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "dom_locator": {
+      "type": "string",
+      "minLength": 1
+    },
+    "neighbor_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "table_context": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "chunk_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "parse_status": {
+      "enum": [
+        "complete",
+        "partial",
+        "unresolved"
+      ]
+    },
+    "source_start": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "source_end": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "parent_locator": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "document_sha256",
+    "block_id",
+    "section_path",
+    "type",
+    "source_text",
+    "dom_locator",
+    "source_start",
+    "source_end",
+    "parent_locator",
+    "neighbor_ids",
+    "table_context",
+    "chunk_sha256",
+    "parse_status"
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "public_layout_references_only": true,
+  "private_material_uploaded": false,
+  "references": [
+    {
+      "title": "Microsoft Annual Report 2025",
+      "url": "https://www.microsoft.com/investor/reports/ar25/",
+      "inspection": "Official page read: shareholder opening plus financial review/MD&A/statements/notes navigation; borrow introduction and separation only."
+    },
+    {
+      "title": "CFA Institute 2025 winning written report",
+      "url": "https://www.cfainstitute.org/sites/default/files/docs/insights/events/research-challenge/rc-2025-winning-written-report-kozminski-university.pdf",
+      "inspection": "Official PDF text read; actual page 2 rendered with Poppler and visually inspected. Borrow summary and adjacent charts; do not copy dense layout, recommendations, valuation or forecasts."
+    },
+    {
+      "title": "FinRobot MSFT finished HTML report",
+      "url": "https://github.com/AI4Finance-Foundation/FinRobot/blob/63e1884a42ea7b729551a5424b4bd6a65af636e0/finrobot_equity/core/output/MSFT_Equity_Research_Report.html",
+      "inspection": "Actual HTML fetched via connected GitHub, not README claims. Includes thesis, financial analysis chart sections, repeated investment/valuation/news modules; only selected composition patterns considered. Numerical/causal assertions not independently validated."
+    }
+  ],
+  "failed_discovery": {
+    "url": "https://api.github.com/repos/AI4Finance-Foundation/FinRobot/contents/tutorials_advanced",
+    "status": 404,
+    "followup": "Pinned commit tree located actual output HTML; no inference that repo lacked finished reports."
+  },
+  "baseline_statistics": [
+    {
+      "market": "CN",
+      "original_markdown_characters": 100312,
+      "original_markdown_lines": 2311,
+      "reader_markdown_characters": 698
+    },
+    {
+      "market": "HK",
+      "original_markdown_characters": 97886,
+      "original_markdown_lines": 2312,
+      "reader_markdown_characters": 724
+    },
+    {
+      "market": "US",
+      "original_markdown_characters": 100656,
+      "original_markdown_lines": 2216,
+      "reader_markdown_characters": 682
+    }
+  ]
+}

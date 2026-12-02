@@ -1,0 +1,263 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:finrun:candidate-annotation.experimental.1",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": "candidate-annotations.experimental.1"
+    },
+    "status": {
+      "const": "agent_candidates_not_gold"
+    },
+    "items": {
+      "type": "array",
+      "minItems": 20,
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "properties": {
+          "question_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "question_zh": {
+            "type": "string",
+            "minLength": 1
+          },
+          "cik": {
+            "type": "string",
+            "pattern": "^[0-9]{10}$"
+          },
+          "ticker": {
+            "enum": [
+              "AAPL",
+              "MSFT"
+            ]
+          },
+          "periods": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          "candidate_answer_zh": {
+            "type": "string",
+            "minLength": 1
+          },
+          "answer_type": {
+            "enum": [
+              "numeric_and_comparison",
+              "disclosure_with_qualification",
+              "partly_unverified"
+            ]
+          },
+          "fiscal_period_intervals": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "object",
+              "required": [
+                "start",
+                "end"
+              ],
+              "properties": {
+                "start": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "end": {
+                  "type": "string",
+                  "format": "date"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "support_refs": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "limiting_refs": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required_evidence_sets": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "calculation": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "numeric_provenance": {
+            "enum": [
+              "program_decimal_existing_engine",
+              "company_disclosed_rounded",
+              "company_disclosure_as_reported"
+            ]
+          },
+          "scope": {
+            "type": "string",
+            "minLength": 1
+          },
+          "limitations": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "prohibited_inferences": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "evidence": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "evidence_id": {
+                  "type": "string",
+                  "pattern": "^ev-[0-9a-f]{64}$"
+                },
+                "accession": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "raw_sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "manifest_sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "official_url": {
+                  "type": "string",
+                  "pattern": "^https://www\\.sec\\.gov/Archives/"
+                },
+                "dom_xpath": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "source_text_sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "source_text_exact": {
+                  "type": "string"
+                },
+                "periods": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "roles": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "table_context": {
+                  "type": [
+                    "object",
+                    "null"
+                  ]
+                },
+                "inline_context": {
+                  "type": [
+                    "object",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "evidence_id",
+                "accession",
+                "raw_sha256",
+                "manifest_sha256",
+                "official_url",
+                "dom_xpath",
+                "source_text_sha256",
+                "source_text_exact",
+                "periods",
+                "roles",
+                "table_context",
+                "inline_context"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "annotation_origin": {
+            "const": "agent_candidate"
+          },
+          "human_review": {
+            "const": "pending"
+          }
+        },
+        "required": [
+          "question_id",
+          "question_zh",
+          "cik",
+          "ticker",
+          "periods",
+          "candidate_answer_zh",
+          "answer_type",
+          "fiscal_period_intervals",
+          "support_refs",
+          "limiting_refs",
+          "required_evidence_sets",
+          "calculation",
+          "numeric_provenance",
+          "scope",
+          "limitations",
+          "prohibited_inferences",
+          "evidence",
+          "annotation_origin",
+          "human_review"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "version",
+    "status",
+    "items"
+  ],
+  "additionalProperties": false
+}

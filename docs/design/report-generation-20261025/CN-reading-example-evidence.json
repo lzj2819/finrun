@@ -1,0 +1,272 @@
+{
+  "status": "design_only",
+  "source_json": "artifacts\\validation\\agent-a27-live-20261025T071316Z-b61cf3\\CN-report.json",
+  "source_json_sha256": "ba41bf8f4fffd8473d8ac7209245a6bbef81f9d905e5a6d3ad0609a1db853004",
+  "source_markdown": "artifacts\\validation\\agent-a27-live-20261025T071316Z-b61cf3\\CN-report.markdown",
+  "source_markdown_sha256": "439719b51c4bc10e7bff92cf548df5206aa05210808dcb994ba8bb5018630c17",
+  "a_evidence": [
+    {
+      "label": "E1",
+      "statement_id": "s_rev_07",
+      "question_id": "q_revenue_ttm_state",
+      "facts": [
+        {
+          "currency": "CNY",
+          "evidence_refs": [
+            "metric:6b9a5d25cbd2a2cf5dcbdeca9c4ca7b1c8367e0918adee047873ee540aee335c"
+          ],
+          "fact_id": "f_c3c60f97bdb15e0af02b",
+          "formula_id": "history-metrics.1.0:revenue_ttm",
+          "formula_text": "完整财年直接取原值；中期使用上年完整财年加当年累计减上年同阶段累计。依赖区间：2025-01-01..2025-06-30 / year_to_date / H1；2025-01-01..2025-12-31 / year_to_date / FY；2026-01-01..2026-06-30 / year_to_date / H1。",
+          "metric_ref": "2026-06-30:revenue_ttm",
+          "period_end": "2026-06-30",
+          "reason": null,
+          "semantic_hash": "7f2e9b145ae9484a1a3cb72b064a04d5856254de1a5eb655a312552dccb66e31",
+          "state": "available",
+          "unit": "native_currency_unit",
+          "value_decimal": "170152009062.43"
+        }
+      ]
+    },
+    {
+      "label": "E2",
+      "statement_id": "s_ocf_yoy_07",
+      "question_id": "q_ocf_ttm_yoy_sign",
+      "facts": [
+        {
+          "currency": "CNY",
+          "evidence_refs": [
+            "metric:b71d491dc43f80657754ff78c97e688cfb3582d887849af67690c1c311c292f2"
+          ],
+          "fact_id": "f_1e2fba112b6700300510",
+          "formula_id": "history-metrics.1.0:operating_cash_flow_ttm_yoy",
+          "formula_text": "当前滚动期间值与上一财年同阶段滚动期间值之差除以上一财年同阶段滚动期间值；分母必须为正。依赖区间：2025-01-01..2025-06-30 / year_to_date / H1；2026-01-01..2026-06-30 / year_to_date / H1。",
+          "metric_ref": "2026-06-30:operating_cash_flow_ttm_yoy",
+          "period_end": "2026-06-30",
+          "reason": null,
+          "semantic_hash": "e6b254ca10681663aed5eaa103edfaa30fa8481cb90acaab7a220688951a9678",
+          "state": "available",
+          "unit": "ratio",
+          "value_decimal": "0.726976599725"
+        }
+      ]
+    },
+    {
+      "label": "E3",
+      "statement_id": "s_gap_sign_07",
+      "question_id": "q_cashflow_gap_sign",
+      "facts": [
+        {
+          "currency": "CNY",
+          "evidence_refs": [
+            "metric:2c32410014298652c134e3f5c9d6503b768d43f71fcead2472340222a5be000e"
+          ],
+          "fact_id": "f_cc833b8f708efea2bae6",
+          "formula_id": "history-metrics.1.0:cashflow_profit_gap",
+          "formula_text": "所选原始期间经营现金流减合并净利润。依赖区间：2026-01-01..2026-06-30 / year_to_date / H1。",
+          "metric_ref": "2026-06-30:cashflow_profit_gap",
+          "period_end": "2026-06-30",
+          "reason": null,
+          "semantic_hash": "644a8a2cd9fd7b28b2d8c192028a4691652eab66ec2375217c162b2121245411",
+          "state": "available",
+          "unit": "native_currency_unit",
+          "value_decimal": "24657419552.28"
+        }
+      ]
+    },
+    {
+      "label": "E4",
+      "statement_id": "s_debt_ratio_07",
+      "question_id": "q_debt_ratio_state",
+      "facts": [
+        {
+          "currency": "CNY",
+          "evidence_refs": [
+            "metric:186aad58d7a20be92d22fe6dc5bdbbbde2abd2dc6e7853b1f787ac6ece15e998"
+          ],
+          "fact_id": "f_987d175ca1e8e9ac89ea",
+          "formula_id": "history-metrics.1.0:debt_ratio",
+          "formula_text": "所选原始期间 total_liabilities 除以 total_assets。依赖区间：None..2026-06-30 / instant / H1。",
+          "metric_ref": "2026-06-30:debt_ratio",
+          "period_end": "2026-06-30",
+          "reason": null,
+          "semantic_hash": "67afc87b16f1464e8a194f51de3c98db9eac48b35b6c9bde94be47282dfada73",
+          "state": "available",
+          "unit": "ratio",
+          "value_decimal": "0.151931121807"
+        }
+      ]
+    },
+    {
+      "label": "E5",
+      "statement_id": "s_current_ratio_06",
+      "question_id": "q_current_ratio_order",
+      "facts": [
+        {
+          "currency": "CNY",
+          "evidence_refs": [
+            "metric:7090d3a3832da57070865872f69a148bd63f7c40b800e88a478ee2ae662bbb0c"
+          ],
+          "fact_id": "f_eb91bb0ecb122fa85c1c",
+          "formula_id": "history-metrics.1.0:current_ratio",
+          "formula_text": "所选原始期间 current_assets 除以 current_liabilities。依赖区间：None..2026-03-31 / instant / Q1。",
+          "metric_ref": "2026-03-31:current_ratio",
+          "period_end": "2026-03-31",
+          "reason": null,
+          "semantic_hash": "3dd5a8b65d2fd8f52215136408a476bdcbbef38d6a92b190155a45a797e93f47",
+          "state": "available",
+          "unit": "ratio",
+          "value_decimal": "7.060728843772"
+        },
+        {
+          "currency": "CNY",
+          "evidence_refs": [
+            "metric:a93787ed0bbb6507ca4225331bff0f2bb6806200fb64f2b3e490f31feeae21be"
+          ],
+          "fact_id": "f_162426588f2eab81b496",
+          "formula_id": "history-metrics.1.0:current_ratio",
+          "formula_text": "所选原始期间 current_assets 除以 current_liabilities。依赖区间：None..2026-06-30 / instant / H1。",
+          "metric_ref": "2026-06-30:current_ratio",
+          "period_end": "2026-06-30",
+          "reason": null,
+          "semantic_hash": "6fdfaaf894443a007ae7dddf1af4df76c0a9dc4bae2dc531ef070b161405ee56",
+          "state": "available",
+          "unit": "ratio",
+          "value_decimal": "5.589543494308"
+        }
+      ]
+    }
+  ],
+  "a_all_references_accepted": true,
+  "b_design_values": [
+    {
+      "currency": "CNY",
+      "evidence_ids": [
+        "metric:20445207232527ca425022aa913162322ffd5d9f10c214d38aee2c695028a05d"
+      ],
+      "period_end": "2026-06-30",
+      "reason": null,
+      "state": "available",
+      "subject_id": "2026-06-30:revenue_ttm_yoy",
+      "unit": "ratio",
+      "value_decimal": "-0.046006019526"
+    },
+    {
+      "currency": "CNY",
+      "evidence_ids": [
+        "metric:c02cdcaff2afbca4e607bfdb31afab26fc63187043077f5031cbcf8482ed3cb5"
+      ],
+      "period_end": "2026-06-30",
+      "reason": null,
+      "state": "available",
+      "subject_id": "2026-06-30:parent_net_profit_ttm_yoy",
+      "unit": "ratio",
+      "value_decimal": "-0.094528998281"
+    },
+    {
+      "currency": "CNY",
+      "evidence_ids": [
+        "metric:2c32410014298652c134e3f5c9d6503b768d43f71fcead2472340222a5be000e"
+      ],
+      "period_end": "2026-06-30",
+      "reason": null,
+      "state": "available",
+      "subject_id": "2026-06-30:cashflow_profit_gap",
+      "unit": "native_currency_unit",
+      "value_decimal": "24657419552.28"
+    },
+    {
+      "currency": "CNY",
+      "evidence_ids": [
+        "metric:a595555648313fdbb74f6a1b0698a77e09a27492a06266d2900ac1e5f23d3107"
+      ],
+      "period_end": "2026-06-30",
+      "reason": null,
+      "state": "available",
+      "subject_id": "2026-06-30:cashflow_profit_coverage",
+      "unit": "ratio",
+      "value_decimal": "1.53564274513"
+    }
+  ],
+  "b_review_status": "not reviewed as these expressions; not a new model report",
+  "retained_original_markdown": "verbatim after ORIGINAL_2_7_MARKDOWN_START marker",
+  "a_verification_requests": [
+    {
+      "fact_ids": [
+        "f_03b33fa7e82874bd75ca"
+      ],
+      "missing_evidence": "missing_financial_field",
+      "question_id": "q_debt_availability",
+      "scope_id": "scope_4426350c837caec77b0e",
+      "text": "需要补充或核实对应财务字段。"
+    },
+    {
+      "fact_ids": [
+        "f_5893b4185dcce55d3522"
+      ],
+      "missing_evidence": "missing_financial_field",
+      "question_id": "q_debt_availability",
+      "scope_id": "scope_14a02c27815b85875f93",
+      "text": "需要补充或核实对应财务字段。"
+    },
+    {
+      "fact_ids": [
+        "f_573171d0f19408b01d6a"
+      ],
+      "missing_evidence": "missing_financial_field",
+      "question_id": "q_debt_availability",
+      "scope_id": "scope_bfe1833f1ab18460268f",
+      "text": "需要补充或核实对应财务字段。"
+    },
+    {
+      "fact_ids": [
+        "f_37b29e8631d32c1a43b8"
+      ],
+      "missing_evidence": "missing_financial_field",
+      "question_id": "q_debt_availability",
+      "scope_id": "scope_cd9d1943a77711a54497",
+      "text": "需要补充或核实对应财务字段。"
+    },
+    {
+      "fact_ids": [
+        "f_8e1b5955e87aa501bac4"
+      ],
+      "missing_evidence": "missing_financial_field",
+      "question_id": "q_debt_availability",
+      "scope_id": "scope_fd08d1a7ae2c115f4a35",
+      "text": "需要补充或核实对应财务字段。"
+    },
+    {
+      "fact_ids": [
+        "f_6fa285aa37c41205e08e"
+      ],
+      "missing_evidence": "missing_financial_field",
+      "question_id": "q_debt_availability",
+      "scope_id": "scope_5bd7c50b70e085ee59d7",
+      "text": "需要补充或核实对应财务字段。"
+    },
+    {
+      "fact_ids": [
+        "f_40c0154858d8f35c2f0f"
+      ],
+      "missing_evidence": "missing_financial_field",
+      "question_id": "q_debt_availability",
+      "scope_id": "scope_2b6e1dd78175532b31af",
+      "text": "需要补充或核实对应财务字段。"
+    },
+    {
+      "fact_ids": [
+        "f_5494bb56758a76a3e492"
+      ],
+      "missing_evidence": "missing_financial_field",
+      "question_id": "q_debt_availability",
+      "scope_id": "scope_f72589b5a8900d7c7f00",
+      "text": "需要补充或核实对应财务字段。"
+    }
+  ],
+  "draft_correction": {
+    "preserved_initial_draft": "docs\\design\\report-generation-20261025\\CN-report-reading-design-initial-draft.md",
+    "issue": "A preview initially expanded the verification scope from original 8 requests to all 12 unknown facts and added a period verification; corrected before proposal delivery",
+    "final_scope": "original 8 verification requests only; all 12 unknown facts remain disclosed; known incomparability is not a new verification request"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "source": "https://www.hsi.com.hk/static/uploads/contents/zh_cn/dl_centre/brochures/B_HSICSc.pdf",
+  "retrieved_on": "2026-10-20",
+  "policy_version": "hk-exact-industry-eligibility.1",
+  "notice": "Only classification identifiers/names are recorded; definitions and brochure are not redistributed. Exact matching of a source profile label does not assert independent HSI issuer verification.",
+  "financial": ["银行", "保险", "其他金融", "证券及经纪", "投资及资产管理", "信贷", "支付服务"],
+  "unconfirmed": ["地产", "房地产投资信托"],
+  "nonfinancial": ["石油及天然气", "煤炭", "黄金及贵金属", "一般金属及矿石", "原材料", "工业工程", "工用运输", "工用支援", "汽车", "家庭电器及用品", "纺织及服饰", "旅游及消闲设施", "媒体及娱乐", "支援服务", "专业零售", "食物饮品", "农业产品", "消费者主要零售商", "药品及生物科技", "其他医疗保健", "电讯", "公用事业", "建筑", "资讯科技器材", "软件服务", "半导体", "综合企业"]
+}

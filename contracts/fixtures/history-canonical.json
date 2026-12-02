@@ -1,0 +1,25 @@
+[
+  {
+    "value": {
+      "计数": 12,
+      "ok": true,
+      "empty": null,
+      "text": "中文<>& 😊\n"
+    },
+    "canonical": "{\"empty\":null,\"ok\":true,\"text\":\"中文<>& 😊\\n\",\"计数\":12}",
+    "sha256": "517c8398896981833a553a385fcfa2e43e799e2a4831b95c044135e51c3b3d8f"
+  },
+  {
+    "value": {
+      "nested": [
+        0,
+        -1,
+        {
+          "é": "\\quote\""
+        }
+      ]
+    },
+    "canonical": "{\"nested\":[0,-1,{\"é\":\"\\\\quote\\\"\"}]}",
+    "sha256": "0f7e280b204dfc2a08d44834c84578b24d120d4aed181d257425737834a187d3"
+  }
+]

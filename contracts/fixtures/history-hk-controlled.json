@@ -1,0 +1,267 @@
+{
+  "dataset": {
+    "acquisition": {},
+    "company": {
+      "code": "00005",
+      "exchange": "HK",
+      "market": "HK",
+      "name": "受控测试港股",
+      "sector_template": "001",
+      "source_company_id": "00005.HK"
+    },
+    "display_periods": [
+      "2026-06-30"
+    ],
+    "mapping_version": "sdk-native-seventeen.1",
+    "observed_at": "2026-10-20T00:00:00+00:00",
+    "periods": [
+      {
+        "accounting_standard": "国际会计准则",
+        "fields": {
+          "accounts_receivable": {
+            "amount_unit": "native_currency_unit",
+            "currency": null,
+            "missing_reason": "source_field_absent",
+            "period_basis": "instant",
+            "period_end": "2026-06-30",
+            "period_start": null,
+            "source_field": null,
+            "source_label": null,
+            "source_ref": null,
+            "value_decimal": null
+          },
+          "capital_expenditure": {
+            "amount_unit": "native_currency_unit",
+            "currency": null,
+            "missing_reason": "source_field_absent",
+            "period_basis": "duration",
+            "period_end": "2026-06-30",
+            "period_start": null,
+            "source_field": null,
+            "source_label": null,
+            "source_ref": null,
+            "value_decimal": null
+          },
+          "current_assets": {
+            "amount_unit": "native_currency_unit",
+            "currency": null,
+            "missing_reason": "source_field_absent",
+            "period_basis": "instant",
+            "period_end": "2026-06-30",
+            "period_start": null,
+            "source_field": null,
+            "source_label": null,
+            "source_ref": null,
+            "value_decimal": null
+          },
+          "current_liabilities": {
+            "amount_unit": "native_currency_unit",
+            "currency": null,
+            "missing_reason": "source_field_absent",
+            "period_basis": "instant",
+            "period_end": "2026-06-30",
+            "period_start": null,
+            "source_field": null,
+            "source_label": null,
+            "source_ref": null,
+            "value_decimal": null
+          },
+          "inventory": {
+            "amount_unit": "native_currency_unit",
+            "currency": null,
+            "missing_reason": "source_field_absent",
+            "period_basis": "instant",
+            "period_end": "2026-06-30",
+            "period_start": null,
+            "source_field": null,
+            "source_label": null,
+            "source_ref": null,
+            "value_decimal": null
+          },
+          "long_term_borrowings": {
+            "amount_unit": "native_currency_unit",
+            "currency": null,
+            "missing_reason": "source_field_absent",
+            "period_basis": "instant",
+            "period_end": "2026-06-30",
+            "period_start": null,
+            "source_field": null,
+            "source_label": null,
+            "source_ref": null,
+            "value_decimal": null
+          },
+          "monetary_funds": {
+            "amount_unit": "native_currency_unit",
+            "currency": null,
+            "missing_reason": "source_field_absent",
+            "period_basis": "instant",
+            "period_end": "2026-06-30",
+            "period_start": null,
+            "source_field": null,
+            "source_label": null,
+            "source_ref": null,
+            "value_decimal": null
+          },
+          "net_profit": {
+            "amount_unit": "native_currency_unit",
+            "currency": null,
+            "missing_reason": "source_field_absent",
+            "period_basis": "duration",
+            "period_end": "2026-06-30",
+            "period_start": null,
+            "source_field": null,
+            "source_label": null,
+            "source_ref": null,
+            "value_decimal": null
+          },
+          "noncurrent_liabilities_due_one_year": {
+            "amount_unit": "native_currency_unit",
+            "currency": null,
+            "missing_reason": "source_field_absent",
+            "period_basis": "instant",
+            "period_end": "2026-06-30",
+            "period_start": null,
+            "source_field": null,
+            "source_label": null,
+            "source_ref": null,
+            "value_decimal": null
+          },
+          "operating_cash_flow": {
+            "amount_unit": "native_currency_unit",
+            "currency": null,
+            "missing_reason": "source_field_absent",
+            "period_basis": "duration",
+            "period_end": "2026-06-30",
+            "period_start": null,
+            "source_field": null,
+            "source_label": null,
+            "source_ref": null,
+            "value_decimal": null
+          },
+          "operating_cost": {
+            "amount_unit": "native_currency_unit",
+            "currency": null,
+            "missing_reason": "source_field_absent",
+            "period_basis": "duration",
+            "period_end": "2026-06-30",
+            "period_start": null,
+            "source_field": null,
+            "source_label": null,
+            "source_ref": null,
+            "value_decimal": null
+          },
+          "parent_net_profit": {
+            "amount_unit": "native_currency_unit",
+            "currency": null,
+            "missing_reason": "source_field_absent",
+            "period_basis": "duration",
+            "period_end": "2026-06-30",
+            "period_start": null,
+            "source_field": null,
+            "source_label": null,
+            "source_ref": null,
+            "value_decimal": null
+          },
+          "revenue": {
+            "amount_unit": "native_currency_unit",
+            "currency": null,
+            "missing_reason": "source_field_absent",
+            "period_basis": "duration",
+            "period_end": "2026-06-30",
+            "period_start": null,
+            "source_field": null,
+            "source_label": null,
+            "source_ref": null,
+            "value_decimal": null
+          },
+          "short_term_borrowings": {
+            "amount_unit": "native_currency_unit",
+            "currency": null,
+            "missing_reason": "source_field_absent",
+            "period_basis": "instant",
+            "period_end": "2026-06-30",
+            "period_start": null,
+            "source_field": null,
+            "source_label": null,
+            "source_ref": null,
+            "value_decimal": null
+          },
+          "total_assets": {
+            "amount_unit": "native_currency_unit",
+            "currency": "USD",
+            "missing_reason": null,
+            "period_basis": "instant",
+            "period_end": "2026-06-30",
+            "period_start": null,
+            "source_field": "001001999",
+            "source_label": "总资产",
+            "source_ref": "c0234ba3859a4d097f5deea93d374c53f7fea27cb3eaff36957bfcb5ed8d2b4b",
+            "value_decimal": "123.45"
+          },
+          "total_equity": {
+            "amount_unit": "native_currency_unit",
+            "currency": null,
+            "missing_reason": "source_field_absent",
+            "period_basis": "instant",
+            "period_end": "2026-06-30",
+            "period_start": null,
+            "source_field": null,
+            "source_label": null,
+            "source_ref": null,
+            "value_decimal": null
+          },
+          "total_liabilities": {
+            "amount_unit": "native_currency_unit",
+            "currency": null,
+            "missing_reason": "source_field_absent",
+            "period_basis": "instant",
+            "period_end": "2026-06-30",
+            "period_start": null,
+            "source_field": null,
+            "source_label": null,
+            "source_ref": null,
+            "value_decimal": null
+          }
+        },
+        "period_end": "2026-06-30",
+        "report_type": "中报"
+      }
+    ],
+    "schema_version": "financial-history.1.0",
+    "source_mode": "online",
+    "version_policy": "observed_source_view"
+  },
+  "effective_hash": "c30cd66e72da6b18cba0e7fccd5deb91353a32604736626fba5a50d27871ce6b",
+  "input_hash": "4bb9872ee5fb74d471ee635ecabd79e2b7bebde8301c15712786667b79591084",
+  "normalization_context": {
+    "as_of": "2026-10-20",
+    "code": "00005",
+    "market": "HK",
+    "metadata": [
+      {
+        "ACCOUNT_STANDARD": "国际会计准则",
+        "CURRENCY": "美元",
+        "REPORT_DATE": "2026-06-30",
+        "REPORT_TYPE": "中报"
+      }
+    ],
+    "observed_at": "2026-10-20T00:00:00+00:00"
+  },
+  "quality": "partial",
+  "raw_responses": [
+    {
+      "body_base64": "eyJyZXN1bHQiOnsiZGF0YSI6W3siU0VDVUNPREUiOiIwMDAwNS5ISyIsIlNFQ1VSSVRZX0NPREUiOiIwMDAwNSIsIlNFQ1VSSVRZX05BTUVfQUJCUiI6IuWPl+aOp+a1i+ivlea4r+iCoSIsIk9SR19UWVBFIjoiMDAxIiwiUkVQT1JUX0RBVEUiOiIyMDI2LTA2LTMwIiwiU1REX1JFUE9SVF9EQVRFIjoiMjAyNi0wNi0zMCIsIkNVUlJFTkNZX0NPREUiOiJVU0QiLCJTVERfSVRFTV9DT0RFIjoiMDAxMDAxOTk5IiwiSVRFTV9OQU1FIjoi5oC76LWE5LqnIiwiQU1PVU5UIjoiMTIzLjQ1In1dfX0=",
+      "bytes": 278,
+      "id": "test.balance_sheet",
+      "kind": "balance_sheet",
+      "provider": "controlled",
+      "request": {
+        "url": "https://example.invalid"
+      },
+      "sha256": "c0234ba3859a4d097f5deea93d374c53f7fea27cb3eaff36957bfcb5ed8d2b4b"
+    }
+  ],
+  "request_count": 1,
+  "schema_version": "history-envelope.1.0",
+  "signal_hash": "8343885525f8442c6fb1c322fdc5c77342a431421cad808710e5b9bdb3d9ca6c"
+}

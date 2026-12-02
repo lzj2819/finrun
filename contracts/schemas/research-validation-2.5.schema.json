@@ -1,0 +1,416 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://finrun.local/schemas/research-validation-2.5.schema.json",
+  "$defs": {
+    "Issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "path",
+        "action"
+      ],
+      "properties": {
+        "code": {
+          "enum": [
+            "RESEARCH_BINDING_MISMATCH",
+            "RESEARCH_CATALOG_MISMATCH",
+            "RESEARCH_COMPILED_MISMATCH",
+            "RESEARCH_COVERAGE_INCOMPLETE",
+            "RESEARCH_COVERAGE_STATUS",
+            "RESEARCH_DUPLICATE_ID",
+            "RESEARCH_DUPLICATE_REFERENCE",
+            "RESEARCH_DUPLICATE_TOOL_INTENT",
+            "RESEARCH_FINDINGS_HASH_MISMATCH",
+            "RESEARCH_GOAL_PREDICATE_MISMATCH",
+            "RESEARCH_METRIC_REF_FORMAT",
+            "RESEARCH_METRIC_REF_UNKNOWN",
+            "RESEARCH_METRIC_UNKNOWN",
+            "RESEARCH_MODEL_SHAPE",
+            "RESEARCH_MODEL_TRUNCATED",
+            "RESEARCH_NODE_REJECTED",
+            "RESEARCH_NODE_SCHEMA",
+            "RESEARCH_OPTION_DUPLICATE",
+            "RESEARCH_OPTION_UNKNOWN",
+            "RESEARCH_PLAN_HASH_MISMATCH",
+            "RESEARCH_PREDICATE_INVALID",
+            "RESEARCH_QUESTION_UNKNOWN",
+            "RESEARCH_REFERENCE_UNKNOWN",
+            "RESEARCH_REQUEST_LIMIT",
+            "RESEARCH_REVIEW_CONTRADICTION",
+            "RESEARCH_REVIEW_INCOMPLETE",
+            "RESEARCH_REVIEW_REVISION",
+            "RESEARCH_SCOPE_UNPLANNED",
+            "RESEARCH_STOP_CONDITION",
+            "RESEARCH_TOOL_METRIC_SCOPE",
+            "RESEARCH_TOOL_REFERENCE_LIMIT",
+            "RESEARCH_TOOL_TOPIC_MISMATCH",
+            "RESEARCH_TOTAL_STATEMENT_LIMIT"
+          ]
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^/"
+        },
+        "action": {
+          "enum": [
+            "repair_selection",
+            "select_complete_reference",
+            "select_compatible_tool",
+            "select_question_option",
+            "remove_duplicate_option",
+            "select_missing_coverage"
+          ]
+        },
+        "target_id": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "allowed": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "type": "string"
+          }
+        },
+        "allowed_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "allowed_truncated": {
+          "type": "boolean"
+        },
+        "actual": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "maximum": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "catalog_path": {
+          "const": "/metric_catalog"
+        },
+        "related_path": {
+          "type": "string",
+          "pattern": "^/"
+        }
+      }
+    },
+    "Report": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "stage",
+        "issues",
+        "total_count",
+        "report_ref",
+        "blocked_checks",
+        "issue_counts",
+        "coverage"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "research-validation.2.5"
+        },
+        "stage": {
+          "enum": [
+            "semantic",
+            "schema",
+            "plan",
+            "analysis"
+          ]
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Issue"
+          }
+        },
+        "total_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "report_ref": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "blocked_checks": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "goal_answerability",
+              "tool_batches",
+              "analyst_capacity",
+              "plan_compilation",
+              "analysis_compilation",
+              "draft_view_capacity"
+            ]
+          }
+        },
+        "issue_counts": {
+          "type": "object",
+          "propertyNames": {
+            "enum": [
+              "RESEARCH_BINDING_MISMATCH",
+              "RESEARCH_CATALOG_MISMATCH",
+              "RESEARCH_COMPILED_MISMATCH",
+              "RESEARCH_COVERAGE_INCOMPLETE",
+              "RESEARCH_COVERAGE_STATUS",
+              "RESEARCH_DUPLICATE_ID",
+              "RESEARCH_DUPLICATE_REFERENCE",
+              "RESEARCH_DUPLICATE_TOOL_INTENT",
+              "RESEARCH_FINDINGS_HASH_MISMATCH",
+              "RESEARCH_GOAL_PREDICATE_MISMATCH",
+              "RESEARCH_METRIC_REF_FORMAT",
+              "RESEARCH_METRIC_REF_UNKNOWN",
+              "RESEARCH_METRIC_UNKNOWN",
+              "RESEARCH_MODEL_SHAPE",
+              "RESEARCH_MODEL_TRUNCATED",
+              "RESEARCH_NODE_REJECTED",
+              "RESEARCH_NODE_SCHEMA",
+              "RESEARCH_OPTION_DUPLICATE",
+              "RESEARCH_OPTION_UNKNOWN",
+              "RESEARCH_PLAN_HASH_MISMATCH",
+              "RESEARCH_PREDICATE_INVALID",
+              "RESEARCH_QUESTION_UNKNOWN",
+              "RESEARCH_REFERENCE_UNKNOWN",
+              "RESEARCH_REQUEST_LIMIT",
+              "RESEARCH_REVIEW_CONTRADICTION",
+              "RESEARCH_REVIEW_INCOMPLETE",
+              "RESEARCH_REVIEW_REVISION",
+              "RESEARCH_SCOPE_UNPLANNED",
+              "RESEARCH_STOP_CONDITION",
+              "RESEARCH_TOOL_METRIC_SCOPE",
+              "RESEARCH_TOOL_REFERENCE_LIMIT",
+              "RESEARCH_TOOL_TOPIC_MISMATCH",
+              "RESEARCH_TOTAL_STATEMENT_LIMIT"
+            ]
+          },
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "coverage": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "question_id",
+              "required_fact_ids",
+              "analysed_fact_ids",
+              "blocked_fact_ids",
+              "missing_fact_ids"
+            ],
+            "properties": {
+              "question_id": {
+                "type": "string"
+              },
+              "required_fact_ids": {
+                "type": "array",
+                "maxItems": 12,
+                "items": {
+                  "type": "string"
+                }
+              },
+              "analysed_fact_ids": {
+                "type": "array",
+                "maxItems": 12,
+                "items": {
+                  "type": "string"
+                }
+              },
+              "blocked_fact_ids": {
+                "type": "array",
+                "maxItems": 12,
+                "items": {
+                  "type": "string"
+                }
+              },
+              "missing_fact_ids": {
+                "type": "array",
+                "maxItems": 12,
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Feedback": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "stage",
+        "issues",
+        "total_count",
+        "report_ref",
+        "blocked_checks",
+        "issue_counts",
+        "offset",
+        "returned_count",
+        "truncated",
+        "coverage"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "research-feedback.2.5"
+        },
+        "stage": {
+          "enum": [
+            "semantic",
+            "schema",
+            "plan",
+            "analysis"
+          ]
+        },
+        "issues": {
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/Issue"
+          }
+        },
+        "total_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "report_ref": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "blocked_checks": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "goal_answerability",
+              "tool_batches",
+              "analyst_capacity",
+              "plan_compilation",
+              "analysis_compilation",
+              "draft_view_capacity"
+            ]
+          }
+        },
+        "issue_counts": {
+          "type": "object",
+          "propertyNames": {
+            "enum": [
+              "RESEARCH_BINDING_MISMATCH",
+              "RESEARCH_CATALOG_MISMATCH",
+              "RESEARCH_COMPILED_MISMATCH",
+              "RESEARCH_COVERAGE_INCOMPLETE",
+              "RESEARCH_COVERAGE_STATUS",
+              "RESEARCH_DUPLICATE_ID",
+              "RESEARCH_DUPLICATE_REFERENCE",
+              "RESEARCH_DUPLICATE_TOOL_INTENT",
+              "RESEARCH_FINDINGS_HASH_MISMATCH",
+              "RESEARCH_GOAL_PREDICATE_MISMATCH",
+              "RESEARCH_METRIC_REF_FORMAT",
+              "RESEARCH_METRIC_REF_UNKNOWN",
+              "RESEARCH_METRIC_UNKNOWN",
+              "RESEARCH_MODEL_SHAPE",
+              "RESEARCH_MODEL_TRUNCATED",
+              "RESEARCH_NODE_REJECTED",
+              "RESEARCH_NODE_SCHEMA",
+              "RESEARCH_OPTION_DUPLICATE",
+              "RESEARCH_OPTION_UNKNOWN",
+              "RESEARCH_PLAN_HASH_MISMATCH",
+              "RESEARCH_PREDICATE_INVALID",
+              "RESEARCH_QUESTION_UNKNOWN",
+              "RESEARCH_REFERENCE_UNKNOWN",
+              "RESEARCH_REQUEST_LIMIT",
+              "RESEARCH_REVIEW_CONTRADICTION",
+              "RESEARCH_REVIEW_INCOMPLETE",
+              "RESEARCH_REVIEW_REVISION",
+              "RESEARCH_SCOPE_UNPLANNED",
+              "RESEARCH_STOP_CONDITION",
+              "RESEARCH_TOOL_METRIC_SCOPE",
+              "RESEARCH_TOOL_REFERENCE_LIMIT",
+              "RESEARCH_TOOL_TOPIC_MISMATCH",
+              "RESEARCH_TOTAL_STATEMENT_LIMIT"
+            ]
+          },
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "returned_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "truncated": {
+          "type": "boolean"
+        },
+        "coverage": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "question_id",
+              "required_fact_ids",
+              "analysed_fact_ids",
+              "blocked_fact_ids",
+              "missing_fact_ids"
+            ],
+            "properties": {
+              "question_id": {
+                "type": "string"
+              },
+              "required_fact_ids": {
+                "type": "array",
+                "maxItems": 12,
+                "items": {
+                  "type": "string"
+                }
+              },
+              "analysed_fact_ids": {
+                "type": "array",
+                "maxItems": 12,
+                "items": {
+                  "type": "string"
+                }
+              },
+              "blocked_fact_ids": {
+                "type": "array",
+                "maxItems": 12,
+                "items": {
+                  "type": "string"
+                }
+              },
+              "missing_fact_ids": {
+                "type": "array",
+                "maxItems": 12,
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/Report"
+    },
+    {
+      "$ref": "#/$defs/Feedback"
+    }
+  ]
+}

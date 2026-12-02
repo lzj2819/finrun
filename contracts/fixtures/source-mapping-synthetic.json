@@ -1,0 +1,115 @@
+{
+ "schema_version": "source-mapping-synthetic.1",
+ "note": "Synthetic golden samples for the agent source-onboarding tool (附J direction 3). 'synthetic-bourse-v1' imitates a hypothetical exchange API with field names unlike any live source; values are fictional. The correct_proposal is what the agent is expected to propose; verify_proposal is the program judge. Offline CI asset only.",
+ "correct_proposal": {
+  "schema_version": "source-mapping-proposal.1.0",
+  "proposal_id": "bourse_official_v1_cn_2026",
+  "source_id": "synthetic_bourse_v1",
+  "market": "CN",
+  "currency": "CNY",
+  "field_map": {
+   "revenue": {"statement": "income_statement", "raw_field": "TOTAL_OPERATING_INCOME"},
+   "parent_net_profit": {"statement": "income_statement", "raw_field": "NET_PROFIT_PARENT_HOLDERS"},
+   "net_profit": {"statement": "income_statement", "raw_field": "NET_PROFIT_COMBINED_TOTAL"},
+   "operating_cash_flow": {"statement": "cash_flow", "raw_field": "NET_CASH_INFLOW_OPERATING"},
+   "total_assets": {"statement": "balance_sheet", "raw_field": "TOTAL_ASSETS_AMOUNT"},
+   "total_liabilities": {"statement": "balance_sheet", "raw_field": "TOTAL_LIABILITIES_AMOUNT"}
+  },
+  "source_fields": {
+   "security_code": "SEC_CODE",
+   "security_full_code": "SEC_FULL_CODE",
+   "report_date": "REPORTING_DATE",
+   "currency": "CASH_CURRENCY",
+   "report_type": "PERIOD_KIND",
+   "amount_unit": "AMOUNT_UNIT_NAME",
+   "consolidation": "CONSOLIDATION_SCOPE"
+  },
+  "period_type_names": {
+   "Q1": ["一季报", "第一季度报告"],
+   "H1": ["中报", "半年报"],
+   "Q3": ["三季报", "第三季度报告"],
+   "FY": ["年报", "年度报告"]
+  },
+  "allowed_amount_units": ["人民币元"],
+  "allowed_consolidations": ["合并报表"]
+ },
+ "samples": [
+  {
+   "schema_version": "source-mapping-samples.1",
+   "sample_id": "full_q3_2026",
+   "source_id": "synthetic_bourse_v1",
+   "company": {"code": "600519", "exchange": "SH", "name": "示例酒业"},
+   "period": {"start": "2026-01-01", "end": "2026-09-30", "type": "Q3"},
+   "statements": {
+    "income_statement": [
+     {"SEC_CODE": "600519", "SEC_FULL_CODE": "600519.SH", "REPORTING_DATE": "2026-09-30T00:00:00", "CASH_CURRENCY": "CNY", "PERIOD_KIND": "三季报", "AMOUNT_UNIT_NAME": "人民币元", "CONSOLIDATION_SCOPE": "合并报表", "TOTAL_OPERATING_INCOME": "32671500000", "NET_PROFIT_PARENT_HOLDERS": "19842000000", "NET_PROFIT_COMBINED_TOTAL": "20431000000"},
+     {"SEC_CODE": "600519", "SEC_FULL_CODE": "600519.SH", "REPORTING_DATE": "2025-09-30T00:00:00", "CASH_CURRENCY": "CNY", "PERIOD_KIND": "三季报", "AMOUNT_UNIT_NAME": "人民币元", "CONSOLIDATION_SCOPE": "合并报表", "TOTAL_OPERATING_INCOME": "30589000000", "NET_PROFIT_PARENT_HOLDERS": "17865000000", "NET_PROFIT_COMBINED_TOTAL": "18320000000"}
+    ],
+    "cash_flow": [
+     {"SEC_CODE": "600519", "SEC_FULL_CODE": "600519.SH", "REPORTING_DATE": "2026-09-30T00:00:00", "CASH_CURRENCY": "CNY", "PERIOD_KIND": "三季报", "AMOUNT_UNIT_NAME": "人民币元", "CONSOLIDATION_SCOPE": "合并报表", "NET_CASH_INFLOW_OPERATING": "15230000000"},
+     {"SEC_CODE": "600519", "SEC_FULL_CODE": "600519.SH", "REPORTING_DATE": "2025-09-30T00:00:00", "CASH_CURRENCY": "CNY", "PERIOD_KIND": "三季报", "AMOUNT_UNIT_NAME": "人民币元", "CONSOLIDATION_SCOPE": "合并报表", "NET_CASH_INFLOW_OPERATING": "13010000000"}
+    ],
+    "balance_sheet": [
+     {"SEC_CODE": "600519", "SEC_FULL_CODE": "600519.SH", "REPORTING_DATE": "2026-09-30T00:00:00", "CASH_CURRENCY": "CNY", "PERIOD_KIND": "三季报", "AMOUNT_UNIT_NAME": "人民币元", "CONSOLIDATION_SCOPE": "合并报表", "TOTAL_ASSETS_AMOUNT": "486500000000", "TOTAL_LIABILITIES_AMOUNT": "198700000000"},
+     {"SEC_CODE": "600519", "SEC_FULL_CODE": "600519.SH", "REPORTING_DATE": "2025-09-30T00:00:00", "CASH_CURRENCY": "CNY", "PERIOD_KIND": "三季报", "AMOUNT_UNIT_NAME": "人民币元", "CONSOLIDATION_SCOPE": "合并报表", "TOTAL_ASSETS_AMOUNT": "451200000000", "TOTAL_LIABILITIES_AMOUNT": "182300000000"}
+    ]
+   },
+   "expected": {
+    "current": {
+     "revenue": {"value_decimal": "32671500000", "missing_reason": null},
+     "parent_net_profit": {"value_decimal": "19842000000", "missing_reason": null},
+     "net_profit": {"value_decimal": "20431000000", "missing_reason": null},
+     "operating_cash_flow": {"value_decimal": "15230000000", "missing_reason": null},
+     "total_assets": {"value_decimal": "486500000000", "missing_reason": null},
+     "total_liabilities": {"value_decimal": "198700000000", "missing_reason": null}
+    },
+    "previous": {
+     "revenue": {"value_decimal": "30589000000", "missing_reason": null},
+     "parent_net_profit": {"value_decimal": "17865000000", "missing_reason": null},
+     "net_profit": {"value_decimal": "18320000000", "missing_reason": null},
+     "operating_cash_flow": {"value_decimal": "13010000000", "missing_reason": null},
+     "total_assets": {"value_decimal": "451200000000", "missing_reason": null},
+     "total_liabilities": {"value_decimal": "182300000000", "missing_reason": null}
+    }
+   }
+  },
+  {
+   "schema_version": "source-mapping-samples.1",
+   "sample_id": "partial_fy_2025",
+   "source_id": "synthetic_bourse_v1",
+   "company": {"code": "600519", "exchange": "SH", "name": "示例酒业"},
+   "period": {"start": "2025-01-01", "end": "2025-12-31", "type": "FY"},
+   "statements": {
+    "income_statement": [
+     {"SEC_CODE": "600519", "SEC_FULL_CODE": "600519.SH", "REPORTING_DATE": "2025-12-31T00:00:00", "CASH_CURRENCY": "CNY", "PERIOD_KIND": "年报", "AMOUNT_UNIT_NAME": "人民币元", "CONSOLIDATION_SCOPE": "合并报表", "TOTAL_OPERATING_INCOME": "42130000000", "NET_PROFIT_PARENT_HOLDERS": "25190000000"},
+     {"SEC_CODE": "600519", "SEC_FULL_CODE": "600519.SH", "REPORTING_DATE": "2024-12-31T00:00:00", "CASH_CURRENCY": "CNY", "PERIOD_KIND": "年报", "AMOUNT_UNIT_NAME": "人民币元", "CONSOLIDATION_SCOPE": "合并报表", "TOTAL_OPERATING_INCOME": "38760000000", "NET_PROFIT_PARENT_HOLDERS": "22840000000", "NET_PROFIT_COMBINED_TOTAL": "23510000000"}
+    ],
+    "cash_flow": [
+     {"SEC_CODE": "600519", "SEC_FULL_CODE": "600519.SH", "REPORTING_DATE": "2025-12-31T00:00:00", "CASH_CURRENCY": "CNY", "PERIOD_KIND": "年报", "AMOUNT_UNIT_NAME": "人民币元", "CONSOLIDATION_SCOPE": "合并报表", "NET_CASH_INFLOW_OPERATING": null},
+     {"SEC_CODE": "600519", "SEC_FULL_CODE": "600519.SH", "REPORTING_DATE": "2024-12-31T00:00:00", "CASH_CURRENCY": "CNY", "PERIOD_KIND": "年报", "AMOUNT_UNIT_NAME": "人民币元", "CONSOLIDATION_SCOPE": "合并报表", "NET_CASH_INFLOW_OPERATING": "17550000000"}
+    ],
+    "balance_sheet": [
+     {"SEC_CODE": "600519", "SEC_FULL_CODE": "600519.SH", "REPORTING_DATE": "2025-12-31T00:00:00", "CASH_CURRENCY": "CNY", "PERIOD_KIND": "年报", "AMOUNT_UNIT_NAME": "人民币元", "CONSOLIDATION_SCOPE": "合并报表", "TOTAL_ASSETS_AMOUNT": "472800000000", "TOTAL_LIABILITIES_AMOUNT": "190100000000"}
+    ]
+   },
+   "expected": {
+    "current": {
+     "revenue": {"value_decimal": "42130000000", "missing_reason": null},
+     "parent_net_profit": {"value_decimal": "25190000000", "missing_reason": null},
+     "net_profit": {"value_decimal": null, "missing_reason": "source_field_absent"},
+     "operating_cash_flow": {"value_decimal": null, "missing_reason": "source_null"},
+     "total_assets": {"value_decimal": "472800000000", "missing_reason": null},
+     "total_liabilities": {"value_decimal": "190100000000", "missing_reason": null}
+    },
+    "previous": {
+     "revenue": {"value_decimal": "38760000000", "missing_reason": null},
+     "parent_net_profit": {"value_decimal": "22840000000", "missing_reason": null},
+     "net_profit": {"value_decimal": "23510000000", "missing_reason": null},
+     "operating_cash_flow": {"value_decimal": "17550000000", "missing_reason": null},
+     "total_assets": {"value_decimal": null, "missing_reason": "source_period_or_statement_missing"},
+     "total_liabilities": {"value_decimal": null, "missing_reason": "source_period_or_statement_missing"}
+    }
+   }
+  }
+ ]
+}

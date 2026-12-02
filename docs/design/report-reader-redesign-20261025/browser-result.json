@@ -1,0 +1,36 @@
+{
+  "result": "pass",
+  "checks": [
+    {
+      "market": "CN",
+      "desktop_visible_characters": 592,
+      "desktop_no_technical_blocks": true,
+      "desktop_images": 2,
+      "mobile_width": 390,
+      "mobile_no_page_overflow": true,
+      "responsive_svg": true
+    },
+    {
+      "market": "HK",
+      "desktop_visible_characters": 618,
+      "desktop_no_technical_blocks": true,
+      "desktop_images": 2,
+      "mobile_width": 390,
+      "mobile_no_page_overflow": true,
+      "responsive_svg": true
+    },
+    {
+      "market": "US",
+      "desktop_visible_characters": 576,
+      "desktop_no_technical_blocks": true,
+      "desktop_images": 2,
+      "mobile_width": 390,
+      "mobile_no_page_overflow": true,
+      "responsive_svg": true
+    }
+  ],
+  "method": "Playwright isolated offline context, six market/viewport combinations; own context closed; CN desktop and US mobile visually inspected",
+  "http_requests": 0,
+  "page_errors": [],
+  "reader_time_measured": false
+}

@@ -1,0 +1,847 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://finrun.local/schemas/research-reader5.schema.json",
+  "title": "Argument-led claims and evidence-bound charts over accepted research",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "source_report_hash",
+    "snapshot_hash",
+    "findings_hash",
+    "content_hash",
+    "schema_version",
+    "policy_version",
+    "latest_period_end",
+    "scope_note",
+    "highlights",
+    "blocks",
+    "key_metrics",
+    "limitations",
+    "verification_groups",
+    "evidence_index",
+    "coverage_map",
+    "question_results",
+    "coverage",
+    "rule_flags",
+    "charts",
+    "reader",
+    "evidence_manifest"
+  ],
+  "properties": {
+    "source_report_hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "snapshot_hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "findings_hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "content_hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "schema_version": {
+      "const": "research-reading.5.0"
+    },
+    "policy_version": {
+      "const": "reading-policy.5.0"
+    },
+    "latest_period_end": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "scope_note": {
+      "type": "string"
+    },
+    "highlights": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "type": "string"
+      }
+    },
+    "blocks": {
+      "type": "array",
+      "maxItems": 192,
+      "items": {
+        "type": "object",
+        "required": [
+          "block_id",
+          "predicate",
+          "text",
+          "fact_ids",
+          "source_statement_ids",
+          "question_ids",
+          "comparison_state",
+          "reason"
+        ]
+      }
+    },
+    "key_metrics": {
+      "type": "array",
+      "maxItems": 6,
+      "minItems": 6
+    },
+    "limitations": {
+      "type": "array",
+      "maxItems": 192
+    },
+    "verification_groups": {
+      "type": "array",
+      "maxItems": 64
+    },
+    "evidence_index": {
+      "type": "object",
+      "maxProperties": 96
+    },
+    "coverage_map": {
+      "type": "object",
+      "maxProperties": 192
+    },
+    "question_results": {
+      "type": "array",
+      "maxItems": 8,
+      "minItems": 1
+    },
+    "coverage": {
+      "type": "object",
+      "maxProperties": 96
+    },
+    "rule_flags": {
+      "type": "array",
+      "maxItems": 4
+    },
+    "charts": {
+      "type": "array",
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "required": [
+          "chart_id",
+          "rows",
+          "kind",
+          "asset_name",
+          "svg",
+          "svg_sha256",
+          "mobile_svg",
+          "mobile_svg_sha256",
+          "mobile_asset_name"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "line",
+              "bar",
+              "dot"
+            ]
+          },
+          "rows": {
+            "type": "array",
+            "maxItems": 12,
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["period_end", "label", "text", "raw_decimal", "unit", "currency", "plot_decimal", "state", "point_hash", "source_refs", "source_status"],
+              "properties": {
+                "period_end": {"type": "string"}, "label": {"type": "string"}, "text": {"type": "string"},
+                "raw_decimal": {"type": ["string", "null"]}, "unit": {"type": ["string", "null"]},
+                "currency": {"type": ["string", "null"]}, "plot_decimal": {"type": ["string", "null"]},
+                "state": {"enum": ["available", "unknown"]},
+                "point_hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+                "source_refs": {"type": "array", "items": {"type": "string", "pattern": "^[a-f0-9]{64}$"}},
+                "source_status": {"enum": ["complete", "incomplete", "not_applicable"]}
+              }
+            }
+          },
+          "asset_name": {
+            "type": "string",
+            "pattern": "^charts/chart_[a-f0-9]{16}\\.svg$"
+          },
+          "svg": {
+            "type": "string",
+            "maxLength": 262144
+          },
+          "mobile_svg": {
+            "type": "string",
+            "maxLength": 262144
+          },
+          "mobile_asset_name": {
+            "type": "string",
+            "pattern": "^charts/chart_[a-f0-9]{16}-mobile\\.svg$"
+          },
+          "mobile_svg_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        }
+      }
+    },
+    "evidence_manifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "source_registry_hash", "entries", "manifest_hash"],
+      "properties": {
+        "schema_version": {"const": "research-evidence-manifest.1"},
+        "source_registry_hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "manifest_hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "entries": {
+          "type": "array",
+          "maxItems": 96,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["anchor", "fact_id", "fact_hash", "source_refs", "source_status", "claim_ids"],
+            "properties": {
+              "anchor": {"type": "string"},
+              "fact_id": {"type": "string"},
+              "fact_hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+              "source_refs": {"type": "array", "maxItems": 32, "uniqueItems": true, "items": {"type": "string", "pattern": "^[a-f0-9]{64}$"}},
+              "source_status": {"enum": ["complete", "incomplete", "not_applicable"]},
+              "claim_ids": {"type": "array", "maxItems": 384, "uniqueItems": true, "items": {"type": "string"}}
+            }
+          }
+        }
+      }
+    },
+    "reader": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "period",
+        "observed_at",
+        "summary",
+        "sections",
+        "historical",
+        "evidence",
+        "questions",
+        "verification",
+        "charts",
+        "claims",
+        "block_locations",
+        "notes",
+        "report_info",
+        "headline",
+        "metric_table",
+        "omitted_claims"
+      ],
+      "properties": {
+        "headline": {"type": "string"},
+        "metric_table": {
+          "type": "array",
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["metric", "label", "period_end", "basis", "value", "yoy", "state", "evidence_anchors"],
+            "properties": {
+              "metric": {"type": "string"}, "label": {"type": "string"},
+              "period_end": {"type": "string"}, "basis": {"type": "string"},
+              "value": {"type": ["object", "null"]}, "yoy": {"type": ["object", "null"]},
+              "state": {"type": "string"},
+              "evidence_anchors": {"type": "array", "items": {"type": "string"}}
+            }
+          }
+        },
+        "omitted_claims": {
+          "type": "array",
+          "maxItems": 384,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["claim_id", "derivation", "reason"],
+            "properties": {
+              "claim_id": {"type": "string"},
+              "derivation": {"type": "string"},
+              "reason": {"type": "string"}
+            }
+          }
+        },
+        "title": {
+          "type": "string"
+        },
+        "period": {
+          "type": "string"
+        },
+        "observed_at": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "array",
+          "maxItems": 192,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "claim_id",
+              "text",
+              "source_statement_ids",
+              "block_ids",
+              "location",
+              "claim_type",
+              "fact_ids",
+              "derivation",
+              "evidence_anchors"
+            ],
+            "properties": {
+              "claim_id": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "source_statement_ids": {
+                "type": "array",
+                "maxItems": 192,
+                "items": {
+                  "type": "string"
+                }
+              },
+              "block_ids": {
+                "type": "array",
+                "maxItems": 192,
+                "items": {
+                  "type": "string"
+                }
+              },
+              "location": {
+                "type": "string"
+              },
+              "claim_type": {
+                "type": "string",
+                "enum": ["fact", "relation", "interpretation", "context", "limitation"]
+              },
+              "fact_ids": {
+                "type": "array",
+                "maxItems": 192,
+                "uniqueItems": true,
+                "items": {"type": "string"}
+              },
+              "derivation": {
+                "type": "string",
+                "enum": ["statement", "interpreter_relation", "position_series"]
+              },
+              "hypothesis": {
+                "type": "string"
+              },
+              "implication": {
+                "type": "string"
+              },
+              "limitations": {
+                "type": "array",
+                "items": {"type": "string"}
+              },
+              "evidence_anchors": {
+                "type": "array",
+                "maxItems": 192,
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "sections": {
+          "type": "array",
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "topic",
+              "title",
+              "claims",
+              "chart_ids"
+            ],
+            "properties": {
+              "topic": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "claims": {
+                "type": "array",
+                "maxItems": 192,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "claim_id",
+                    "text",
+                    "source_statement_ids",
+                    "block_ids",
+                    "location",
+                    "claim_type",
+                    "fact_ids",
+                    "derivation",
+                    "evidence_anchors"
+                  ],
+                  "properties": {
+                    "claim_id": {
+                      "type": "string"
+                    },
+                    "text": {
+                      "type": "string"
+                    },
+                    "source_statement_ids": {
+                      "type": "array",
+                      "maxItems": 192,
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "block_ids": {
+                      "type": "array",
+                      "maxItems": 192,
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "location": {
+                      "type": "string"
+                    },
+                    "claim_type": {
+                      "type": "string",
+                      "enum": ["fact", "relation", "interpretation", "context", "limitation"]
+                    },
+                    "fact_ids": {
+                      "type": "array",
+                      "maxItems": 192,
+                      "uniqueItems": true,
+                      "items": {"type": "string"}
+                    },
+                    "derivation": {
+                      "type": "string",
+                      "enum": ["statement", "interpreter_relation", "position_series"]
+                    },
+                    "hypothesis": {
+                      "type": "string"
+                    },
+                    "implication": {
+                      "type": "string"
+                    },
+                    "limitations": {
+                      "type": "array",
+                      "items": {"type": "string"}
+                    },
+                    "evidence_anchors": {
+                      "type": "array",
+                      "maxItems": 192,
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              },
+              "chart_ids": {
+                "type": "array",
+                "maxItems": 192,
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "historical": {
+          "type": "array",
+          "maxItems": 192,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "claim_id",
+              "text",
+              "source_statement_ids",
+              "block_ids",
+              "location",
+              "claim_type",
+              "fact_ids",
+              "derivation",
+              "evidence_anchors"
+            ],
+            "properties": {
+              "claim_id": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "source_statement_ids": {
+                "type": "array",
+                "maxItems": 192,
+                "items": {
+                  "type": "string"
+                }
+              },
+              "block_ids": {
+                "type": "array",
+                "maxItems": 192,
+                "items": {
+                  "type": "string"
+                }
+              },
+              "location": {
+                "type": "string"
+              },
+              "claim_type": {
+                "type": "string",
+                "enum": ["fact", "relation", "interpretation", "context", "limitation"]
+              },
+              "fact_ids": {
+                "type": "array",
+                "maxItems": 192,
+                "uniqueItems": true,
+                "items": {"type": "string"}
+              },
+              "derivation": {
+                "type": "string",
+                "enum": ["statement", "interpreter_relation", "position_series"]
+              },
+              "hypothesis": {
+                "type": "string"
+              },
+              "implication": {
+                "type": "string"
+              },
+              "limitations": {
+                "type": "array",
+                "items": {"type": "string"}
+              },
+              "evidence_anchors": {
+                "type": "array",
+                "maxItems": 192,
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "evidence": {
+          "type": "array",
+          "maxItems": 96,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "fact_id",
+              "label",
+              "value",
+              "raw_value",
+              "raw_unit",
+              "currency",
+              "period",
+              "scope",
+              "source",
+              "source_status",
+              "source_fields",
+              "source_records",
+              "source_statement_ids",
+              "anchor"
+            ],
+            "properties": {
+              "fact_id": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              },
+              "raw_value": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "raw_unit": {
+                "type": "string"
+              },
+              "currency": {
+                "type": "string"
+              },
+              "period": {
+                "type": "string"
+              },
+              "scope": {
+                "type": "string"
+              },
+              "source": {
+                "type": "string"
+              },
+              "source_status": {
+                "enum": ["complete", "incomplete", "not_applicable"]
+              },
+              "source_fields": {
+                "type": "array",
+                "maxItems": 32,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "field": {"type": ["string", "null"]},
+                    "source_field": {"type": ["string", "null"]},
+                    "source_label": {"type": ["string", "null"]},
+                    "source_ref": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"},
+                    "period_end": {"type": ["string", "null"]},
+                    "period_start": {"type": ["string", "null"]},
+                    "basis": {"type": ["string", "null"]},
+                    "scope": {"type": ["string", "null"]},
+                    "currency": {"type": ["string", "null"]},
+                    "unit": {"type": ["string", "null"]},
+                    "standard": {"type": ["string", "null"]},
+                    "definition": {"type": ["string", "null"]}
+                  }
+                }
+              },
+              "source_records": {
+                "type": "array",
+                "maxItems": 32,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["sha256", "provider", "kind", "request", "bytes"],
+                  "properties": {
+                    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+                    "provider": {"type": "string", "minLength": 1, "maxLength": 64},
+                    "kind": {"type": "string", "minLength": 1, "maxLength": 64},
+                    "request": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["url"],
+                      "properties": {
+                        "method": {"enum": ["GET", "POST"]},
+                        "url": {"type": "string", "pattern": "^https://"},
+                        "params": {"type": "object"},
+                        "form": {"type": "object"}
+                      }
+                    },
+                    "started_at": {"type": "string", "format": "date-time"},
+                    "finished_at": {"type": "string", "format": "date-time"},
+                    "http_status": {"type": "integer", "minimum": 100, "maximum": 599},
+                    "bytes": {"type": "integer", "minimum": 0}
+                  }
+                }
+              },
+              "source_statement_ids": {
+                "type": "array",
+                "maxItems": 192,
+                "items": {
+                  "type": "string"
+                }
+              },
+              "anchor": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "questions": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "text",
+              "status"
+            ],
+            "properties": {
+              "text": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "verification": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "text",
+              "fact_ids"
+            ],
+            "properties": {
+              "text": {
+                "type": "string"
+              },
+              "fact_ids": {
+                "type": "array",
+                "maxItems": 192,
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "charts": {
+          "type": "array",
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "required": [
+              "chart_id",
+              "rows",
+              "kind",
+              "asset_name",
+              "svg",
+              "svg_sha256",
+              "mobile_svg",
+              "mobile_svg_sha256",
+              "mobile_asset_name"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "line",
+                  "bar",
+                  "dot"
+                ]
+              },
+              "rows": {
+                "type": "array",
+                "maxItems": 12,
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "required": ["period_end", "label", "text", "raw_decimal", "unit", "currency", "plot_decimal", "state", "point_hash", "source_refs", "source_status"],
+                  "properties": {
+                    "period_end": {"type": "string"}, "label": {"type": "string"}, "text": {"type": "string"},
+                    "raw_decimal": {"type": ["string", "null"]}, "unit": {"type": ["string", "null"]},
+                    "currency": {"type": ["string", "null"]}, "plot_decimal": {"type": ["string", "null"]},
+                    "state": {"enum": ["available", "unknown"]},
+                    "point_hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+                    "source_refs": {"type": "array", "items": {"type": "string", "pattern": "^[a-f0-9]{64}$"}},
+                    "source_status": {"enum": ["complete", "incomplete", "not_applicable"]}
+                  }
+                }
+              },
+              "asset_name": {
+                "type": "string",
+                "pattern": "^charts/chart_[a-f0-9]{16}\\.svg$"
+              },
+              "svg": {
+                "type": "string",
+                "maxLength": 262144
+              },
+              "mobile_svg": {
+                "type": "string",
+                "maxLength": 262144
+              },
+              "mobile_asset_name": {
+                "type": "string",
+                "pattern": "^charts/chart_[a-f0-9]{16}-mobile\\.svg$"
+              },
+              "mobile_svg_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            }
+          }
+        },
+        "claims": {
+          "type": "array",
+          "maxItems": 384,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "claim_id",
+              "text",
+              "source_statement_ids",
+              "block_ids",
+              "location",
+              "claim_type",
+              "fact_ids",
+              "derivation",
+              "evidence_anchors"
+            ],
+            "properties": {
+              "claim_id": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "source_statement_ids": {
+                "type": "array",
+                "maxItems": 192,
+                "items": {
+                  "type": "string"
+                }
+              },
+              "block_ids": {
+                "type": "array",
+                "maxItems": 192,
+                "items": {
+                  "type": "string"
+                }
+              },
+              "location": {
+                "type": "string"
+              },
+              "claim_type": {
+                "type": "string",
+                "enum": ["fact", "relation", "interpretation", "context", "limitation"]
+              },
+              "fact_ids": {
+                "type": "array",
+                "maxItems": 192,
+                "uniqueItems": true,
+                "items": {"type": "string"}
+              },
+              "derivation": {
+                "type": "string",
+                "enum": ["statement", "interpreter_relation", "position_series"]
+              },
+              "hypothesis": {
+                "type": "string"
+              },
+              "implication": {
+                "type": "string"
+              },
+              "limitations": {
+                "type": "array",
+                "items": {"type": "string"}
+              },
+              "evidence_anchors": {
+                "type": "array",
+                "maxItems": 192,
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "block_locations": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "notes": {
+          "type": "string"
+        },
+        "report_info": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "description": "Reading 5.0 adds an argument-led narrative, metric table, omission ledger and evidence-bound charts. Numeric values remain strings or integers, never floats."
+}

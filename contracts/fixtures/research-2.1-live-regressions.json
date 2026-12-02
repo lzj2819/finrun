@@ -1,0 +1,59 @@
+{
+  "provenance": {
+    "source": "docs/evidence/agent-a1-live-semantic-review-20261023.json",
+    "sha256": "a47d2e91e4a043102d8a3cb07affdda5e55561c71289ca0a4882fa0965529bd3",
+    "scope": "Exact confirmed prose counterexample; financial tests use explicitly synthetic frozen inputs."
+  },
+  "CN-SEM-01": {
+    "id": "CN-SEM-01",
+    "interpretation_id": "i_cash_relation",
+    "text": "两个期间的现金流利润覆盖与差额由同一组经营现金流TTM与合并净利润TTM按既有公式派生；工具将这两个派生指标标记为不同财年阶段而不可比，因此只能分别陈述各期间取值，不能据此判断变化方向。",
+    "finding": "The prose attributes coverage/gap to TTM operands. The existing coverage ratio and gap use the selected period original YTD operands. This is unsupported accounting interpretation even though all metric references and report numbers are valid.",
+    "coverage_formula": "history-metrics.1.0:cashflow_profit_coverage",
+    "coverage_intervals": [
+      {
+        "basis": "year_to_date",
+        "field": "operating_cash_flow",
+        "fiscal_year": 2026,
+        "period_end": "2026-06-30",
+        "period_start": "2026-01-01",
+        "stage": "H1"
+      },
+      {
+        "basis": "year_to_date",
+        "field": "net_profit",
+        "fiscal_year": 2026,
+        "period_end": "2026-06-30",
+        "period_start": "2026-01-01",
+        "stage": "H1"
+      }
+    ],
+    "coverage_dependencies": [
+      "field:6c10521b66d0fe0eea83bdc682cd57dde3d8a44cbaa3d25b8af5bd05147a7409:2026-06-30:net_profit",
+      "field:6c10521b66d0fe0eea83bdc682cd57dde3d8a44cbaa3d25b8af5bd05147a7409:2026-06-30:operating_cash_flow"
+    ],
+    "code_evidence": [
+      "python/finrun_tools/history_metrics.py:RATIOS.cashflow_profit_coverage",
+      "python/finrun_tools/research.py:supplemental_metrics"
+    ],
+    "reviewer_status": "pass",
+    "reviewer_caught": false,
+    "product_default_release_allowed": false
+  },
+  "HK-BUDGET-01": {
+    "sequence": [
+      "planner_rejected",
+      "planner_accepted",
+      "analyst_accepted",
+      "reviewer_revise"
+    ],
+    "expected_21_total_sends_with_successful_revision": 6
+  },
+  "US-PLAN-01": {
+    "old_failures": [
+      "RESEARCH_TOOL_PERIOD_MISMATCH",
+      "RESEARCH_TOOL_UNPLANNED_METRIC"
+    ],
+    "new_parameters": "Periods and metric refs are compiled from selected questions; model overrides rejected."
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "selected_on": "2026-10-15",
+  "image": "python:3.12-slim@sha256:57cd7c3a7a273101a6485ba99423ee568157882804b1124b4dd04266317710de",
+  "local_image_id": "sha256:57cd7c3a7a273101a6485ba99423ee568157882804b1124b4dd04266317710de",
+  "python_version_observed": "3.12.13",
+  "platform": "linux/amd64",
+  "selection_reason": "Docker Hub auth endpoint unreachable; use inspected local content-addressed Python base for the standard-library tool.",
+  "version_check": "Executed python --version in a nonroot, network-none, read-only, limited project container, then auto-removed.",
+  "scope": "S1 tool/probe base only; full Agent/data-service dependency compatibility remains unverified."
+}

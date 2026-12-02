@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://finrun.local/schemas/investigation-effect-request.schema.json",
+  "title": "Fixed investigation effect request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "tool_name", "call_id", "input_hash", "analysis_input", "report_input"],
+  "properties": {
+    "schema_version": {"const": "investigation-effect.1"},
+    "tool_name": {"enum": ["investigation_validate_input", "investigation_retrieve", "investigation_validate_node", "investigation_validate_candidate"]},
+    "call_id": {"type": "string", "minLength": 1, "maxLength": 180},
+    "input_hash": {"$ref": "#/$defs/hash"},
+    "analysis_input": {"$ref": "investigation-canary-input.schema.json"},
+    "report_input": {"type": "object"}
+  },
+  "$defs": {
+    "hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

@@ -1,0 +1,340 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://finrun.local/schemas/report.schema.json",
+  "title": "FinRun validated report candidate 0.1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "report_version",
+    "status",
+    "formal_report",
+    "snapshot_id",
+    "input_hash",
+    "source_mode",
+    "quality",
+    "company",
+    "current_period",
+    "comparison_period",
+    "metrics",
+    "rules",
+    "evidence",
+    "supplemental",
+    "claims",
+    "limitations",
+    "metadata",
+    "rules_version",
+    "scope_notice"
+  ],
+  "properties": {
+    "report_version": {
+      "const": "0.1.0"
+    },
+    "status": {
+      "const": "validated_candidate"
+    },
+    "formal_report": {
+      "const": false
+    },
+    "snapshot_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+      "maxLength": 128
+    },
+    "input_hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "source_mode": {
+      "enum": [
+        "online",
+        "sample"
+      ]
+    },
+    "quality": {
+      "enum": [
+        "complete",
+        "partial"
+      ]
+    },
+    "company": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "exchange",
+        "name"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "pattern": "^[0-9]{6}$"
+        },
+        "exchange": {
+          "enum": [
+            "SH",
+            "SZ"
+          ]
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      }
+    },
+    "current_period": {
+      "$ref": "snapshot.schema.json#/$defs/period"
+    },
+    "comparison_period": {
+      "$ref": "snapshot.schema.json#/$defs/period"
+    },
+    "metrics": {
+      "$ref": "tool-response.schema.json#/$defs/result/properties/metrics"
+    },
+    "rules": {
+      "$ref": "tool-response.schema.json#/$defs/result/properties/rules"
+    },
+    "evidence": {
+      "$ref": "tool-response.schema.json#/$defs/result/properties/evidence"
+    },
+    "supplemental": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "cashflow_analysis": {
+          "$ref": "report-supplemental.schema.json"
+        },
+        "debt_analysis": {
+          "$ref": "report-supplemental.schema.json"
+        }
+      }
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "subject_id",
+              "value_decimal",
+              "direction",
+              "unit",
+              "evidence_ids"
+            ],
+            "properties": {
+              "kind": {
+                "const": "observation"
+              },
+              "subject_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "value_decimal": {
+                "type": "string",
+                "pattern": "^-?(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?$",
+                "maxLength": 256
+              },
+              "direction": {
+                "enum": [
+                  "positive",
+                  "negative",
+                  "zero",
+                  "increase",
+                  "decrease",
+                  "unchanged"
+                ]
+              },
+              "unit": {
+                "enum": [
+                  "yuan",
+                  "ratio"
+                ]
+              },
+              "evidence_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                },
+                "minItems": 1,
+                "maxItems": 4,
+                "uniqueItems": true
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "code",
+              "text",
+              "evidence_ids"
+            ],
+            "properties": {
+              "kind": {
+                "const": "hypothesis"
+              },
+              "code": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "text": {
+                "type": "string"
+              },
+              "evidence_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                },
+                "minItems": 1,
+                "maxItems": 4,
+                "uniqueItems": true
+              }
+            }
+          }
+        ]
+      },
+      "minItems": 1,
+      "maxItems": 15
+    },
+    "limitations": {
+      "$ref": "tool-response.schema.json#/$defs/result/properties/limitations"
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run_id",
+        "model",
+        "model_mode",
+        "model_calls",
+        "generated_at"
+      ],
+      "properties": {
+        "run_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "maxLength": 128
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "model_mode": {
+          "enum": [
+            "live",
+            "mock"
+          ]
+        },
+        "model_calls": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 6
+        },
+        "generated_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "disclosed_at": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 2048
+            },
+            "queried_at": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 2048
+            },
+            "financial_fetched_at": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 2048
+            },
+            "latest_status": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 2048
+            },
+            "announcement_url": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 2048
+            }
+          }
+        },
+        "workflow_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "prompt_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "monitor_context": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["monitor_id", "version_id", "comparison_baseline_report_id"],
+          "properties": {
+            "monitor_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+              "maxLength": 128
+            },
+            "version_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+              "maxLength": 128
+            },
+            "comparison_baseline_report_id": {
+              "type": ["string", "null"],
+              "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9_.:-]{0,127})?$",
+              "maxLength": 128
+            }
+          }
+        },
+        "tool_decisions": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "minItems": 0,
+          "maxItems": 3
+        }
+      }
+    },
+    "rules_version": {
+      "const": "demo-0.1.0"
+    },
+    "scope_notice": {
+      "type": "string"
+    }
+  }
+}

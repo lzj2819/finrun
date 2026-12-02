@@ -1,0 +1,188 @@
+{
+  "schema_version": "research-tool.2.0",
+  "tool_name": "analyze_cashflow_quality",
+  "call_id": "controlled-tool",
+  "binding": {
+    "input_hash": "efd006bc8bdec77e221a3c6da8d18930fbe280ccc4f1a57f1b9842d7666e09f9",
+    "snapshot_id": "controlled-research-tool"
+  },
+  "arguments_hash": "1bd8e8b5357a09c8f3fc6ca5a097cd659910eda8969053afd4e5191d1520c04d",
+  "status": "ok",
+  "result": {
+    "definition_id": "research-tools.2.0:analyze_cashflow_quality",
+    "data_state": "available",
+    "snapshot_context": {
+      "company": {
+        "code": "600000",
+        "exchange": "SH",
+        "market": "CN",
+        "name": "Controlled fixture",
+        "sector_template": "controlled_nonfinancial",
+        "source_company_id": "controlled"
+      },
+      "mapping_version": "sdk-native-seventeen.1",
+      "plan_version": "source-fiscal-plan.1",
+      "source_quality": "partial",
+      "observed_at": "2026-10-20T00:00:00Z"
+    },
+    "metrics": {
+      "2025-06-30:cashflow_profit_gap": {
+        "metric_id": "cashflow_profit_gap",
+        "formula_id": "history-metrics.1.0:cashflow_profit_gap",
+        "period_end": "2025-06-30",
+        "state": "available",
+        "value_decimal": "10",
+        "unit": "native_currency_unit",
+        "currency": "CNY",
+        "reason": null,
+        "evidence_refs": [
+          "metric:9f0811dc7be46a83afbb6b674f1486ff2242c195706be93eff900ee085e9ca66"
+        ],
+        "dependency_refs": [
+          "field:2025-06-30:net_profit",
+          "field:2025-06-30:operating_cash_flow"
+        ]
+      },
+      "2026-06-30:cashflow_profit_gap": {
+        "metric_id": "cashflow_profit_gap",
+        "formula_id": "history-metrics.1.0:cashflow_profit_gap",
+        "period_end": "2026-06-30",
+        "state": "available",
+        "value_decimal": "-15",
+        "unit": "native_currency_unit",
+        "currency": "CNY",
+        "reason": null,
+        "evidence_refs": [
+          "metric:e3e306907eae47367ef51cc2a188e8816afe9a529515876394d42bc6736e8384"
+        ],
+        "dependency_refs": [
+          "field:2026-06-30:net_profit",
+          "field:2026-06-30:operating_cash_flow"
+        ]
+      }
+    },
+    "fields": {
+      "field:2026-06-30:net_profit": {
+        "field": "net_profit",
+        "period_end": "2026-06-30",
+        "state": "available",
+        "value_decimal": "10",
+        "currency": "CNY",
+        "unit": "native_currency_unit",
+        "reason": null,
+        "period_start": "2026-01-01",
+        "context": {
+          "basis": "year_to_date",
+          "fiscal_year": 2026,
+          "stage": "H1",
+          "fiscal_start": "2026-01-01",
+          "fiscal_end": "2026-12-31",
+          "calendar": "calendar:12-31",
+          "definition": "net_profit",
+          "scope": "consolidated",
+          "standard": "controlled"
+        },
+        "evidence_refs": [
+          "field:2026-06-30:net_profit"
+        ]
+      },
+      "field:2026-06-30:operating_cash_flow": {
+        "field": "operating_cash_flow",
+        "period_end": "2026-06-30",
+        "state": "available",
+        "value_decimal": "-5",
+        "currency": "CNY",
+        "unit": "native_currency_unit",
+        "reason": null,
+        "period_start": "2026-01-01",
+        "context": {
+          "basis": "year_to_date",
+          "fiscal_year": 2026,
+          "stage": "H1",
+          "fiscal_start": "2026-01-01",
+          "fiscal_end": "2026-12-31",
+          "calendar": "calendar:12-31",
+          "definition": "operating_cash_flow",
+          "scope": "consolidated",
+          "standard": "controlled"
+        },
+        "evidence_refs": [
+          "field:2026-06-30:operating_cash_flow"
+        ]
+      },
+      "field:2025-06-30:net_profit": {
+        "field": "net_profit",
+        "period_end": "2025-06-30",
+        "state": "available",
+        "value_decimal": "5",
+        "currency": "CNY",
+        "unit": "native_currency_unit",
+        "reason": null,
+        "period_start": "2025-01-01",
+        "context": {
+          "basis": "year_to_date",
+          "fiscal_year": 2025,
+          "stage": "H1",
+          "fiscal_start": "2025-01-01",
+          "fiscal_end": "2025-12-31",
+          "calendar": "calendar:12-31",
+          "definition": "net_profit",
+          "scope": "consolidated",
+          "standard": "controlled"
+        },
+        "evidence_refs": [
+          "field:2025-06-30:net_profit"
+        ]
+      },
+      "field:2025-06-30:operating_cash_flow": {
+        "field": "operating_cash_flow",
+        "period_end": "2025-06-30",
+        "state": "available",
+        "value_decimal": "15",
+        "currency": "CNY",
+        "unit": "native_currency_unit",
+        "reason": null,
+        "period_start": "2025-01-01",
+        "context": {
+          "basis": "year_to_date",
+          "fiscal_year": 2025,
+          "stage": "H1",
+          "fiscal_start": "2025-01-01",
+          "fiscal_end": "2025-12-31",
+          "calendar": "calendar:12-31",
+          "definition": "operating_cash_flow",
+          "scope": "consolidated",
+          "standard": "controlled"
+        },
+        "evidence_refs": [
+          "field:2025-06-30:operating_cash_flow"
+        ]
+      }
+    },
+    "comparison_groups": [
+      {
+        "metric_id": "cashflow_profit_gap",
+        "metric_refs": [
+          "2025-06-30:cashflow_profit_gap",
+          "2026-06-30:cashflow_profit_gap"
+        ],
+        "state": "comparable",
+        "reason": null
+      }
+    ],
+    "evidence_refs": [
+      "field:2025-06-30:net_profit",
+      "field:2025-06-30:operating_cash_flow",
+      "field:2026-06-30:net_profit",
+      "field:2026-06-30:operating_cash_flow",
+      "metric:9f0811dc7be46a83afbb6b674f1486ff2242c195706be93eff900ee085e9ca66",
+      "metric:e3e306907eae47367ef51cc2a188e8816afe9a529515876394d42bc6736e8384"
+    ],
+    "limitations": [
+      "Only existing frozen financial facts and formulas are used.",
+      "Comparability is not a trend, causal or risk conclusion.",
+      "Debt categories are never summed and unavailable values are never zero."
+    ]
+  },
+  "tool_result_ref": "b88621a0c4fed72d57be4c313d47f1f5349aec8e6a5a95251822e315b582470d"
+}

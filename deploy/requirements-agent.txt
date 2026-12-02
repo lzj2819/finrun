@@ -1,0 +1,8 @@
+# S4 trusted Agent only; Linux CPython 3.12 dependency resolution is hash locked.
+# Data service remains on its independent S2 lock.
+langgraph==1.2.15
+langgraph-checkpoint-postgres==3.2.0
+openai==3.31.0
+psycopg[binary]==3.3.6
+psycopg-pool==3.3.3
+pydantic==2.14.1

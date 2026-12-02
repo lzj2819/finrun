@@ -1,0 +1,105 @@
+{
+  "version": "phase0.source-verified.1",
+  "items": [
+    {
+      "company": "Apple",
+      "cik": "0000320193",
+      "split": "development",
+      "fiscal_years": [
+        2024,
+        2025
+      ],
+      "report_periods": [
+        "2024-09-28",
+        "2025-09-27"
+      ],
+      "source_identity_status": "independent_automated_audit_pass",
+      "raw_validation_status": "hash_schema_identity_replayed",
+      "documents": [
+        {
+          "accession": "0000320193-24-000123",
+          "report_period": "2024-09-28",
+          "raw_sha256": "7f2f83532b95c22fc81b7c2fcecfc5d5c6cc73dd8179d63e6a477c7e8140ee65",
+          "manifest_path": "artifacts/validation/financial-evidence-development-20261028T073040Z/AAPL/0000320193-24-000123.json",
+          "manifest_sha256": "6378a97533f1b4ab075029abadb9edcde71c056976c090c64d4e05fdc73be233"
+        },
+        {
+          "accession": "0000320193-25-000079",
+          "report_period": "2025-09-27",
+          "raw_sha256": "4d105131ef9cd7281e0f287f0cebc37582dd5fe0de13ad62f5b5ea2adee891bd",
+          "manifest_path": "artifacts/validation/financial-evidence-development-20261028T073040Z/AAPL/0000320193-25-000079.json",
+          "manifest_sha256": "f5c3ae77f9e5b64472228b0898f7836d55ecef8b79e5f8a0af873bb1f0fcfbc8"
+        }
+      ],
+      "audit_path": "artifacts/validation/financial-evidence-development-20261028T073040Z/independent-document-audit-r2.json"
+    },
+    {
+      "company": "Microsoft",
+      "cik": "0000789019",
+      "split": "development",
+      "fiscal_years": [
+        2024,
+        2025
+      ],
+      "report_periods": [
+        "2024-06-30",
+        "2025-06-30"
+      ],
+      "source_identity_status": "independent_automated_audit_pass",
+      "raw_validation_status": "hash_schema_identity_replayed",
+      "documents": [
+        {
+          "accession": "0000950170-24-087843",
+          "report_period": "2024-06-30",
+          "raw_sha256": "6840103b3fd3b41abb1e915d178ad34f9c1d95d2ea1b6c9eb13080d994cd2b5e",
+          "manifest_path": "artifacts/validation/financial-evidence-development-20261028T073040Z/MSFT/0000950170-24-087843.json",
+          "manifest_sha256": "5fa75ca19424f253987eef3433d901b77c7fd006e04c24a9f60922cb7ee2f6ab"
+        },
+        {
+          "accession": "0000950170-25-100235",
+          "report_period": "2025-06-30",
+          "raw_sha256": "a1f5e5f31ac7673ecd7718f358d52e6b75cd63eb100237f8f875fadb99bd509d",
+          "manifest_path": "artifacts/validation/financial-evidence-development-20261028T073040Z/MSFT/0000950170-25-100235.json",
+          "manifest_sha256": "f1bb894109f57028d5c4bb29473cfa721fec427bc867ddbbf6495a17da7f179a"
+        }
+      ],
+      "audit_path": "artifacts/validation/financial-evidence-development-20261028T073040Z/independent-document-audit-r2.json"
+    },
+    {
+      "company": "NVIDIA",
+      "cik": "0001045810",
+      "split": "development",
+      "fiscal_years": [
+        2024,
+        2025
+      ],
+      "report_periods": null,
+      "source_identity_status": "pending",
+      "raw_validation_status": "pending"
+    },
+    {
+      "company": "Amazon",
+      "cik": "0001018724",
+      "split": "held_out",
+      "fiscal_years": [
+        2024,
+        2025
+      ],
+      "report_periods": null,
+      "source_identity_status": "pending",
+      "raw_validation_status": "pending"
+    },
+    {
+      "company": "Costco",
+      "cik": "0000909832",
+      "split": "held_out",
+      "fiscal_years": [
+        2024,
+        2025
+      ],
+      "report_periods": null,
+      "source_identity_status": "pending",
+      "raw_validation_status": "pending"
+    }
+  ]
+}

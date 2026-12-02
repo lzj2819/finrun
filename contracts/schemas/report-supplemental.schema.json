@@ -1,0 +1,191 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://finrun.local/schemas/report-supplemental.schema.json",
+  "title": "FinRun supplemental fixed-tool result 0.1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "tool_version",
+    "tool_name",
+    "snapshot_id",
+    "input_hash",
+    "source_mode",
+    "data_quality",
+    "metrics",
+    "limitations",
+    "uncovered_items"
+  ],
+  "properties": {
+    "tool_version": {
+      "const": "0.1.0"
+    },
+    "tool_name": {
+      "enum": [
+        "cashflow_analysis",
+        "debt_analysis"
+      ]
+    },
+    "snapshot_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+      "maxLength": 128
+    },
+    "input_hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "source_mode": {
+      "enum": [
+        "online",
+        "sample"
+      ]
+    },
+    "data_quality": {
+      "enum": [
+        "complete",
+        "partial"
+      ]
+    },
+    "metrics": {
+      "type": "object",
+      "minProperties": 3,
+      "maxProperties": 4,
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "metric_id",
+          "status",
+          "value_decimal",
+          "unit",
+          "formula",
+          "reason",
+          "evidence_ids",
+          "is_change"
+        ],
+        "properties": {
+          "metric_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "status": {
+            "enum": [
+              "available",
+              "unknown",
+              "not_applicable"
+            ]
+          },
+          "value_decimal": {
+            "oneOf": [
+              {
+                "type": "string",
+                "pattern": "^-?(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?$",
+                "maxLength": 256
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "unit": {
+            "enum": [
+              "yuan",
+              "ratio"
+            ]
+          },
+          "formula": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "reason": {
+            "oneOf": [
+              {
+                "$ref": "tool-response.schema.json#/$defs/reason"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "evidence_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "minItems": 1,
+            "maxItems": 4,
+            "uniqueItems": true
+          },
+          "is_change": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "metric_id",
+          "status",
+          "reason"
+        ],
+        "properties": {
+          "metric_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "status": {
+            "enum": [
+              "unknown",
+              "not_applicable"
+            ]
+          },
+          "reason": {
+            "$ref": "tool-response.schema.json#/$defs/reason"
+          }
+        }
+      },
+      "minItems": 0,
+      "maxItems": 4
+    },
+    "uncovered_items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "field_id",
+          "reason_code",
+          "affects_quality"
+        ],
+        "properties": {
+          "field_id": {
+            "enum": [
+              "operating_cash_receipts",
+              "operating_cash_payments",
+              "short_term_borrowings",
+              "long_term_borrowings",
+              "monetary_funds"
+            ]
+          },
+          "reason_code": {
+            "const": "OUTSIDE_FROZEN_FIELDS"
+          },
+          "affects_quality": {
+            "type": "boolean"
+          }
+        }
+      },
+      "minItems": 2,
+      "maxItems": 3
+    }
+  }
+}

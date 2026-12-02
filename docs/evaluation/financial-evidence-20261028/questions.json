@@ -1,0 +1,915 @@
+{
+  "version": "phase0.draft.1",
+  "items": [
+    {
+      "id": "0000320193-Q01",
+      "cik": "0000320193",
+      "split": "development",
+      "fiscal_years": [
+        2024,
+        2025
+      ],
+      "report_periods": [
+        "2024-09-28",
+        "2025-09-27"
+      ],
+      "question": "两期营业收入及变化、单位和期间",
+      "annotation_status": "pending",
+      "answer": null,
+      "supporting_evidence": null,
+      "counter_evidence": null,
+      "annotation_reason": null,
+      "review_status": "pending"
+    },
+    {
+      "id": "0000320193-Q02",
+      "cik": "0000320193",
+      "split": "development",
+      "fiscal_years": [
+        2024,
+        2025
+      ],
+      "report_periods": [
+        "2024-09-28",
+        "2025-09-27"
+      ],
+      "question": "两期利润变化、单位、期间及现有字段范围",
+      "annotation_status": "pending",
+      "answer": null,
+      "supporting_evidence": null,
+      "counter_evidence": null,
+      "annotation_reason": null,
+      "review_status": "pending"
+    },
+    {
+      "id": "0000320193-Q03",
+      "cik": "0000320193",
+      "split": "development",
+      "fiscal_years": [
+        2024,
+        2025
+      ],
+      "report_periods": [
+        "2024-09-28",
+        "2025-09-27"
+      ],
+      "question": "经营现金流变化及与净利润方向",
+      "annotation_status": "pending",
+      "answer": null,
+      "supporting_evidence": null,
+      "counter_evidence": null,
+      "annotation_reason": null,
+      "review_status": "pending"
+    },
+    {
+      "id": "0000320193-Q04",
+      "cik": "0000320193",
+      "split": "development",
+      "fiscal_years": [
+        2024,
+        2025
+      ],
+      "report_periods": [
+        "2024-09-28",
+        "2025-09-27"
+      ],
+      "question": "收入变化的公司解释及适用范围",
+      "annotation_status": "pending",
+      "answer": null,
+      "supporting_evidence": null,
+      "counter_evidence": null,
+      "annotation_reason": null,
+      "review_status": "pending"
+    },
+    {
+      "id": "0000320193-Q05",
+      "cik": "0000320193",
+      "split": "development",
+      "fiscal_years": [
+        2024,
+        2025
+      ],
+      "report_periods": [
+        "2024-09-28",
+        "2025-09-27"
+      ],
+      "question": "利润或成本变化的公司解释及反证",
+      "annotation_status": "pending",
+      "answer": null,
+      "supporting_evidence": null,
+      "counter_evidence": null,
+      "annotation_reason": null,
+      "review_status": "pending"
+    },
+    {
+      "id": "0000320193-Q06",
+      "cik": "0000320193",
+      "split": "development",
+      "fiscal_years": [
+        2024,
+        2025
+      ],
+      "report_periods": [
+        "2024-09-28",
+        "2025-09-27"
+      ],
+      "question": "经营现金流变化的公司解释或披露不足",
+      "annotation_status": "pending",
+      "answer": null,
+      "supporting_evidence": null,
+      "counter_evidence": null,
+      "annotation_reason": null,
+      "review_status": "pending"
+    },
+    {
+      "id": "0000320193-Q07",
+      "cik": "0000320193",
+      "split": "development",
+      "fiscal_years": [
+        2024,
+        2025
+      ],
+      "report_periods": [
+        "2024-09-28",
+        "2025-09-27"
+      ],
+      "question": "重大资产负债表变化及原文表格",
+      "annotation_status": "pending",
+      "answer": null,
+      "supporting_evidence": null,
+      "counter_evidence": null,
+      "annotation_reason": null,
+      "review_status": "pending"
+    },
+    {
+      "id": "0000320193-Q08",
+      "cik": "0000320193",
+      "split": "development",
+      "fiscal_years": [
+        2024,
+        2025
+      ],
+      "report_periods": [
+        "2024-09-28",
+        "2025-09-27"
+      ],
+      "question": "相关会计政策或附注",
+      "annotation_status": "pending",
+      "answer": null,
+      "supporting_evidence": null,
+      "counter_evidence": null,
+      "annotation_reason": null,
+      "review_status": "pending"
+    },
+    {
+      "id": "0000320193-Q09",
+      "cik": "0000320193",
+      "split": "development",
+      "fiscal_years": [
+        2024,
+        2025
+      ],
+      "report_periods": [
+        "2024-09-28",
+        "2025-09-27"
+      ],
+      "question": "同期间重述、版本或来源冲突",
+      "annotation_status": "pending",
+      "answer": null,
+      "supporting_evidence": null,
+      "counter_evidence": null,
+      "annotation_reason": null,
+      "review_status": "pending"
+    },
+    {
+      "id": "0000320193-Q10",
+      "cik": "0000320193",
+      "split": "development",
+      "fiscal_years": [
+        2024,
+        2025
+      ],
+      "report_periods": [
+        "2024-09-28",
+        "2025-09-27"
+      ],
+      "question": "不能确认的问题及覆盖范围",
+      "annotation_status": "pending",
+      "answer": null,
+      "supporting_evidence": null,
+      "counter_evidence": null,
+      "annotation_reason": null,
+      "review_status": "pending"
+    },
+    {
+      "id": "0000789019-Q01",
+      "cik": "0000789019",
+      "split": "development",
+      "fiscal_years": [
+        2024,
+        2025
+      ],
+      "report_periods": [
+        "2024-06-30",
+        "2025-06-30"
+      ],
+      "question": "两期营业收入及变化、单位和期间",
+      "annotation_status": "pending",
+      "answer": null,
+      "supporting_evidence": null,
+      "counter_evidence": null,
+      "annotation_reason": null,
+      "review_status": "pending"
+    },
+    {
+      "id": "0000789019-Q02",
+      "cik": "0000789019",
+      "split": "development",
+      "fiscal_years": [
+        2024,
+        2025
+      ],
+      "report_periods": [
+        "2024-06-30",
+        "2025-06-30"
+      ],
+      "question": "两期利润变化、单位、期间及现有字段范围",
+      "annotation_status": "pending",
+      "answer": null,
+      "supporting_evidence": null,
+      "counter_evidence": null,
+      "annotation_reason": null,
+      "review_status": "pending"
+    },
+    {
+      "id": "0000789019-Q03",
+      "cik": "0000789019",
+      "split": "development",
+      "fiscal_years": [
+        2024,
+        2025
+      ],
+      "report_periods": [
+        "2024-06-30",
+        "2025-06-30"
+      ],
+      "question": "经营现金流变化及与净利润方向",
+      "annotation_status": "pending",
+      "answer": null,
+      "supporting_evidence": null,
+      "counter_evidence": null,
+      "annotation_reason": null,
+      "review_status": "pending"
+    },
+    {
+      "id": "0000789019-Q04",
+      "cik": "0000789019",
+      "split": "development",
+      "fiscal_years": [
+        2024,
+        2025
+      ],
+      "report_periods": [
+        "2024-06-30",
+        "2025-06-30"
+      ],
+      "question": "收入变化的公司解释及适用范围",
+      "annotation_status": "pending",
+      "answer": null,
+      "supporting_evidence": null,
+      "counter_evidence": null,
+      "annotation_reason": null,
+      "review_status": "pending"
+    },
+    {
+      "id": "0000789019-Q05",
+      "cik": "0000789019",
+      "split": "development",
+      "fiscal_years": [
+        2024,
+        2025
+      ],
+      "report_periods": [
+        "2024-06-30",
+        "2025-06-30"
+      ],
+      "question": "利润或成本变化的公司解释及反证",
+      "annotation_status": "pending",
+      "answer": null,
+      "supporting_evidence": null,
+      "counter_evidence": null,
+      "annotation_reason": null,
+      "review_status": "pending"
+    },
+    {
+      "id": "0000789019-Q06",
+      "cik": "0000789019",
+      "split": "development",
+      "fiscal_years": [
+        2024,
+        2025
+      ],
+      "report_periods": [
+        "2024-06-30",
+        "2025-06-30"
+      ],
+      "question": "经营现金流变化的公司解释或披露不足",
+      "annotation_status": "pending",
+      "answer": null,
+      "supporting_evidence": null,
+      "counter_evidence": null,
+      "annotation_reason": null,
+      "review_status": "pending"
+    },
+    {
+      "id": "0000789019-Q07",
+      "cik": "0000789019",
+      "split": "development",
+      "fiscal_years": [
+        2024,
+        2025
+      ],
+      "report_periods": [
+        "2024-06-30",
+        "2025-06-30"
+      ],
+      "question": "重大资产负债表变化及原文表格",
+      "annotation_status": "pending",
+      "answer": null,
+      "supporting_evidence": null,
+      "counter_evidence": null,
+      "annotation_reason": null,
+      "review_status": "pending"
+    },
+    {
+      "id": "0000789019-Q08",
+      "cik": "0000789019",
+      "split": "development",
+      "fiscal_years": [
+        2024,
+        2025
+      ],
+      "report_periods": [
+        "2024-06-30",
+        "2025-06-30"
+      ],
+      "question": "相关会计政策或附注",
+      "annotation_status": "pending",
+      "answer": null,
+      "supporting_evidence": null,
+      "counter_evidence": null,
+      "annotation_reason": null,
+      "review_status": "pending"
+    },
+    {
+      "id": "0000789019-Q09",
+      "cik": "0000789019",
+      "split": "development",
+      "fiscal_years": [
+        2024,
+        2025
+      ],
+      "report_periods": [
+        "2024-06-30",
+        "2025-06-30"
+      ],
+      "question": "同期间重述、版本或来源冲突",
+      "annotation_status": "pending",
+      "answer": null,
+      "supporting_evidence": null,
+      "counter_evidence": null,
+      "annotation_reason": null,
+      "review_status": "pending"
+    },
+    {
+      "id": "0000789019-Q10",
+      "cik": "0000789019",
+      "split": "development",
+      "fiscal_years": [
+        2024,
+        2025
+      ],
+      "report_periods": [
+        "2024-06-30",
+        "2025-06-30"
+      ],
+      "question": "不能确认的问题及覆盖范围",
+      "annotation_status": "pending",
+      "answer": null,
+      "supporting_evidence": null,
+      "counter_evidence": null,
+      "annotation_reason": null,
+      "review_status": "pending"
+    },
+    {
+      "id": "0001045810-Q01",
+      "cik": "0001045810",
+      "split": "development",
+      "fiscal_years": [
+        2024,
+        2025
+      ],
+      "report_periods": null,
+      "question": "两期营业收入及变化、单位和期间",
+      "annotation_status": "pending",
+      "answer": null,
+      "supporting_evidence": null,
+      "counter_evidence": null,
+      "annotation_reason": null,
+      "review_status": "pending"
+    },
+    {
+      "id": "0001045810-Q02",
+      "cik": "0001045810",
+      "split": "development",
+      "fiscal_years": [
+        2024,
+        2025
+      ],
+      "report_periods": null,
+      "question": "两期利润变化、单位、期间及现有字段范围",
+      "annotation_status": "pending",
+      "answer": null,
+      "supporting_evidence": null,
+      "counter_evidence": null,
+      "annotation_reason": null,
+      "review_status": "pending"
+    },
+    {
+      "id": "0001045810-Q03",
+      "cik": "0001045810",
+      "split": "development",
+      "fiscal_years": [
+        2024,
+        2025
+      ],
+      "report_periods": null,
+      "question": "经营现金流变化及与净利润方向",
+      "annotation_status": "pending",
+      "answer": null,
+      "supporting_evidence": null,
+      "counter_evidence": null,
+      "annotation_reason": null,
+      "review_status": "pending"
+    },
+    {
+      "id": "0001045810-Q04",
+      "cik": "0001045810",
+      "split": "development",
+      "fiscal_years": [
+        2024,
+        2025
+      ],
+      "report_periods": null,
+      "question": "收入变化的公司解释及适用范围",
+      "annotation_status": "pending",
+      "answer": null,
+      "supporting_evidence": null,
+      "counter_evidence": null,
+      "annotation_reason": null,
+      "review_status": "pending"
+    },
+    {
+      "id": "0001045810-Q05",
+      "cik": "0001045810",
+      "split": "development",
+      "fiscal_years": [
+        2024,
+        2025
+      ],
+      "report_periods": null,
+      "question": "利润或成本变化的公司解释及反证",
+      "annotation_status": "pending",
+      "answer": null,
+      "supporting_evidence": null,
+      "counter_evidence": null,
+      "annotation_reason": null,
+      "review_status": "pending"
+    },
+    {
+      "id": "0001045810-Q06",
+      "cik": "0001045810",
+      "split": "development",
+      "fiscal_years": [
+        2024,
+        2025
+      ],
+      "report_periods": null,
+      "question": "经营现金流变化的公司解释或披露不足",
+      "annotation_status": "pending",
+      "answer": null,
+      "supporting_evidence": null,
+      "counter_evidence": null,
+      "annotation_reason": null,
+      "review_status": "pending"
+    },
+    {
+      "id": "0001045810-Q07",
+      "cik": "0001045810",
+      "split": "development",
+      "fiscal_years": [
+        2024,
+        2025
+      ],
+      "report_periods": null,
+      "question": "重大资产负债表变化及原文表格",
+      "annotation_status": "pending",
+      "answer": null,
+      "supporting_evidence": null,
+      "counter_evidence": null,
+      "annotation_reason": null,
+      "review_status": "pending"
+    },
+    {
+      "id": "0001045810-Q08",
+      "cik": "0001045810",
+      "split": "development",
+      "fiscal_years": [
+        2024,
+        2025
+      ],
+      "report_periods": null,
+      "question": "相关会计政策或附注",
+      "annotation_status": "pending",
+      "answer": null,
+      "supporting_evidence": null,
+      "counter_evidence": null,
+      "annotation_reason": null,
+      "review_status": "pending"
+    },
+    {
+      "id": "0001045810-Q09",
+      "cik": "0001045810",
+      "split": "development",
+      "fiscal_years": [
+        2024,
+        2025
+      ],
+      "report_periods": null,
+      "question": "同期间重述、版本或来源冲突",
+      "annotation_status": "pending",
+      "answer": null,
+      "supporting_evidence": null,
+      "counter_evidence": null,
+      "annotation_reason": null,
+      "review_status": "pending"
+    },
+    {
+      "id": "0001045810-Q10",
+      "cik": "0001045810",
+      "split": "development",
+      "fiscal_years": [
+        2024,
+        2025
+      ],
+      "report_periods": null,
+      "question": "不能确认的问题及覆盖范围",
+      "annotation_status": "pending",
+      "answer": null,
+      "supporting_evidence": null,
+      "counter_evidence": null,
+      "annotation_reason": null,
+      "review_status": "pending"
+    },
+    {
+      "id": "0001018724-Q01",
+      "cik": "0001018724",
+      "split": "held_out",
+      "fiscal_years": [
+        2024,
+        2025
+      ],
+      "report_periods": null,
+      "question": "两期营业收入及变化、单位和期间",
+      "annotation_status": "pending",
+      "answer": null,
+      "supporting_evidence": null,
+      "counter_evidence": null,
+      "annotation_reason": null,
+      "review_status": "pending"
+    },
+    {
+      "id": "0001018724-Q02",
+      "cik": "0001018724",
+      "split": "held_out",
+      "fiscal_years": [
+        2024,
+        2025
+      ],
+      "report_periods": null,
+      "question": "两期利润变化、单位、期间及现有字段范围",
+      "annotation_status": "pending",
+      "answer": null,
+      "supporting_evidence": null,
+      "counter_evidence": null,
+      "annotation_reason": null,
+      "review_status": "pending"
+    },
+    {
+      "id": "0001018724-Q03",
+      "cik": "0001018724",
+      "split": "held_out",
+      "fiscal_years": [
+        2024,
+        2025
+      ],
+      "report_periods": null,
+      "question": "经营现金流变化及与净利润方向",
+      "annotation_status": "pending",
+      "answer": null,
+      "supporting_evidence": null,
+      "counter_evidence": null,
+      "annotation_reason": null,
+      "review_status": "pending"
+    },
+    {
+      "id": "0001018724-Q04",
+      "cik": "0001018724",
+      "split": "held_out",
+      "fiscal_years": [
+        2024,
+        2025
+      ],
+      "report_periods": null,
+      "question": "收入变化的公司解释及适用范围",
+      "annotation_status": "pending",
+      "answer": null,
+      "supporting_evidence": null,
+      "counter_evidence": null,
+      "annotation_reason": null,
+      "review_status": "pending"
+    },
+    {
+      "id": "0001018724-Q05",
+      "cik": "0001018724",
+      "split": "held_out",
+      "fiscal_years": [
+        2024,
+        2025
+      ],
+      "report_periods": null,
+      "question": "利润或成本变化的公司解释及反证",
+      "annotation_status": "pending",
+      "answer": null,
+      "supporting_evidence": null,
+      "counter_evidence": null,
+      "annotation_reason": null,
+      "review_status": "pending"
+    },
+    {
+      "id": "0001018724-Q06",
+      "cik": "0001018724",
+      "split": "held_out",
+      "fiscal_years": [
+        2024,
+        2025
+      ],
+      "report_periods": null,
+      "question": "经营现金流变化的公司解释或披露不足",
+      "annotation_status": "pending",
+      "answer": null,
+      "supporting_evidence": null,
+      "counter_evidence": null,
+      "annotation_reason": null,
+      "review_status": "pending"
+    },
+    {
+      "id": "0001018724-Q07",
+      "cik": "0001018724",
+      "split": "held_out",
+      "fiscal_years": [
+        2024,
+        2025
+      ],
+      "report_periods": null,
+      "question": "重大资产负债表变化及原文表格",
+      "annotation_status": "pending",
+      "answer": null,
+      "supporting_evidence": null,
+      "counter_evidence": null,
+      "annotation_reason": null,
+      "review_status": "pending"
+    },
+    {
+      "id": "0001018724-Q08",
+      "cik": "0001018724",
+      "split": "held_out",
+      "fiscal_years": [
+        2024,
+        2025
+      ],
+      "report_periods": null,
+      "question": "相关会计政策或附注",
+      "annotation_status": "pending",
+      "answer": null,
+      "supporting_evidence": null,
+      "counter_evidence": null,
+      "annotation_reason": null,
+      "review_status": "pending"
+    },
+    {
+      "id": "0001018724-Q09",
+      "cik": "0001018724",
+      "split": "held_out",
+      "fiscal_years": [
+        2024,
+        2025
+      ],
+      "report_periods": null,
+      "question": "同期间重述、版本或来源冲突",
+      "annotation_status": "pending",
+      "answer": null,
+      "supporting_evidence": null,
+      "counter_evidence": null,
+      "annotation_reason": null,
+      "review_status": "pending"
+    },
+    {
+      "id": "0001018724-Q10",
+      "cik": "0001018724",
+      "split": "held_out",
+      "fiscal_years": [
+        2024,
+        2025
+      ],
+      "report_periods": null,
+      "question": "不能确认的问题及覆盖范围",
+      "annotation_status": "pending",
+      "answer": null,
+      "supporting_evidence": null,
+      "counter_evidence": null,
+      "annotation_reason": null,
+      "review_status": "pending"
+    },
+    {
+      "id": "0000909832-Q01",
+      "cik": "0000909832",
+      "split": "held_out",
+      "fiscal_years": [
+        2024,
+        2025
+      ],
+      "report_periods": null,
+      "question": "两期营业收入及变化、单位和期间",
+      "annotation_status": "pending",
+      "answer": null,
+      "supporting_evidence": null,
+      "counter_evidence": null,
+      "annotation_reason": null,
+      "review_status": "pending"
+    },
+    {
+      "id": "0000909832-Q02",
+      "cik": "0000909832",
+      "split": "held_out",
+      "fiscal_years": [
+        2024,
+        2025
+      ],
+      "report_periods": null,
+      "question": "两期利润变化、单位、期间及现有字段范围",
+      "annotation_status": "pending",
+      "answer": null,
+      "supporting_evidence": null,
+      "counter_evidence": null,
+      "annotation_reason": null,
+      "review_status": "pending"
+    },
+    {
+      "id": "0000909832-Q03",
+      "cik": "0000909832",
+      "split": "held_out",
+      "fiscal_years": [
+        2024,
+        2025
+      ],
+      "report_periods": null,
+      "question": "经营现金流变化及与净利润方向",
+      "annotation_status": "pending",
+      "answer": null,
+      "supporting_evidence": null,
+      "counter_evidence": null,
+      "annotation_reason": null,
+      "review_status": "pending"
+    },
+    {
+      "id": "0000909832-Q04",
+      "cik": "0000909832",
+      "split": "held_out",
+      "fiscal_years": [
+        2024,
+        2025
+      ],
+      "report_periods": null,
+      "question": "收入变化的公司解释及适用范围",
+      "annotation_status": "pending",
+      "answer": null,
+      "supporting_evidence": null,
+      "counter_evidence": null,
+      "annotation_reason": null,
+      "review_status": "pending"
+    },
+    {
+      "id": "0000909832-Q05",
+      "cik": "0000909832",
+      "split": "held_out",
+      "fiscal_years": [
+        2024,
+        2025
+      ],
+      "report_periods": null,
+      "question": "利润或成本变化的公司解释及反证",
+      "annotation_status": "pending",
+      "answer": null,
+      "supporting_evidence": null,
+      "counter_evidence": null,
+      "annotation_reason": null,
+      "review_status": "pending"
+    },
+    {
+      "id": "0000909832-Q06",
+      "cik": "0000909832",
+      "split": "held_out",
+      "fiscal_years": [
+        2024,
+        2025
+      ],
+      "report_periods": null,
+      "question": "经营现金流变化的公司解释或披露不足",
+      "annotation_status": "pending",
+      "answer": null,
+      "supporting_evidence": null,
+      "counter_evidence": null,
+      "annotation_reason": null,
+      "review_status": "pending"
+    },
+    {
+      "id": "0000909832-Q07",
+      "cik": "0000909832",
+      "split": "held_out",
+      "fiscal_years": [
+        2024,
+        2025
+      ],
+      "report_periods": null,
+      "question": "重大资产负债表变化及原文表格",
+      "annotation_status": "pending",
+      "answer": null,
+      "supporting_evidence": null,
+      "counter_evidence": null,
+      "annotation_reason": null,
+      "review_status": "pending"
+    },
+    {
+      "id": "0000909832-Q08",
+      "cik": "0000909832",
+      "split": "held_out",
+      "fiscal_years": [
+        2024,
+        2025
+      ],
+      "report_periods": null,
+      "question": "相关会计政策或附注",
+      "annotation_status": "pending",
+      "answer": null,
+      "supporting_evidence": null,
+      "counter_evidence": null,
+      "annotation_reason": null,
+      "review_status": "pending"
+    },
+    {
+      "id": "0000909832-Q09",
+      "cik": "0000909832",
+      "split": "held_out",
+      "fiscal_years": [
+        2024,
+        2025
+      ],
+      "report_periods": null,
+      "question": "同期间重述、版本或来源冲突",
+      "annotation_status": "pending",
+      "answer": null,
+      "supporting_evidence": null,
+      "counter_evidence": null,
+      "annotation_reason": null,
+      "review_status": "pending"
+    },
+    {
+      "id": "0000909832-Q10",
+      "cik": "0000909832",
+      "split": "held_out",
+      "fiscal_years": [
+        2024,
+        2025
+      ],
+      "report_periods": null,
+      "question": "不能确认的问题及覆盖范围",
+      "annotation_status": "pending",
+      "answer": null,
+      "supporting_evidence": null,
+      "counter_evidence": null,
+      "annotation_reason": null,
+      "review_status": "pending"
+    }
+  ]
+}

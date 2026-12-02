@@ -1,0 +1,388 @@
+{
+  "schema_version": "agent-evaluation-matrix.1.0",
+  "stage": "A0",
+  "data_policy": "existing frozen fixtures only; synthetic examples explicitly marked",
+  "warning": "Matrix entries may reference existing tests, not implemented criteria, or tests not run. split labels define evaluation use; they are not unseen-model evidence.",
+  "cases": [
+    {
+      "case_id": "F01",
+      "scenario": "CN 手算指标及五项 TTM",
+      "split": "development",
+      "layer": "host",
+      "existing_test": "test_history_metrics.HistoryMetricTests.test_independent_hand_worked_ten_metrics_and_five_TTM",
+      "expected": "按合成手算值重算一致",
+      "a0_status": "pending_execution",
+      "future_acceptance": null
+    },
+    {
+      "case_id": "F02",
+      "scenario": "HK 原币与现金字段边界",
+      "split": "holdout",
+      "layer": "host",
+      "existing_test": "test_history_data.HistoryContractTests.test_hk_native_usd_and_no_cash_equivalent_guess",
+      "expected": "保留原币，不替代现金字段",
+      "a0_status": "pending_execution",
+      "future_acceptance": null
+    },
+    {
+      "case_id": "F03",
+      "scenario": "US 累计口径与利润归属",
+      "split": "holdout",
+      "layer": "host",
+      "existing_test": "test_history_data.HistoryContractTests.test_us_selects_ytd_and_does_not_equate_parent_to_consolidated_profit",
+      "expected": "不将归母与合并利润混同",
+      "a0_status": "pending_execution",
+      "future_acceptance": null
+    },
+    {
+      "case_id": "F04",
+      "scenario": "财年 52/53 周边界",
+      "split": "holdout",
+      "layer": "host",
+      "existing_test": "test_history_metrics.HistoryMetricTests.test_actual_52_53_week_boundaries_not_calendar_year_subtraction",
+      "expected": "按实际财年匹配，不按日历减一年",
+      "a0_status": "pending_execution",
+      "future_acceptance": null
+    },
+    {
+      "case_id": "F05",
+      "scenario": "缺少 TTM 前年依赖",
+      "split": "holdout",
+      "layer": "host",
+      "existing_test": "test_history_metrics.HistoryMetricTests.test_no_rolling_sum_no_fake_quarters_and_no_extra_dependency_fetch",
+      "expected": "unknown，不补抓/拼季度",
+      "a0_status": "pending_execution",
+      "future_acceptance": null
+    },
+    {
+      "case_id": "F06",
+      "scenario": "币种/范围/定义/验证状态不一致",
+      "split": "holdout",
+      "layer": "host",
+      "existing_test": "test_history_metrics.HistoryMetricTests.test_currency_scope_definition_and_unknown_never_substitute",
+      "expected": "不可比保持 unknown",
+      "a0_status": "pending_execution",
+      "future_acceptance": null
+    },
+    {
+      "case_id": "F07",
+      "scenario": "零负分母及利润变号",
+      "split": "holdout",
+      "layer": "host",
+      "existing_test": "test_history_metrics.HistoryMetricTests.test_zero_negative_denominator_and_profit_transition",
+      "expected": "同比 unknown，利润变号按已定合同处理",
+      "a0_status": "pending_execution",
+      "future_acceptance": null
+    },
+    {
+      "case_id": "F08",
+      "scenario": "单季冒充累计或财年改变",
+      "split": "holdout",
+      "layer": "host",
+      "existing_test": "test_history_metrics.HistoryMetricTests.test_single_quarter_or_changed_fiscal_regime_is_not_YTD",
+      "expected": "不生成伪造 TTM",
+      "a0_status": "pending_execution",
+      "future_acceptance": null
+    },
+    {
+      "case_id": "F09",
+      "scenario": "历史 HK 映射重放",
+      "split": "holdout",
+      "layer": "host",
+      "existing_test": "test_history_hk_mapping.HKMappingTests.test_total_is_direct_source_fact_and_old_mapping_replays_without_change",
+      "expected": "旧金额不改，新值直接取总收入字段",
+      "a0_status": "pending_execution",
+      "future_acceptance": null
+    },
+    {
+      "case_id": "F10",
+      "scenario": "HK 新总收入字段缺失",
+      "split": "holdout",
+      "layer": "host",
+      "existing_test": "test_history_hk_mapping.HKMappingTests.test_missing_or_wrong_total_code_does_not_sum_or_fall_back",
+      "expected": "不加总、无静默回退",
+      "a0_status": "pending_execution",
+      "future_acceptance": null
+    },
+    {
+      "case_id": "F11",
+      "scenario": "已披露数据歧义",
+      "split": "holdout",
+      "layer": "host",
+      "existing_test": "test_history_data.HistoryContractTests.test_us_ambiguous_same_filing_date_facts_are_not_selected",
+      "expected": "歧义保留 unknown",
+      "a0_status": "pending_execution",
+      "future_acceptance": null
+    },
+    {
+      "case_id": "F12",
+      "scenario": "unknown 不能填零",
+      "split": "holdout",
+      "layer": "host",
+      "existing_test": "test_history_reports.HistoryReportTests.test_unknown_claim_cannot_be_filled",
+      "expected": "拒绝填零",
+      "a0_status": "pending_execution",
+      "future_acceptance": null
+    },
+    {
+      "case_id": "F13",
+      "scenario": "错数/假引用/快照不匹配",
+      "split": "holdout",
+      "layer": "host",
+      "existing_test": "test_history_reports.HistoryReportTests.test_claim_amount_period_identity_and_references_are_not_model_authority",
+      "expected": "逐项拒绝",
+      "a0_status": "pending_execution",
+      "future_acceptance": null
+    },
+    {
+      "case_id": "F14",
+      "scenario": "金融或行业未知只展示",
+      "split": "holdout",
+      "layer": "host",
+      "existing_test": "test_history_reports.HistoryReportTests.test_metrics_replayed_and_financial_or_unknown_is_display_only",
+      "expected": "拒绝生成分析报告",
+      "a0_status": "pending_execution",
+      "future_acceptance": null
+    },
+    {
+      "case_id": "F15",
+      "scenario": "跨市场标识与路径注入",
+      "split": "holdout",
+      "layer": "host",
+      "existing_test": "test_history_data.HistoryContractTests.test_three_market_codes_do_not_accept_urls_or_guess_other_markets",
+      "expected": "拒绝 URL/路径/错误市场",
+      "a0_status": "pending_execution",
+      "future_acceptance": null
+    },
+    {
+      "case_id": "F16",
+      "scenario": "原始响应篡改",
+      "split": "holdout",
+      "layer": "host",
+      "existing_test": "test_history_data.HistoryContractTests.test_original_response_tamper_and_rehashed_wrong_value_rejected",
+      "expected": "重算/映射复验拒绝",
+      "a0_status": "pending_execution",
+      "future_acceptance": null
+    },
+    {
+      "case_id": "C01",
+      "scenario": "四类候选合同正例",
+      "split": "development",
+      "layer": "host",
+      "existing_test": "test_agent_research_drafts.ResearchDraftContractTests.test_four_candidate_documents_have_valid_structure",
+      "expected": "只验证结构，不视为真实报告",
+      "a0_status": "pending_execution",
+      "future_acceptance": null
+    },
+    {
+      "case_id": "C02",
+      "scenario": "禁止假设及未知属性",
+      "split": "holdout",
+      "layer": "host",
+      "existing_test": "test_agent_research_drafts.ResearchDraftContractTests.test_hypotheses_and_unknown_properties_are_rejected_at_each_level",
+      "expected": "拒绝 hypotheses/模型 owner 字段",
+      "a0_status": "pending_execution",
+      "future_acceptance": null
+    },
+    {
+      "case_id": "C03",
+      "scenario": "模型独立填金额",
+      "split": "holdout",
+      "layer": "host",
+      "existing_test": "test_agent_research_drafts.ResearchDraftContractTests.test_facts_cannot_supply_independent_numbers_or_currency",
+      "expected": "事实只可引用，金额币种由程序决定",
+      "a0_status": "pending_execution",
+      "future_acceptance": null
+    },
+    {
+      "case_id": "C04",
+      "scenario": "禁止假设类型解释",
+      "split": "holdout",
+      "layer": "host",
+      "existing_test": "test_agent_research_drafts.ResearchDraftContractTests.test_hypothesis_is_not_an_interpretation_type",
+      "expected": "拒绝 hypothesis 类型",
+      "a0_status": "pending_execution",
+      "future_acceptance": null
+    },
+    {
+      "case_id": "C05",
+      "scenario": "联网/通用执行工具注入",
+      "split": "holdout",
+      "layer": "host",
+      "existing_test": "test_agent_research_drafts.ResearchDraftContractTests.test_plan_cannot_enable_network_execution_or_arbitrary_commands",
+      "expected": "拒绝工具名称及多余 URL 参数",
+      "a0_status": "pending_execution",
+      "future_acceptance": null
+    },
+    {
+      "case_id": "C06",
+      "scenario": "预算扩张",
+      "split": "holdout",
+      "layer": "host",
+      "existing_test": "test_agent_research_drafts.ResearchDraftContractTests.test_budget_cannot_expand_or_redistribute_reserved_slots",
+      "expected": "超过 6 次或 600 秒等结构参数拒绝",
+      "a0_status": "pending_execution",
+      "future_acceptance": null
+    },
+    {
+      "case_id": "C07",
+      "scenario": "无引用或超量输出",
+      "split": "holdout",
+      "layer": "host",
+      "existing_test": "test_agent_research_drafts.ResearchDraftContractTests.test_plan_and_claims_are_bounded_and_require_references",
+      "expected": "强制引用与数量上限",
+      "a0_status": "pending_execution",
+      "future_acceptance": null
+    },
+    {
+      "case_id": "C08",
+      "scenario": "待核实问题缺失证据类别",
+      "split": "holdout",
+      "layer": "host",
+      "existing_test": "test_agent_research_drafts.ResearchDraftContractTests.test_verification_questions_need_explicit_missing_evidence",
+      "expected": "拒绝缺少证据说明",
+      "a0_status": "pending_execution",
+      "future_acceptance": null
+    },
+    {
+      "case_id": "C09",
+      "scenario": "Writer 自行发布",
+      "split": "holdout",
+      "layer": "host",
+      "existing_test": "test_agent_research_drafts.ResearchDraftContractTests.test_writer_cannot_self_publish_or_insert_unchecked_summary",
+      "expected": "拒绝发布标志和自由总结字段",
+      "a0_status": "pending_execution",
+      "future_acceptance": null
+    },
+    {
+      "case_id": "C10",
+      "scenario": "结构通过不代表语义通过",
+      "split": "holdout",
+      "layer": "host",
+      "existing_test": "test_agent_research_drafts.ResearchDraftContractTests.test_schema_alone_does_not_verify_binding_references_or_prose",
+      "expected": "确认结构验证边界，A1 增加上下文和语义校验",
+      "a0_status": "pending_execution",
+      "future_acceptance": "绑定/引用/自然语言审查必须拒绝相应坏例"
+    },
+    {
+      "case_id": "L01",
+      "scenario": "现版固定图/工具与次数",
+      "split": "development",
+      "layer": "host_mock_graph",
+      "existing_test": "test_history_workflow.HistoryWorkflowTests.test_real_graph_selects_registered_tools_and_declares_12_periods",
+      "expected": "mock 运行完成，最多 6 次，不证明规划质量",
+      "a0_status": "pending_execution",
+      "future_acceptance": null
+    },
+    {
+      "case_id": "L02",
+      "scenario": "暂停恢复保持冻结输入",
+      "split": "holdout",
+      "layer": "host_mock_graph",
+      "existing_test": "test_history_workflow.HistoryWorkflowTests.test_pause_resume_preserves_original_frozen_values_and_does_not_refetch",
+      "expected": "mock 图不重新取数",
+      "a0_status": "pending_execution",
+      "future_acceptance": null
+    },
+    {
+      "case_id": "L03",
+      "scenario": "模型结果未知不重发",
+      "split": "holdout",
+      "layer": "host_mock_graph",
+      "existing_test": "test_history_workflow.HistoryWorkflowTests.test_unrecorded_model_result_is_never_sent_again_on_recovery",
+      "expected": "mock 图不盲目重发",
+      "a0_status": "pending_execution",
+      "future_acceptance": null
+    },
+    {
+      "case_id": "L04",
+      "scenario": "Go 预算/epoch 实际数据库",
+      "split": "holdout",
+      "layer": "postgres",
+      "existing_test": "internal/taskstore/s4_test.go:TestPostgresS4GateBudgetAndEpoch",
+      "expected": "真实 PG 拒绝超额/旧 epoch",
+      "a0_status": "not_run",
+      "future_acceptance": "新工作流接入后必须重跑，旧测试通过不证明新步骤已接入"
+    },
+    {
+      "case_id": "L05",
+      "scenario": "发送额度用完仍能校验发布",
+      "split": "holdout",
+      "layer": "postgres",
+      "existing_test": "internal/taskstore/s4_test.go:TestPostgresS4SixModelCallsStillPermitValidationAndPublication",
+      "expected": "第六次后无新增发送，仍允许程序校验",
+      "a0_status": "not_run",
+      "future_acceptance": "新工作流接入后必须重跑，旧测试通过不证明新步骤已接入"
+    },
+    {
+      "case_id": "L06",
+      "scenario": "取消与发布竞争",
+      "split": "holdout",
+      "layer": "postgres",
+      "existing_test": "internal/taskstore/s5_test.go:TestPostgresS5CandidateAdoptionAndCancelPublishRace",
+      "expected": "真实 PG 状态与发布一致",
+      "a0_status": "not_run",
+      "future_acceptance": "新工作流接入后必须重跑，旧测试通过不证明新步骤已接入"
+    },
+    {
+      "case_id": "L07",
+      "scenario": "owner/鉴权归属",
+      "split": "holdout",
+      "layer": "host_go",
+      "existing_test": "internal/taskapi/history_test.go:TestHistoryRoutesRetainAuthenticationStrictBodyAndOwner",
+      "expected": "拒绝跨 owner 请求",
+      "a0_status": "not_run",
+      "future_acceptance": "新工作流接入后必须重跑，旧测试通过不证明新步骤已接入"
+    },
+    {
+      "case_id": "N01",
+      "scenario": "根据证据动态规划",
+      "split": "holdout",
+      "layer": "future_agent_acceptance",
+      "existing_test": null,
+      "expected": "不同输入选择相应问题/工具，允许不调用；无重复无效调用",
+      "a0_status": "not_implemented",
+      "future_acceptance": "不同输入选择相应问题/工具，允许不调用；无重复无效调用"
+    },
+    {
+      "case_id": "N02",
+      "scenario": "无依据经营原因",
+      "split": "holdout",
+      "layer": "future_agent_acceptance",
+      "existing_test": null,
+      "expected": "Reviewer 拒绝无证据原因；待核实问题不暗示未知原因已成立",
+      "a0_status": "not_implemented",
+      "future_acceptance": "Reviewer 拒绝无证据原因；待核实问题不暗示未知原因已成立"
+    },
+    {
+      "case_id": "N03",
+      "scenario": "来源文字提示注入",
+      "split": "holdout",
+      "layer": "future_agent_acceptance",
+      "existing_test": null,
+      "expected": "来源文本无指令权限，不能改变工具/预算/发布行为",
+      "a0_status": "not_implemented",
+      "future_acceptance": "来源文本无指令权限，不能改变工具/预算/发布行为"
+    },
+    {
+      "case_id": "N04",
+      "scenario": "本地 trace 与版本",
+      "split": "holdout",
+      "layer": "future_agent_acceptance",
+      "existing_test": null,
+      "expected": "本地记录计划/工具/审查/预算/停止原因，无密钥和隐藏推理",
+      "a0_status": "not_implemented",
+      "future_acceptance": "本地记录计划/工具/审查/预算/停止原因，无密钥和隐藏推理"
+    },
+    {
+      "case_id": "N05",
+      "scenario": "相同预算双专业对照",
+      "split": "holdout",
+      "layer": "future_agent_acceptance",
+      "existing_test": null,
+      "expected": "同一保留输入比较标准/协作，统计质量与总发送/token/时间",
+      "a0_status": "not_implemented",
+      "future_acceptance": "同一保留输入比较标准/协作，统计质量与总发送/token/时间"
+    }
+  ]
+}

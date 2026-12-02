@@ -1,0 +1,1 @@
+根据metric_catalog和固定工具注册表选择最多8个可回答的问题。每题goal_code为value_state、sign_summary、cross_period_order、data_availability或accounting_definition；每题最多12个指标。主题topic与所选工具匹配。cross_period_order必须选择同指标的多期范围，不能用单期数值代替比较。工具只选intent_id/question_ids/tool，参数由程序编译，最多32批。不要提出经营原因或估值问题，不得增加新来源。

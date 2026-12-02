@@ -1,0 +1,43 @@
+{
+  "schema_version": "research-findings.2.0-draft",
+  "binding": {
+    "snapshot_id": "synthetic-a0",
+    "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "facts": [
+    {
+      "claim_id": "fact-cashflow-coverage",
+      "metric_refs": [
+        "2026-06-30:cashflow_profit_coverage"
+      ],
+      "evidence_refs": [
+        "metric:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      ]
+    }
+  ],
+  "interpretations": [
+    {
+      "interpretation_id": "interpret-cashflow",
+      "kind": "accounting_relation",
+      "supports_claim_ids": [
+        "fact-cashflow-coverage"
+      ],
+      "text": "本期经营现金流与合并净利润的符号不同，需要结合现金流明细进一步核实。",
+      "limitations": [
+        "现有数据不包含经营原因，不能据此认定回款恶化。"
+      ]
+    }
+  ],
+  "verification_questions": [
+    {
+      "question_id": "verify-detail",
+      "related_metric_refs": [
+        "2026-06-30:cashflow_profit_coverage"
+      ],
+      "text": "现有输入缺少哪些现金流明细可以解释该差异？",
+      "missing_evidence": [
+        "operating_context_not_in_current_data"
+      ]
+    }
+  ]
+}

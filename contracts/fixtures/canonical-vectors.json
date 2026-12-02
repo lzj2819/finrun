@@ -1,0 +1,102 @@
+{
+ "schema_version": "canonical-vectors.1",
+ "note": "Shared tri-language (Python/Go/JS) canonicalization vectors. The reading contract allows strings and integers only; floats are rejected before hashing anywhere. Keys are BMP-only: Go/Python sort by code point, JS by UTF-16 units — the two orders coincide on the BMP.",
+ "cases": [
+  {
+   "name": "integer",
+   "value": {
+    "int": 1
+   },
+   "canonical_utf8_hex": "7b22696e74223a317d"
+  },
+  {
+   "name": "negative",
+   "value": {
+    "neg": -42
+   },
+   "canonical_utf8_hex": "7b226e6567223a2d34327d"
+  },
+  {
+   "name": "zero",
+   "value": {
+    "zero": 0
+   },
+   "canonical_utf8_hex": "7b227a65726f223a307d"
+  },
+  {
+   "name": "non_ascii",
+   "value": {
+    "zh": "说明"
+   },
+   "canonical_utf8_hex": "7b227a68223a22e8afb4e6988e227d"
+  },
+  {
+   "name": "control_char",
+   "value": {
+    "ctrl": "a\u0001b"
+   },
+   "canonical_utf8_hex": "7b226374726c223a22615c753030303162227d"
+  },
+  {
+   "name": "quote_backslash",
+   "value": {
+    "esc": "x\"y\\z"
+   },
+   "canonical_utf8_hex": "7b22657363223a22785c22795c5c7a227d"
+  },
+  {
+   "name": "u2028",
+   "value": {
+    "sep": "x y"
+   },
+   "canonical_utf8_hex": "7b22736570223a2278e280a879227d"
+  },
+  {
+   "name": "key_order_bmp",
+   "value": {
+    "b": 2,
+    "a": 1,
+    "十": 3,
+    "B": 4
+   },
+   "canonical_utf8_hex": "7b2242223a342c2261223a312c2262223a322c22e58d81223a337d"
+  },
+  {
+   "name": "nested",
+   "value": {
+    "nested": {
+     "z": [
+      1,
+      {
+       "k": "v"
+      }
+     ]
+    }
+   },
+   "canonical_utf8_hex": "7b226e6573746564223a7b227a223a5b312c7b226b223a2276227d5d7d7d"
+  },
+  {
+   "name": "bool_null",
+   "value": {
+    "bool": true,
+    "null": null
+   },
+   "canonical_utf8_hex": "7b22626f6f6c223a747275652c226e756c6c223a6e756c6c7d"
+  },
+  {
+   "name": "empty_string",
+   "value": {
+    "empty": ""
+   },
+   "canonical_utf8_hex": "7b22656d707479223a22227d"
+  },
+  {
+   "name": "empty_containers",
+   "value": {
+    "list": [],
+    "object": {}
+   },
+   "canonical_utf8_hex": "7b226c697374223a5b5d2c226f626a656374223a7b7d7d"
+  }
+ ]
+}

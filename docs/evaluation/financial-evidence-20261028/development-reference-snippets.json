@@ -1,0 +1,112 @@
+{
+  "version": "development-source-reference.1",
+  "split": "development",
+  "status": "agent_source_checked_pending_human_review",
+  "use": "local retrieval diagnostic only; not the 50-question research-quality denominator",
+  "items": [
+    {
+      "id": "dev-source-01",
+      "ticker": "AAPL",
+      "accession": "0000320193-24-000123",
+      "document_sha256": "7f2f83532b95c22fc81b7c2fcecfc5d5c6cc73dd8179d63e6a477c7e8140ee65",
+      "question_zh": "2024财年，公司怎样解释服务净销售额变化？",
+      "query": "services net sales advertising app store cloud",
+      "source_text": "Services net sales increased during 2024 compared to 2023 due primarily to higher net sales from advertising, the App Store ® and cloud services.",
+      "lxml_xpath": "/html/body/div[417]",
+      "reviewer_kind": "independent_parent_agent_source_read",
+      "human_review_status": "pending",
+      "interpretation_boundary": "仅转述公司披露的解释，必须保留抵消因素及限定；不证明独立因果。"
+    },
+    {
+      "id": "dev-source-02",
+      "ticker": "AAPL",
+      "accession": "0000320193-25-000079",
+      "document_sha256": "4d105131ef9cd7281e0f287f0cebc37582dd5fe0de13ad62f5b5ea2adee891bd",
+      "question_zh": "2025财年，公司怎样解释服务净销售额变化？",
+      "query": "services net sales advertising app store cloud",
+      "source_text": "Services net sales increased during 2025 compared to 2024 primarily due to higher net sales from advertising, the App Store and cloud services.",
+      "lxml_xpath": "/html/body/div[399]",
+      "reviewer_kind": "independent_parent_agent_source_read",
+      "human_review_status": "pending",
+      "interpretation_boundary": "仅转述公司披露的解释，必须保留抵消因素及限定；不证明独立因果。"
+    },
+    {
+      "id": "dev-source-03",
+      "ticker": "AAPL",
+      "accession": "0000320193-24-000123",
+      "document_sha256": "7f2f83532b95c22fc81b7c2fcecfc5d5c6cc73dd8179d63e6a477c7e8140ee65",
+      "question_zh": "2024财年，公司怎样解释有效税率较上年上升？",
+      "query": "effective tax rate 2024 state aid decision",
+      "source_text": "The Company’s effective tax rate for 2024 was higher compared to 2023 due primarily to a one-time income tax charge of $10.2 billion, net, related to the State Aid Decision, a higher effective tax rate on foreign earnings and lower tax benefits from share-based compensation.",
+      "lxml_xpath": "/html/body/div[450]",
+      "reviewer_kind": "independent_parent_agent_source_read",
+      "human_review_status": "pending",
+      "interpretation_boundary": "仅转述公司披露的解释，必须保留抵消因素及限定；不证明独立因果。"
+    },
+    {
+      "id": "dev-source-04",
+      "ticker": "AAPL",
+      "accession": "0000320193-25-000079",
+      "document_sha256": "4d105131ef9cd7281e0f287f0cebc37582dd5fe0de13ad62f5b5ea2adee891bd",
+      "question_zh": "2025财年，公司怎样解释有效税率较上年下降？",
+      "query": "effective tax rate 2025 state aid decision",
+      "source_text": "The Company’s effective tax rate for 2025 was lower compared to 2024 due to a $10.7 billion year-over-year decrease in the provision for income taxes related to the State Aid Decision (refer to Note 7, “Income Taxes” in the Notes to Consolidated Financial Statements in Part II, Item 8 of this Form 10-K) and the impact of changes in unrecognized tax benefits, partially offset by a change in valuation allowance and a higher effective tax rate on foreign earnings.",
+      "lxml_xpath": "/html/body/div[433]",
+      "reviewer_kind": "independent_parent_agent_source_read",
+      "human_review_status": "pending",
+      "interpretation_boundary": "仅转述公司披露的解释，必须保留抵消因素及限定；不证明独立因果。"
+    },
+    {
+      "id": "dev-source-05",
+      "ticker": "MSFT",
+      "accession": "0000950170-24-087843",
+      "document_sha256": "6840103b3fd3b41abb1e915d178ad34f9c1d95d2ea1b6c9eb13080d994cd2b5e",
+      "question_zh": "2024财年，公司怎样解释经营现金流增长，包含什么限定？",
+      "query": "cash operations customers financing investing fiscal 2024",
+      "source_text": "Cash from operations increased $31.0 billion to $118.5 billion for fiscal year 2024, primarily due to an increase in cash received from customers. Cash used in financing decreased $6.2 billion to $37.8 billion for fiscal year 2024, primarily due to a $5.0 billion decrease in common stock repurchases and a $3.3 billion increase in proceeds from issuance of debt, net of repayments, offset in part by a $2.0 billion increase in dividends paid. Cash used in investing increased $74.3 billion to $97.0 billion for fiscal year 2024, primarily due to a $67.5 billion increase in cash used for acquisitions of companies, net of cash acquired, and purchases of intangible and other assets and a $16.4 billion increase in additions to property and equipment.",
+      "lxml_xpath": "/html/body/p[458]",
+      "reviewer_kind": "independent_parent_agent_source_read",
+      "human_review_status": "pending",
+      "interpretation_boundary": "仅转述公司披露的解释，必须保留抵消因素及限定；不证明独立因果。"
+    },
+    {
+      "id": "dev-source-06",
+      "ticker": "MSFT",
+      "accession": "0000950170-25-100235",
+      "document_sha256": "a1f5e5f31ac7673ecd7718f358d52e6b75cd63eb100237f8f875fadb99bd509d",
+      "question_zh": "2025财年，公司怎样解释经营现金流增长，包含什么抵消因素？",
+      "query": "cash operations customers suppliers employees income taxes fiscal 2025",
+      "source_text": "Cash from operations increased $17.6 billion to $136.2 billion for fiscal year 2025, primarily due to an increase in cash received from customers, offset in part by an increase in cash paid to suppliers and employees and cash used to pay income taxes. Cash used in financing increased $13.9 billion to $51.7 billion for fiscal year 2025, primarily due to a $9.5 billion increase in cash used for repayments of debt, net of proceeds. Cash used in investing decreased $24.4 billion to $72.6 billion for fiscal year 2025, primarily due to a $63.2 billion decrease in cash used for acquisitions of companies, net of cash acquired and divestitures, and purchases of intangible and other assets, offset in part by a $22.3 billion increase in cash used in net investment purchases, sales, and maturities, and a $20.1 billion increase in additions to property and equipment.",
+      "lxml_xpath": "/html/body/div[129]/p[9]",
+      "reviewer_kind": "independent_parent_agent_source_read",
+      "human_review_status": "pending",
+      "interpretation_boundary": "仅转述公司披露的解释，必须保留抵消因素及限定；不证明独立因果。"
+    },
+    {
+      "id": "dev-source-07",
+      "ticker": "AAPL",
+      "accession": "0000320193-25-000079",
+      "document_sha256": "4d105131ef9cd7281e0f287f0cebc37582dd5fe0de13ad62f5b5ea2adee891bd",
+      "question_zh": "2025财年，iPad销售额增长有哪些抵消因素？",
+      "query": "ipad net sales air mini pro offset",
+      "source_text": "iPad net sales increased during 2025 compared to 2024 primarily due to higher net sales of iPad Air, iPad mini and iPad, partially offset by lower net sales of iPad Pro.",
+      "lxml_xpath": "/html/body/div[393]",
+      "reviewer_kind": "independent_parent_agent_source_read",
+      "human_review_status": "pending",
+      "interpretation_boundary": "仅转述公司披露的解释，必须保留抵消因素及限定；不证明独立因果。"
+    },
+    {
+      "id": "dev-source-08",
+      "ticker": "AAPL",
+      "accession": "0000320193-25-000079",
+      "document_sha256": "4d105131ef9cd7281e0f287f0cebc37582dd5fe0de13ad62f5b5ea2adee891bd",
+      "question_zh": "2025财年，美洲净销售额增长解释有什么外汇限定？",
+      "query": "americas net sales currencies dollar unfavorable",
+      "source_text": "Americas net sales increased during 2025 compared to 2024 primarily due to higher net sales of iPhone and Services. The weakness in foreign currencies relative to the U.S. dollar had an unfavorable year-over-year impact on Americas net sales during 2025.",
+      "lxml_xpath": "/html/body/div[365]",
+      "reviewer_kind": "independent_parent_agent_source_read",
+      "human_review_status": "pending",
+      "interpretation_boundary": "仅转述公司披露的解释，必须保留抵消因素及限定；不证明独立因果。"
+    }
+  ]
+}

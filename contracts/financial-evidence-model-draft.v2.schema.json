@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Financial evidence model draft v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "action",
+    "claims"
+  ],
+  "properties": {
+    "action": {
+      "const": "submit"
+    },
+    "claims": {
+      "type": "array",
+      "maxItems": 21,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "claim_id",
+          "text_zh",
+          "type",
+          "evidence_refs",
+          "question_refs",
+          "limitations",
+          "conflicts"
+        ],
+        "properties": {
+          "evidence_refs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "question_refs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "limitations": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "conflicts": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "claim_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "text_zh": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "type": {
+            "enum": [
+              "company_explanation",
+              "cross_evidence_synthesis",
+              "unverified"
+            ]
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "unverified"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "limitations": {
+                  "minItems": 1
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "enum": [
+                    "company_explanation",
+                    "cross_evidence_synthesis"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "evidence_refs": {
+                  "minItems": 1
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

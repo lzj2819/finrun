@@ -1,0 +1,71 @@
+{
+  "version": "phase0.draft.1",
+  "items": [
+    {
+      "company": "Apple",
+      "cik": "0000320193",
+      "split": "development",
+      "fiscal_years": [
+        2024,
+        2025
+      ],
+      "report_periods": [
+        "2024-09-28",
+        "2025-09-27"
+      ],
+      "source_identity_status": "metadata_only",
+      "raw_validation_status": "pending"
+    },
+    {
+      "company": "Microsoft",
+      "cik": "0000789019",
+      "split": "development",
+      "fiscal_years": [
+        2024,
+        2025
+      ],
+      "report_periods": [
+        "2024-06-30",
+        "2025-06-30"
+      ],
+      "source_identity_status": "metadata_only",
+      "raw_validation_status": "pending"
+    },
+    {
+      "company": "NVIDIA",
+      "cik": "0001045810",
+      "split": "development",
+      "fiscal_years": [
+        2024,
+        2025
+      ],
+      "report_periods": null,
+      "source_identity_status": "pending",
+      "raw_validation_status": "pending"
+    },
+    {
+      "company": "Amazon",
+      "cik": "0001018724",
+      "split": "held_out",
+      "fiscal_years": [
+        2024,
+        2025
+      ],
+      "report_periods": null,
+      "source_identity_status": "pending",
+      "raw_validation_status": "pending"
+    },
+    {
+      "company": "Costco",
+      "cik": "0000909832",
+      "split": "held_out",
+      "fiscal_years": [
+        2024,
+        2025
+      ],
+      "report_periods": null,
+      "source_identity_status": "pending",
+      "raw_validation_status": "pending"
+    }
+  ]
+}

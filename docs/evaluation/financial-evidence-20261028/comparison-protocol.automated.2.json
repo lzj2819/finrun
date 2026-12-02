@@ -1,0 +1,31 @@
+{
+  "version": "evidence-comparison.automated.experimental.2",
+  "decision_date": "2026-10-29",
+  "authority": "User explicitly removed the human evaluation step; continue implementation without human labels or reviewer returns.",
+  "supersedes": "comparison-protocol.draft.json human-review prerequisites only; original record retained",
+  "human_evaluation_required": false,
+  "reference_origin": "agent_candidate",
+  "reference_use": "Development diagnostic reference; never relabel as human gold or independent truth.",
+  "design": {
+    "A": "Existing restricted numerical flow; common numerical questions only",
+    "B": "Relevant complete sections, same frozen documents and output contract as C",
+    "C": "Bounded retrieval using frozen documents, questions and program numerical facts"
+  },
+  "budgets": {"model_sends_per_run": 6, "active_seconds_per_run": 600, "shared_tool_calls_per_run": 32, "searches_per_run": 8, "reads_per_run": 12},
+  "requirements": [
+    "No human-review prerequisite for building, diagnostics, automated comparison or isolated integration preparation.",
+    "Retrieval planning receives questions and frozen document metadata, not reference answers, evidence IDs, DOM locators or required evidence sets.",
+    "Reference matching runs after retrieval; development reference coverage is not research accuracy.",
+    "Retain all questions, errors, budget exhaustion and uncovered evidence in denominators.",
+    "Keep development and held-out companies separate; freeze retrieval policy before held-out evaluation.",
+    "Per-question diagnostic sessions do not prove that all questions fit one run budget.",
+    "Record bytes and tokens separately; unknown token counts remain unknown.",
+    "Semantic support, causality, omissions and Chinese readability have no automatically established ground truth; do not invent accuracy scores.",
+    "Model review remains within the existing send budget and is not an additional hidden evaluator.",
+    "Paid model execution still requires frozen payloads, version, independent scope and explicit amount approval.",
+    "Production switch still requires current-state verification, backups, rollback and reviewable release candidate."
+  ],
+  "automatic_checks": ["source_hash_and_locator", "entity_and_version", "program_numeric_replay", "reference_block_coverage", "citation_read_provenance", "budget_and_failure_denominators", "checkpoint_version_binding", "shared_read_object_and_export_consistency"],
+  "not_established_by_automatic_checks": ["financial_analysis_accuracy", "complete_semantic_support", "causal_truth", "human_readability_score", "generalization"],
+  "status": "implementation_policy_not_acceptance_result"
+}

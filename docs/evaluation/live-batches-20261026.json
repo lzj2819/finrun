@@ -1,0 +1,41 @@
+{
+  "schema_version": "finrun-evaluation-catalog.1.0",
+  "batches": [
+    {
+      "label": "2.7真实验收",
+      "prompt_version": "research-nodes.2.7",
+      "manifest": "artifacts/validation/agent-a27-live-20261025T071316Z-b61cf3/manifest.json",
+      "sha256": "367e2e6aff897aff7be06c011428a602df589bca6e789a7864544c326822e54c",
+      "markets": [
+        "CN",
+        "HK",
+        "US"
+      ],
+      "sample_note": "三家固定冻结输入；每市场仅一家公司，固定版本一次run；非随机样本，不代表泛化成功率。"
+    },
+    {
+      "label": "2.8首次门控失败",
+      "prompt_version": "research-nodes.2.8",
+      "manifest": "artifacts/validation/agent-a28-reader-live-20261026T030255Z-7ebe4a/manifest.json",
+      "sha256": "3e16dabe0c1658304ef67cbcc2ee55775378cfb9bb879567d9b34e8cb10d2f81",
+      "markets": [
+        "CN",
+        "HK",
+        "US"
+      ],
+      "sample_note": "三家固定冻结输入；每市场仅一家公司，固定版本一次run；非随机样本，不代表泛化成功率。"
+    },
+    {
+      "label": "2.8恢复试跑",
+      "prompt_version": "research-nodes.2.8",
+      "manifest": "artifacts/validation/agent-a28-reader-recovery-live-20261026T031812Z-68d41c/manifest.json",
+      "sha256": "7d011da0476981e0126927326fb5392a06d4d2da7d5857ab9148a002f85e0135",
+      "markets": [
+        "CN",
+        "HK",
+        "US"
+      ],
+      "sample_note": "三家固定冻结输入；每市场仅一家公司，固定版本一次run；非随机样本，不代表泛化成功率。"
+    }
+  ]
+}

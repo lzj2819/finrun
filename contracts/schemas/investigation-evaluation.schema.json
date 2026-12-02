@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://finrun.local/schemas/investigation-evaluation.schema.json",
+  "title": "Offline investigation evaluation scorecard",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "evaluation_mode", "source_provenance", "automatic", "annotation_summary", "comparison_status", "user_task_status", "release_decision", "release_reasons", "production_dispatch", "content_hash"],
+  "properties": {
+    "schema_version": {"const": "investigation-evaluation.1"},
+    "evaluation_mode": {"enum": ["offline_mock", "live_evaluation"]},
+    "source_provenance": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+    "automatic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "cases", "content_hash"],
+      "properties": {
+        "schema_version": {"const": "investigation-automatic.1"},
+        "content_hash": {"$ref": "#/$defs/hash"},
+        "cases": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["case_id", "market", "model_mode", "source_provenance", "status", "content_hash", "checks", "valid", "model_calls", "tool_counts", "accepted_claims", "accepted_substantive_claims", "read_blocks", "followups", "annotation_targets"],
+            "properties": {
+              "case_id": {"type": "string"},
+              "market": {"type": "string"},
+              "model_mode": {"type": "string"},
+              "source_provenance": {"type": "string"},
+              "status": {"enum": ["succeeded", "unresolved"]},
+              "content_hash": {"$ref": "#/$defs/hash"},
+              "checks": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["content_hash_valid", "report_replay_equal", "evidence_refs_valid", "budget_valid"],
+                "properties": {
+                  "content_hash_valid": {"type": "boolean"},
+                  "report_replay_equal": {"type": "boolean"},
+                  "evidence_refs_valid": {"type": "boolean"},
+                  "budget_valid": {"type": "boolean"}
+                }
+              },
+              "valid": {"type": "boolean"},
+              "model_calls": {"type": "integer", "minimum": 0, "maximum": 5},
+              "tool_counts": {"type": "object"},
+              "accepted_claims": {"type": "integer", "minimum": 0},
+              "accepted_substantive_claims": {"type": "integer", "minimum": 0},
+              "read_blocks": {"type": "integer", "minimum": 0},
+              "followups": {"type": "array", "items": {"type": "object"}},
+              "annotation_targets": {"type": "array", "items": {"type": "string"}}
+            }
+          }
+        }
+      }
+    },
+    "annotation_summary": {
+      "type": "object",
+      "required": ["claim_targets", "annotated_claims", "evidence_support_rate", "unsupported_accepted", "false_pass_rate", "effective_new_findings", "effective_new_questions", "effective_followups", "correct_abstention_rate", "annotation_complete"],
+      "properties": {
+        "annotation_complete": {"type": "boolean"},
+        "evidence_support_rate": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "false_pass_rate": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "correct_abstention_rate": {"type": ["number", "null"], "minimum": 0, "maximum": 1}
+      }
+    },
+    "comparison_status": {"enum": ["not_run", "completed"]},
+    "user_task_status": {"enum": ["not_run", "completed", "incomplete"]},
+    "user_task": {"type": "object"},
+    "release_decision": {"enum": ["hold", "candidate_for_production_review"]},
+    "release_reasons": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "production_dispatch": {"const": false},
+    "content_hash": {"$ref": "#/$defs/hash"}
+  },
+  "$defs": {
+    "hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

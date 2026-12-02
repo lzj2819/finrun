@@ -1,0 +1,75 @@
+"""Finite diagnostic vocabulary, trusted paths/IDs and bounded model feedback."""
+from pydantic import BaseModel, ValidationError
+from ..model import AgentError, canonical, strict_object
+from ..research_validation import document_hash
+from .capacity import RESPONSE_BYTES
+
+CODES = frozenset({'RESEARCH_METRIC_UNKNOWN','RESEARCH_QUESTION_UNKNOWN','RESEARCH_TOOL_REFERENCE_LIMIT','RESEARCH_TOOL_METRIC_SCOPE','RESEARCH_TOOL_TOPIC_MISMATCH','RESEARCH_DUPLICATE_TOOL_INTENT','RESEARCH_STOP_CONDITION','RESEARCH_DUPLICATE_REFERENCE','RESEARCH_NODE_SCHEMA','RESEARCH_BINDING_MISMATCH','RESEARCH_PLAN_HASH_MISMATCH','RESEARCH_CATALOG_MISMATCH','RESEARCH_DUPLICATE_ID','RESEARCH_REFERENCE_UNKNOWN','RESEARCH_PREDICATE_INVALID','RESEARCH_SCOPE_UNPLANNED','RESEARCH_COVERAGE_INCOMPLETE','RESEARCH_COVERAGE_STATUS','RESEARCH_COMPILED_MISMATCH','RESEARCH_REVIEW_INCOMPLETE','RESEARCH_REVIEW_CONTRADICTION','RESEARCH_FINDINGS_HASH_MISMATCH','RESEARCH_REQUEST_LIMIT','RESEARCH_REVIEW_REVISION','RESEARCH_MODEL_TRUNCATED','RESEARCH_MODEL_SHAPE','RESEARCH_NODE_REJECTED','RESEARCH_TOTAL_STATEMENT_LIMIT'})
+
+def issue(code, path='/document', *, target=None, allowed=None, actual=None, maximum=None):
+    assert code in CODES
+    value = {'code':code, 'path':path, 'action':'repair_selection'}
+    if target is not None: value['target_id'] = target
+    if allowed is not None: value['allowed'] = allowed[:16]
+    if actual is not None: value['actual'] = actual
+    if maximum is not None: value['maximum'] = maximum
+    return value
+
+def report(issues, stage='semantic'):
+    result = {'schema_version':'research-validation.2.3','stage':stage,'issues':issues,'total_count':len(issues)}
+    return {**result, 'report_ref':document_hash(result)}
+
+def feedback_page(full, offset=0):
+    rows = []
+    for item in full['issues'][offset:offset+32]:
+        if len(canonical(rows+[item])) > 14*1024: break
+        rows.append(item)
+    return {'schema_version':'research-feedback.2.3','stage':full['stage'],'issues':rows,
+        'offset':offset,'returned_count':len(rows),'total_count':full['total_count'],
+        'truncated':offset+len(rows)<full['total_count'], 'report_ref':full['report_ref']}
+
+class ContractError(AgentError):
+    def __init__(self, code, path='/document', allowed=None, *, issues=None, stage='semantic'):
+        super().__init__(code if code in CODES else 'RESEARCH_NODE_REJECTED')
+        self.validation_report = report(issues or [issue(self.code, path, allowed=allowed)], stage)
+        self.feedback = feedback_page(self.validation_report)
+
+def reject(code, path='/document', allowed=None):
+    raise ContractError(code, path, allowed)
+
+def parse(model, value):
+    try:
+        if isinstance(value, BaseModel): value=value.model_dump(mode='json')
+        elif isinstance(value,str): value=strict_object(value,max_bytes=RESPONSE_BYTES)
+        if len(canonical(value))>RESPONSE_BYTES: reject('RESEARCH_NODE_SCHEMA')
+        return model.model_validate(value)
+    except ContractError: raise
+    except ValidationError as exc:
+        # Loc strings are whitelisted schema field names; arbitrary extra keys
+        # and rejected values must not be echoed into future model requests.
+        fields = set()
+        def names(cls):
+            fields.update(cls.model_fields)
+        from . import contracts
+        for cls in vars(contracts).values():
+            if isinstance(cls,type) and issubclass(cls,BaseModel): names(cls)
+        schema=model.model_json_schema()
+        def expected_values(location):
+            node=schema
+            for segment in location:
+                while '$ref' in node:
+                    node=schema.get('$defs',{}).get(node['$ref'].split('/')[-1],{})
+                node=node.get('items',{}) if type(segment) is int else node.get('properties',{}).get(segment,{})
+            while '$ref' in node: node=schema.get('$defs',{}).get(node['$ref'].split('/')[-1],{})
+            return node.get('enum',[node['const']] if 'const' in node else [])
+        issues=[]
+        for e in exc.errors(include_input=False,include_context=True):
+            path='/'+'/'.join(str(x) if type(x) is int and 0<=x<=1024 else x if isinstance(x,str) and x in fields else 'document' for x in e['loc'])
+            ctx=e.get('ctx',{}); counts={}
+            for source,dest in [('actual_length','actual'),('max_length','maximum')]:
+                if type(ctx.get(source)) is int: counts[dest]=ctx[source]
+            allowed=expected_values(e['loc'])
+            issues.append(issue('RESEARCH_NODE_SCHEMA',path,allowed=allowed or None,**counts))
+        raise ContractError('RESEARCH_NODE_SCHEMA',issues=issues,stage='schema') from None
+    except (AgentError,ValueError,TypeError,RecursionError):
+        raise ContractError('RESEARCH_NODE_SCHEMA',stage='schema') from None

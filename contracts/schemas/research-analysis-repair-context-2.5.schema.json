@@ -1,0 +1,231 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://finrun.local/schemas/research-analysis-repair-context-2.5.schema.json",
+  "$defs": {
+    "Binding": {
+      "additionalProperties": false,
+      "properties": {
+        "snapshot_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$",
+          "title": "Snapshot Id",
+          "type": "string"
+        },
+        "input_hash": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Input Hash",
+          "type": "string"
+        }
+      },
+      "required": [
+        "snapshot_id",
+        "input_hash"
+      ],
+      "title": "Binding",
+      "type": "object"
+    },
+    "DraftStatementView": {
+      "additionalProperties": false,
+      "properties": {
+        "statement_index": {
+          "maximum": 191,
+          "minimum": 0,
+          "title": "Statement Index",
+          "type": "integer"
+        },
+        "option_id": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "minLength": 1,
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Option Id"
+        }
+      },
+      "required": [
+        "statement_index",
+        "option_id"
+      ],
+      "title": "DraftStatementView",
+      "type": "object"
+    },
+    "DraftThemeView": {
+      "additionalProperties": false,
+      "properties": {
+        "theme_index": {
+          "maximum": 7,
+          "minimum": 0,
+          "title": "Theme Index",
+          "type": "integer"
+        },
+        "theme_id": {
+          "enum": [
+            "summary",
+            "profitability_growth",
+            "cashflow_quality",
+            "debt_liquidity",
+            "period_comparability",
+            "data_coverage",
+            "definitions",
+            "limitations"
+          ],
+          "title": "Theme Id",
+          "type": "string"
+        },
+        "statements": {
+          "items": {
+            "$ref": "#/$defs/DraftStatementView"
+          },
+          "maxItems": 192,
+          "minItems": 1,
+          "title": "Statements",
+          "type": "array"
+        },
+        "verification_requests": {
+          "items": {
+            "$ref": "#/$defs/DraftVerificationView"
+          },
+          "maxItems": 8,
+          "title": "Verification Requests",
+          "type": "array"
+        }
+      },
+      "required": [
+        "theme_index",
+        "theme_id",
+        "statements",
+        "verification_requests"
+      ],
+      "title": "DraftThemeView",
+      "type": "object"
+    },
+    "DraftVerificationView": {
+      "additionalProperties": false,
+      "properties": {
+        "verification_index": {
+          "maximum": 7,
+          "minimum": 0,
+          "title": "Verification Index",
+          "type": "integer"
+        },
+        "question_index": {
+          "anyOf": [
+            {
+              "maximum": 7,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Question Index"
+        },
+        "scope_id": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "minLength": 1,
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Scope Id"
+        },
+        "missing_evidence": {
+          "enum": [
+            "missing_financial_field",
+            "unverified_definition",
+            "unverified_fiscal_period",
+            "noncomparable_currency_scope",
+            "operating_context_not_in_current_data"
+          ],
+          "title": "Missing Evidence",
+          "type": "string"
+        }
+      },
+      "required": [
+        "verification_index",
+        "question_index",
+        "scope_id",
+        "missing_evidence"
+      ],
+      "title": "DraftVerificationView",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "research-analysis-repair-context.2.5",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "structure_valid": {
+      "const": true,
+      "title": "Structure Valid",
+      "type": "boolean"
+    },
+    "binding": {
+      "$ref": "#/$defs/Binding"
+    },
+    "plan_hash": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Plan Hash",
+      "type": "string"
+    },
+    "catalog_hash": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Catalog Hash",
+      "type": "string"
+    },
+    "draft_hash": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Draft Hash",
+      "type": "string"
+    },
+    "themes": {
+      "items": {
+        "$ref": "#/$defs/DraftThemeView"
+      },
+      "maxItems": 8,
+      "minItems": 1,
+      "title": "Themes",
+      "type": "array"
+    },
+    "source_model_ref": {
+      "anyOf": [
+        {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Source Model Ref"
+    }
+  },
+  "required": [
+    "schema_version",
+    "structure_valid",
+    "binding",
+    "plan_hash",
+    "catalog_hash",
+    "draft_hash",
+    "themes"
+  ],
+  "title": "AnalystRepairContext",
+  "type": "object"
+}

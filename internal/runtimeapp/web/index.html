@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FinRun · 财报研究工作台</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/workspace-config.js" defer></script>
+  <script src="/app.js" defer></script>
+  <script src="/history.js" defer></script>
+  <script src="/history-research.js" defer></script>
+  <script src="/research-reading.js" defer></script>
+  <script src="/history-monitors.js" defer></script>
+  <script src="/primary.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="FinRun 首页"><span class="brand-mark">F</span><span>FinRun<span class="brand-sub">财报研究工作台</span></span></a>
+    <div id="identity" class="identity" hidden><span class="online-dot" aria-hidden="true"></span><span id="user-label">本机工作区</span></div>
+    <span id="local-label" class="local-label">本机运行 · 沪深 A 股</span>
+  </header>
+
+  <main>
+    <div id="workspace" class="workspace">
+      <nav class="workspace-tabs" aria-label="工作台视图"><button id="research-tab" type="button" class="text-button selected" aria-pressed="true">沪深研究（原版）</button><button id="monitors-tab" type="button" class="text-button" aria-pressed="false">沪深监测（原版）</button><button id="history-tab" type="button" class="text-button" aria-pressed="false">多市场历史</button></nav>
+      <p id="storage-warning" class="form-message" role="status" aria-live="polite" hidden></p>
+      <section id="history-view" hidden aria-labelledby="history-heading"><nav class="report-actions" aria-label="多市场功能"><a href="#history-form">历史数据</a><a href="#history-research-section">新版研究</a><a href="#history-monitor-section">新版监测</a></nav>
+        <div class="page-heading"><div><h1 id="history-heading">多市场历史数据</h1><p id="history-description" class="muted">最近 12 个实际报告期 · 原币展示 · 缺失保留原因</p></div><span class="scope-badge">沪深 / 港股 / 美股</span></div>
+        <section id="history-data-section" aria-label="历史数据查看">
+        <section class="panel research-panel"><form id="history-form" class="research-form"><label for="history-market">市场</label><select id="history-market"><option value="CN">沪深</option><option value="HK">港股</option><option value="US">美股</option></select><label for="history-code" class="visually-hidden">证券代码</label><input id="history-code" maxlength="18" required placeholder="如 600519、00700、AAPL"><button class="primary-button" id="history-submit" type="submit">查看历史</button><button id="history-force" class="text-button" type="button">强制更新</button></form><p class="muted">普通查看可使用 24 小时内缓存。强制更新失败会保留失败状态；已有版本可另行选择。</p></section>
+        <p id="history-message" class="form-message" role="status" aria-live="polite"></p>
+        <div class="work-grid"><aside class="panel task-panel"><div class="section-heading"><h2>查看记录</h2><button id="history-refresh" class="text-button" type="button">刷新</button></div><div id="history-list" class="task-list"></div></aside><section class="panel detail-panel" aria-label="历史数据详情"><div id="history-detail" class="empty-state">选择市场和证券代码开始查看。</div></section></div>
+        </section>
+        <section id="history-research-section" data-view="overview" aria-labelledby="history-study-heading">
+          <div class="page-heading"><div><h2 id="history-study-heading">多市场财报研究</h2><p class="muted">选择证券，生成带有数值、期间和来源依据的财报点评。</p></div><button id="history-study-latest" type="button" class="text-button">研究上方证券的最新可用版本</button></div>
+          <form id="primary-research-form" class="research-form research-create-form" hidden>
+            <div class="form-field"><label for="primary-market">市场</label><select id="primary-market"><option value="CN">沪深</option><option value="HK">港股</option><option value="US">美股</option></select></div>
+            <div class="form-field form-field-grow"><label for="primary-code">证券代码</label><input id="primary-code" maxlength="18" required placeholder="如 600519、00700、AAPL"></div>
+            <button id="primary-submit" type="submit" class="primary-button">开始研究</button>
+          </form>
+          <p class="muted">默认研究来源已收录的最新定期报告；金融或行业未确认企业仅展示数据。</p>
+          <p id="history-study-message" class="form-message" role="status" aria-live="polite"></p>
+          <div class="work-grid research-layout">
+            <aside class="panel task-panel" id="history-study-records" aria-labelledby="history-study-records-heading"><div class="section-heading"><h3 id="history-study-records-heading">最近研究</h3><button id="history-study-refresh" type="button" class="text-button">刷新</button></div><p class="list-note">选择一条记录，进入全宽报告。</p><div id="history-study-list" class="task-list"></div></aside>
+            <section class="panel detail-panel" aria-label="财报研究详情"><div id="history-study-detail">选择研究记录，或从历史表格研究一个冻结版本。</div></section>
+          </div>
+        </section>
+        <section id="history-monitor-section" aria-labelledby="history-monitor-heading"><div class="page-heading"><div><h2 id="history-monitor-heading">多市场历史监测</h2><p class="muted">启动时及每天北京时间 09:00 检查。仅在展示字段或实际计算依赖变化后研究；unknown 保留原逐规则基准。</p></div><span id="history-monitor-capacity" class="scope-badge">0 / 10</span></div><p class="muted">从上方历史表格选择“开启此证券监测”。暂停仍占新版名额；新版与原版各有 10 个名额。</p><p id="history-monitor-message" class="form-message" role="status" aria-live="polite"></p><div class="work-grid"><aside class="panel task-panel"><label><input type="checkbox" id="history-monitor-removed">显示已移除记录</label><div id="history-monitor-list" class="task-list"></div></aside><section class="panel detail-panel" aria-label="多市场监测详情"><div id="history-monitor-detail">选择监测记录查看逐规则基准和版本变化。</div></section></div></section>
+      </section>
+      <div id="research-view">
+      <div class="page-heading"><div><h1>财报研究</h1><p class="muted">从已披露的结构化财报出发，核对数值，查看依据。</p></div><div class="scope-badge">单公司 · 非金融企业</div></div>
+      <section class="panel research-panel" aria-labelledby="new-research-heading">
+        <div class="research-copy"><h2 id="new-research-heading">开始一次研究</h2><p class="muted">自动查找来源已收录的最新定期报告。</p></div>
+        <form id="research-form" class="research-form"><label for="stock-code" class="visually-hidden">股票代码</label><input id="stock-code" type="text" maxlength="12" autocomplete="off" spellcheck="false" placeholder="股票代码，如 600519 或 SZ000858" required><button id="research-submit" class="primary-button" type="submit">开始研究</button></form>
+        <div class="research-note"><span>仅支持沪深 A 股非金融上市公司。</span><button id="sample-submit" type="button" class="text-button">使用虚构样例演示 →</button></div>
+        <p id="research-message" class="form-message" role="status" aria-live="polite"></p>
+      </section>
+
+      <div class="work-grid">
+        <aside class="panel task-panel" aria-labelledby="task-heading"><div class="section-heading"><h2 id="task-heading">研究记录 <span id="task-count" class="count">0</span></h2><button id="refresh" type="button" class="text-button">刷新</button></div><p class="list-note">最近 50 次研究 · 每 2 秒更新</p><div id="task-list" class="task-list"></div></aside>
+        <section id="detail-panel" class="panel detail-panel" aria-label="研究详情"><div id="detail-empty" class="empty-state"><div class="empty-glyph" aria-hidden="true">≋</div><h2>研究，从一个代码开始</h2><p>新建研究，或选择左侧记录查看进度与报告。</p></div><div id="detail-content" hidden></div></section>
+      </div>
+      <p id="workspace-message" class="form-message" role="status" aria-live="polite"></p>
+      </div>
+      <section id="monitors-view" hidden aria-labelledby="monitors-heading">
+        <div class="page-heading"><div><h1 id="monitors-heading">财报监测</h1><p class="muted">关注后续披露，区分发现的新版本与已经完成的研究。</p></div><span id="monitor-capacity" class="scope-badge">0 / 10 家</span></div>
+        <section class="panel research-panel" aria-labelledby="new-monitor-heading"><div class="research-copy"><h2 id="new-monitor-heading">关注一家公司</h2><p class="muted">服务运行时，每天北京时间 09:00 检查。</p></div>
+          <form id="monitor-form" class="research-form"><label for="monitor-code" class="visually-hidden">监测股票代码</label><input id="monitor-code" type="text" maxlength="12" autocomplete="off" spellcheck="false" placeholder="股票代码，如 600519" required><button id="monitor-submit" class="primary-button" type="submit">开启监测</button></form>
+          <div class="research-note"><span>手动检查最短间隔 60 秒；关闭浏览器不影响后台检查。</span><button id="monitor-sample" type="button" class="text-button">监测虚构样例 →</button></div>
+        </section>
+        <p id="monitor-message" class="form-message" role="status" aria-live="polite"></p>
+        <div class="work-grid"><aside class="panel task-panel" aria-labelledby="monitor-list-heading"><div class="section-heading"><h2 id="monitor-list-heading">关注列表</h2><button id="monitor-refresh" type="button" class="text-button">刷新</button></div><button id="monitor-history" type="button" class="text-button" aria-pressed="false">显示已移除记录</button><div id="monitor-list" class="task-list"></div></aside>
+          <section class="panel detail-panel" aria-label="监测详情"><div id="monitor-empty" class="empty-state"><div class="empty-glyph" aria-hidden="true">≋</div><h2>持续关注，核对每次变化</h2><p>输入公司代码，或从已有报告开启监测。</p></div><div id="monitor-detail" hidden></div></section></div>
+      </section>
+      <aside id="evidence-drawer" class="evidence-drawer" aria-label="结论证据" hidden></aside>
+      <footer class="page-footer"><span>FinRun · 可核对的财报研究</span><span>演示关注阈值不代表行业标准；报告不提供投资建议。</span></footer>
+    </div>
+  </main>
+</body>
+</html>

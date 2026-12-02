@@ -1,0 +1,58 @@
+# 2.8 研究图（自动生成，勿手改）
+
+来源：`python/finrun_agent/research_v28/workflow.py` 的 `build_graph`。
+重新生成：`python scripts/generate_research_graph.py`。
+节点语义见 `NODES` 与 `node_for`：每个业务节点先经 `gate` 落检查点并取得 Go 许可，
+再由同名 effect 执行；`accept_*` 节点结算模型回复。
+
+```mermaid
+---
+config:
+  flowchart:
+    curve: linear
+---
+graph TD;
+	__start__([<p>__start__</p>]):::first
+	gate(gate)
+	accept_analyst(accept_analyst)
+	accept_interpreter(accept_interpreter)
+	accept_planner(accept_planner)
+	accept_reviewer(accept_reviewer)
+	analyst(analyst)
+	fetch(fetch)
+	interpreter(interpreter)
+	metrics(metrics)
+	planner(planner)
+	propose(propose)
+	reviewer(reviewer)
+	tool(tool)
+	__end__([<p>__end__</p>]):::last
+	__start__ --> gate;
+	gate -.-> accept_analyst;
+	gate -.-> accept_interpreter;
+	gate -.-> accept_planner;
+	gate -.-> accept_reviewer;
+	gate -.-> analyst;
+	gate -.-> fetch;
+	gate -.-> interpreter;
+	gate -.-> metrics;
+	gate -.-> planner;
+	gate -.-> propose;
+	gate -.-> reviewer;
+	gate -.-> tool;
+	accept_analyst --> __end__;
+	accept_interpreter --> __end__;
+	accept_planner --> __end__;
+	accept_reviewer --> __end__;
+	analyst --> __end__;
+	fetch --> __end__;
+	interpreter --> __end__;
+	metrics --> __end__;
+	planner --> __end__;
+	propose --> __end__;
+	reviewer --> __end__;
+	tool --> __end__;
+	classDef default fill:#f2f0ff,line-height:1.2
+	classDef first fill-opacity:0
+	classDef last fill:#bfb6fc
+```

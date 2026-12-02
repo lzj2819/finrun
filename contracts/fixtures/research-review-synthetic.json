@@ -1,0 +1,19 @@
+{
+  "schema_version": "research-review.2.0",
+  "binding": {
+    "snapshot_id": "h-controlled",
+    "input_hash": "a1aca0000bffebda770db0d06c34ee7a6daafa3c1d670be705d247718a89dbd5"
+  },
+  "findings_hash": "16d540f917df3c911ab91f4aa83717e73bd349d6c2e85edce060a204045301b9",
+  "status": "pass",
+  "issues": [],
+  "accepted_claim_ids": [
+    "fact-cashflow"
+  ],
+  "accepted_interpretation_ids": [
+    "interpret-cashflow"
+  ],
+  "accepted_question_ids": [
+    "verify-cashflow"
+  ]
+}

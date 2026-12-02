@@ -1,0 +1,192 @@
+{
+  "status": "design_only_not_a_new_model_report",
+  "source_json": "artifacts\\validation\\agent-a27-live-20261025T071316Z-b61cf3\\CN-report.json",
+  "input_hash": "12e0d8216e79421e16392b5b1744ab659d8e8f0e2c99fad5c1395dddd5da18a4",
+  "source_observed_at": "2026-10-20T14:07:02.484+00:00",
+  "source_approved_statements_only": true,
+  "transformations": "Decimal scaling and ROUND_HALF_UP for display only; original decimals retained; no interpolation; no lines; no new financial calculation",
+  "series": [
+    {
+      "metric": "revenue_ttm",
+      "kind": "dot",
+      "rows": [
+        {
+          "period_end": "2023-12-31",
+          "metric_ref": "2023-12-31:revenue_ttm",
+          "raw_decimal": "147693604994.14",
+          "display_decimal": "1476.94",
+          "display_unit": "亿元人民币",
+          "fact_id": "f_9e0017bd9267ba091948",
+          "statement_id": "s_rev_01",
+          "evidence_refs": [
+            "metric:a8ae2113ecc72f93eeda064d4c3088717dd5a94cf80491a0bc2b752974a49d4a"
+          ]
+        },
+        {
+          "period_end": "2024-06-30",
+          "metric_ref": "2024-06-30:revenue_ttm",
+          "raw_decimal": "160048563216.12",
+          "display_decimal": "1600.49",
+          "display_unit": "亿元人民币",
+          "fact_id": "f_4da060fff256585cc5f9",
+          "statement_id": "s_rev_02",
+          "evidence_refs": [
+            "metric:8e290483f35bbde1ce83c2304a0f8738a8088e552cfcf4cb0f04b1cf3a0153b8"
+          ]
+        },
+        {
+          "period_end": "2024-12-31",
+          "metric_ref": "2024-12-31:revenue_ttm",
+          "raw_decimal": "170899152276.34",
+          "display_decimal": "1708.99",
+          "display_unit": "亿元人民币",
+          "fact_id": "f_40622988b4249f44b64d",
+          "statement_id": "s_rev_03",
+          "evidence_refs": [
+            "metric:118edfcead5c473970578caf1ad4cce1055efc2723819f56bf30fb8b3d340517"
+          ]
+        },
+        {
+          "period_end": "2025-06-30",
+          "metric_ref": "2025-06-30:revenue_ttm",
+          "raw_decimal": "178357529025.43",
+          "display_decimal": "1783.58",
+          "display_unit": "亿元人民币",
+          "fact_id": "f_b5f6ed7d878b1b7e7ab2",
+          "statement_id": "s_rev_04",
+          "evidence_refs": [
+            "metric:c4f6e943c78f3a30ea646db99c66ca2f868c0c332bbd07ac3b71ba88f23b9175"
+          ]
+        },
+        {
+          "period_end": "2025-12-31",
+          "metric_ref": "2025-12-31:revenue_ttm",
+          "raw_decimal": "168838102514.79",
+          "display_decimal": "1688.38",
+          "display_unit": "亿元人民币",
+          "fact_id": "f_70c9a10835a732609186",
+          "statement_id": "s_rev_05",
+          "evidence_refs": [
+            "metric:934109ebb955ab566b23af888bd0b777bf998a28154188b293e07435ad55c42a"
+          ]
+        },
+        {
+          "period_end": "2026-03-31",
+          "metric_ref": "2026-03-31:revenue_ttm",
+          "raw_decimal": "172146396849.52",
+          "display_decimal": "1721.46",
+          "display_unit": "亿元人民币",
+          "fact_id": "f_1205c32ed6756d284835",
+          "statement_id": "s_rev_06",
+          "evidence_refs": [
+            "metric:a5ebbea7115ce4b86223fb44273a57fa6308ab5bcd08322080a281a1f1c4ece5"
+          ]
+        },
+        {
+          "period_end": "2026-06-30",
+          "metric_ref": "2026-06-30:revenue_ttm",
+          "raw_decimal": "170152009062.43",
+          "display_decimal": "1701.52",
+          "display_unit": "亿元人民币",
+          "fact_id": "f_c3c60f97bdb15e0af02b",
+          "statement_id": "s_rev_07",
+          "evidence_refs": [
+            "metric:6b9a5d25cbd2a2cf5dcbdeca9c4ca7b1c8367e0918adee047873ee540aee335c"
+          ]
+        }
+      ],
+      "cross_period_claim": "none; reviewed point values only"
+    },
+    {
+      "metric": "operating_cash_flow_ttm_yoy",
+      "kind": "bar",
+      "rows": [
+        {
+          "period_end": "2023-12-31",
+          "metric_ref": "2023-12-31:operating_cash_flow_ttm_yoy",
+          "raw_decimal": "0.81459933861",
+          "display_decimal": "81.46",
+          "display_unit": "%",
+          "fact_id": "f_b0074db18ac719386e72",
+          "statement_id": "s_ocf_yoy_01",
+          "evidence_refs": [
+            "metric:0c0e7618bfd120804f33c287671d01de2583213f1b9eaf39f480b3dd1b1806a9"
+          ]
+        },
+        {
+          "period_end": "2024-06-30",
+          "metric_ref": "2024-06-30:operating_cash_flow_ttm_yoy",
+          "raw_decimal": "0.085413217744",
+          "display_decimal": "8.54",
+          "display_unit": "%",
+          "fact_id": "f_fafc836e2098f11afdad",
+          "statement_id": "s_ocf_yoy_02",
+          "evidence_refs": [
+            "metric:ff1edd9843fbdbb2a369596c33fc12ecf674e8f3fb388d84033cc8808884d2bf"
+          ]
+        },
+        {
+          "period_end": "2024-12-31",
+          "metric_ref": "2024-12-31:operating_cash_flow_ttm_yoy",
+          "raw_decimal": "0.388484498544",
+          "display_decimal": "38.85",
+          "display_unit": "%",
+          "fact_id": "f_bd97a5fb00498ae31da4",
+          "statement_id": "s_ocf_yoy_03",
+          "evidence_refs": [
+            "metric:c3d6c09336e619fc7a74324b4deab114cef44d208c7c856eb13865f8ea0fd403"
+          ]
+        },
+        {
+          "period_end": "2025-06-30",
+          "metric_ref": "2025-06-30:operating_cash_flow_ttm_yoy",
+          "raw_decimal": "-0.053097559786",
+          "display_decimal": "-5.31",
+          "display_unit": "%",
+          "fact_id": "f_8b4cb7cc4538b4056201",
+          "statement_id": "s_ocf_yoy_04",
+          "evidence_refs": [
+            "metric:8c19137c6e32b08bfb21f1f80b3c2057779a2c25ea59e1ea83a89ef37de5bea2"
+          ]
+        },
+        {
+          "period_end": "2025-12-31",
+          "metric_ref": "2025-12-31:operating_cash_flow_ttm_yoy",
+          "raw_decimal": "-0.334633913631",
+          "display_decimal": "-33.46",
+          "display_unit": "%",
+          "fact_id": "f_0458076beed742e91557",
+          "statement_id": "s_ocf_yoy_05",
+          "evidence_refs": [
+            "metric:f5019e37feba5002a2211a53b8273be3172f715eed9db053b6aecf06978a3eed"
+          ]
+        },
+        {
+          "period_end": "2026-03-31",
+          "metric_ref": "2026-03-31:operating_cash_flow_ttm_yoy",
+          "raw_decimal": "-0.135336936546",
+          "display_decimal": "-13.53",
+          "display_unit": "%",
+          "fact_id": "f_c51e9bdf264bd1b4512a",
+          "statement_id": "s_ocf_yoy_06",
+          "evidence_refs": [
+            "metric:d280b077ff9872d5f32f1d20deef8cc89b346e8ee8e9c51d61759958888e836b"
+          ]
+        },
+        {
+          "period_end": "2026-06-30",
+          "metric_ref": "2026-06-30:operating_cash_flow_ttm_yoy",
+          "raw_decimal": "0.726976599725",
+          "display_decimal": "72.70",
+          "display_unit": "%",
+          "fact_id": "f_1e2fba112b6700300510",
+          "statement_id": "s_ocf_yoy_07",
+          "evidence_refs": [
+            "metric:b71d491dc43f80657754ff78c97e688cfb3582d887849af67690c1c311c292f2"
+          ]
+        }
+      ],
+      "cross_period_claim": "none; reviewed point values only"
+    }
+  ]
+}

@@ -1,0 +1,285 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://finrun.local/schemas/history-analysis.schema.json",
+  "title": "Go verified financial history calculation input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "mapping_version",
+    "plan_version",
+    "company",
+    "observed_at",
+    "history_input_hash",
+    "metadata_hash",
+    "eligibility",
+    "source_quality",
+    "display_periods",
+    "periods"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "history-analysis.1.0"
+    },
+    "mapping_version": {
+      "enum": [
+        "sdk-native-seventeen.1",
+        "hk-total-revenue.2"
+      ]
+    },
+    "plan_version": {
+      "enum": [
+        "source-fiscal-plan.1",
+        "source-fiscal-plan.2"
+      ]
+    },
+    "company": {
+      "$ref": "history-envelope.schema.json#/properties/dataset/properties/company"
+    },
+    "observed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "history_input_hash": {
+      "$ref": "#/$defs/hash"
+    },
+    "metadata_hash": {
+      "$ref": "#/$defs/hash"
+    },
+    "eligibility": {
+      "$ref": "history-analysis-envelope.schema.json#/properties/metadata/properties/eligibility"
+    },
+    "source_quality": {
+      "enum": [
+        "complete",
+        "partial"
+      ]
+    },
+    "display_periods": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 12,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "format": "date"
+      }
+    },
+    "periods": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {
+        "$ref": "#/$defs/period"
+      }
+    },
+    "source_registry": {
+      "type": "object",
+      "maxProperties": 32,
+      "propertyNames": {
+        "$ref": "#/$defs/hash"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/source_record"
+      }
+    }
+  },
+  "$defs": {
+    "hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "source_record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sha256", "provider", "kind", "request", "bytes"],
+      "properties": {
+        "sha256": {"$ref": "#/$defs/hash"},
+        "provider": {"type": "string", "minLength": 1, "maxLength": 64},
+        "kind": {"type": "string", "minLength": 1, "maxLength": 64},
+        "request": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["url"],
+          "properties": {
+            "method": {"enum": ["GET", "POST"]},
+            "url": {"type": "string", "pattern": "^https://"},
+            "params": {"type": "object"},
+            "form": {"type": "object"}
+          }
+        },
+        "started_at": {"type": "string", "format": "date-time"},
+        "finished_at": {"type": "string", "format": "date-time"},
+        "http_status": {"type": "integer", "minimum": 100, "maximum": 599},
+        "bytes": {"type": "integer", "minimum": 0}
+      }
+    },
+    "plan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evidence_id",
+        "state",
+        "fiscal_year",
+        "stage",
+        "fiscal_start",
+        "fiscal_end",
+        "calendar",
+        "basis",
+        "definition",
+        "scope",
+        "standard",
+        "proof"
+      ],
+      "properties": {
+        "evidence_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "state": {
+          "enum": [
+            "verified",
+            "unknown"
+          ]
+        },
+        "reason": {
+          "type": "string"
+        },
+        "fiscal_year": {
+          "type": "integer"
+        },
+        "stage": {
+          "type": "string"
+        },
+        "fiscal_start": {
+          "type": "string"
+        },
+        "fiscal_end": {
+          "type": "string"
+        },
+        "calendar": {
+          "type": "string"
+        },
+        "basis": {
+          "enum": [
+            "instant",
+            "year_to_date",
+            "unknown",
+            ""
+          ]
+        },
+        "definition": {
+          "type": "string"
+        },
+        "scope": {
+          "type": "string"
+        },
+        "standard": {
+          "type": "string"
+        },
+        "proof": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "if": {
+        "properties": {
+          "state": {
+            "const": "verified"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "basis": {
+            "enum": [
+              "instant",
+              "year_to_date"
+            ]
+          }
+        }
+      }
+    },
+    "period": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "period_end",
+        "report_type",
+        "fields",
+        "plans"
+      ],
+      "properties": {
+        "period_end": {
+          "type": "string",
+          "format": "date"
+        },
+        "report_type": {
+          "type": "string"
+        },
+        "accounting_standard": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fields": {
+          "$ref": "history-envelope.schema.json#/properties/dataset/properties/periods/items/properties/fields"
+        },
+        "plans": {
+          "type": "object",
+          "minProperties": 17,
+          "maxProperties": 17,
+          "propertyNames": {
+            "enum": [
+              "revenue",
+              "parent_net_profit",
+              "net_profit",
+              "operating_cash_flow",
+              "operating_cost",
+              "total_assets",
+              "total_liabilities",
+              "monetary_funds",
+              "short_term_borrowings",
+              "long_term_borrowings",
+              "noncurrent_liabilities_due_one_year",
+              "current_assets",
+              "current_liabilities",
+              "accounts_receivable",
+              "inventory",
+              "capital_expenditure",
+              "total_equity"
+            ]
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/plan"
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "mapping_version": {
+            "const": "hk-total-revenue.2"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "company": {
+            "properties": {
+              "market": {
+                "const": "HK"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

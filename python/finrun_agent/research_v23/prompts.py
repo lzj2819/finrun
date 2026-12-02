@@ -1,0 +1,73 @@
+"""Finite choices with program-owned evidence and complete per-node admission."""
+import hashlib
+from pathlib import Path
+from ..model import canonical
+from ..research_validation import document_hash
+from .contracts import NODE_MODELS
+from . import PROMPT_VERSION
+from .capacity import REQUEST_BYTES,MAX_OUTPUT_TOKENS,CONTEXT_TOKEN_ALLOWANCE
+from .feedback import ContractError
+from .catalog import catalog_for,GOAL_LABELS
+
+PROMPTS=Path(__file__).parent.parent/'prompts/research-v2.3'
+
+def prompt_text(node,*,repair=False):
+    return '\n\n'.join((PROMPTS/(p+'.md')).read_text(encoding='utf-8').strip() for p in ['base',node]+(['repair'] if repair else []))
+
+def prompt_manifest(node,*,repair=False):
+    return {'prompt_version':PROMPT_VERSION,'node':node,'repair':repair,
+        'prompt_hash':hashlib.sha256(prompt_text(node,repair=repair).encode('utf-8')).hexdigest(),
+        'schema_hash':document_hash(NODE_MODELS[node].model_json_schema())}
+
+def encode_request(node,model,data,*,repair=False):
+    result={'model':model,'messages':[{'role':'system','content':prompt_text(node,repair=repair)},
+        {'role':'user','content':'INPUT_DATA\n'+canonical(data).decode('utf-8')+'\nOUTPUT_SCHEMA\n'+canonical(NODE_MODELS[node].model_json_schema()).decode('utf-8')}],
+        'response_format':{'type':'json_object'},'temperature':0,'max_tokens':MAX_OUTPUT_TOKENS,
+        'stream':False,'extra_body':{'thinking':{'type':'disabled'}}}
+    size=len(canonical(result))
+    if size>REQUEST_BYTES or size+MAX_OUTPUT_TOKENS>CONTEXT_TOKEN_ALLOWANCE:
+        raise ContractError('RESEARCH_REQUEST_LIMIT')
+    return result
+
+def analyst_data(plan,session):
+    return {'expected_binding':session.context.binding.model_dump(mode='json'),'expected_plan_hash':document_hash(plan),
+        'catalog':catalog_for(plan,session),'questions':[q.model_dump(mode='json') for q in plan.questions]}
+
+def analyst_capacity_check(plan,session):
+    request=encode_request('analyst','deepseek-flash',analyst_data(plan,session))
+    if len(canonical(request))+20*1024>REQUEST_BYTES: raise ContractError('RESEARCH_REQUEST_LIMIT')
+
+def build_node_request(node,*,model,context,tool_session,plan=None,findings=None,review=None,
+                       repair_error=None,repair_feedback=None,tool_results=None):
+    from .validation import validate_plan,validate_findings,validate_review
+    if context!=tool_session.context: raise ContractError('RESEARCH_BINDING_MISMATCH')
+    data={'expected_binding':context.binding.model_dump(mode='json')}
+    if node=='planner':
+        if tool_results is not None: raise ContractError('RESEARCH_NODE_SCHEMA')
+        data.update(metric_catalog={r:{'value_decimal':s.value_decimal,'state':s.state} for r,s in sorted(context.subjects.items())},
+            goal_codes=GOAL_LABELS,tool_registry=tool_session.registry_description(),
+            snapshot_context={k:tool_session._data.analysis_input[k] for k in ('company','mapping_version','source_quality')},
+            limits={'questions':8,'tool_choices':4,'tool_batches':32,'max_sends':6,'active_seconds':600})
+    else:
+        plan=validate_plan(plan,tool_session)
+        receipts=tool_session.validate_results(plan,tool_results or [])
+        if node=='analyst':
+            data=analyst_data(plan,tool_session)
+            if repair_error and repair_error.code=='RESEARCH_REVIEW_REVISION':
+                prior=validate_findings(findings,tool_session,plan)
+                checked=validate_review(review,tool_session,plan,prior)
+                if checked.status!='revise': raise ContractError('RESEARCH_REVIEW_CONTRADICTION')
+                data['revision']={'selection':prior.selection.model_dump(mode='json'),'review':checked.model_dump(mode='json')}
+        else:
+            findings=validate_findings(findings,tool_session,plan)
+            from ..research_v22.prompts import selected_projection
+            refs={f['metric_ref'] for f in findings.facts}
+            projection=selected_projection(tool_session,refs)
+            data.update(compiled_findings=findings.model_dump(mode='json'),expected_findings_hash=document_hash(findings),
+                questions=[q.model_dump(mode='json') for q in plan.questions],
+                semantic_catalog=projection['semantic_catalog'],dependency_catalog=projection['dependency_catalog'])
+        data['tool_receipts']=[{'call_id':k,'tool_name':v['tool_name'],'tool_result_ref':v['tool_result_ref']} for k,v in sorted(receipts.items())]
+    if repair_error:
+        from .effects import safe_feedback
+        data['REPAIR_DATA']={'node':node,'error_code':repair_error.code,'feedback':safe_feedback(repair_feedback)}
+    return encode_request(node,model,data,repair=repair_error is not None)

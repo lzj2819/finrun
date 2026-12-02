@@ -1,0 +1,3 @@
+# Independent SDK worker environment; does not replace the existing data lock.
+akshare==1.19.1
+edgartools==5.62.0

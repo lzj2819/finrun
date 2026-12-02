@@ -1,0 +1,28 @@
+.firecrawl/
+.playwright-mcp/
+.workbuddy/
+.taste-skill/
+.tools/
+.cache/
+.venv/
+/artifacts/
+# The production runtime package internal/artifacts/ must stay tracked.
+# Only the root-level runtime output directory is ignored.
+tmp*/
+tmp-runtime-bin
+debug.log
+__pycache__/
+.pytest_cache/
+*.pyc
+.env
+.env.*
+!.env.example
+# Optional SEC public-API identification; keep contact details local.
+.env.sec.local
+!.env.sec.local.example
+
+# Internal validation ledgers and active working notes are not published.
+/docs/evidence/
+/findings.md
+/progress.md
+/task_plan.md

@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:finrun:draft:operation",
+  "title": "operation draft",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "operation": {
+      "const": "sec_documents.acquire.draft.1"
+    },
+    "cik": {
+      "type": "string",
+      "pattern": "^[0-9]{1,10}$"
+    },
+    "report_periods": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "format": "date"
+      }
+    },
+    "output_reference": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "required": [
+    "operation",
+    "cik",
+    "report_periods",
+    "output_reference"
+  ]
+}

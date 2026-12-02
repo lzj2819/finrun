@@ -1,0 +1,247 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://finrun.local/schemas/research-review-repair-context-2.6.schema.json",
+  "$defs": {
+    "Binding": {
+      "additionalProperties": false,
+      "properties": {
+        "snapshot_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$",
+          "title": "Snapshot Id",
+          "type": "string"
+        },
+        "input_hash": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Input Hash",
+          "type": "string"
+        }
+      },
+      "required": [
+        "snapshot_id",
+        "input_hash"
+      ],
+      "title": "Binding",
+      "type": "object"
+    },
+    "DraftReviewObjection": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "unsupported_statement",
+            "wrong_scope",
+            "coverage_missing",
+            "selection_bias",
+            "rendering_mismatch",
+            "hypothesis_forbidden"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "check": {
+          "enum": [
+            "formula_period",
+            "comparability",
+            "evidence_support",
+            "limitations",
+            "no_hypothesis",
+            "coverage",
+            "rendering"
+          ],
+          "title": "Check",
+          "type": "string"
+        },
+        "fact_indices": {
+          "items": {
+            "maximum": 95,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "maxItems": 12,
+          "title": "Fact Indices",
+          "type": "array"
+        },
+        "statement_indices": {
+          "items": {
+            "maximum": 191,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "maxItems": 192,
+          "title": "Statement Indices",
+          "type": "array"
+        },
+        "unresolved_fact_links": {
+          "maximum": 12,
+          "minimum": 0,
+          "title": "Unresolved Fact Links",
+          "type": "integer"
+        },
+        "unresolved_statement_links": {
+          "maximum": 192,
+          "minimum": 0,
+          "title": "Unresolved Statement Links",
+          "type": "integer"
+        },
+        "action": {
+          "enum": [
+            "add_option",
+            "stop"
+          ],
+          "title": "Action",
+          "type": "string"
+        },
+        "option_id": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "minLength": 1,
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Option Id"
+        }
+      },
+      "required": [
+        "kind",
+        "check",
+        "fact_indices",
+        "statement_indices",
+        "unresolved_fact_links",
+        "unresolved_statement_links",
+        "action",
+        "option_id"
+      ],
+      "title": "DraftReviewObjection",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "research-review-repair-context.2.6",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "structure_valid": {
+      "const": true,
+      "title": "Structure Valid",
+      "type": "boolean"
+    },
+    "binding": {
+      "$ref": "#/$defs/Binding"
+    },
+    "findings_hash": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Findings Hash",
+      "type": "string"
+    },
+    "review_contract_hash": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Review Contract Hash",
+      "type": "string"
+    },
+    "draft_hash": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Draft Hash",
+      "type": "string"
+    },
+    "rows": {
+      "description": "Original decision order; row=[target_index or null, decision, check_codes, reason_code, objections]. Indices refer to review_contract target_order/fact_order/statement_order. Unknown IDs are omitted and counted.",
+      "items": {
+        "maxItems": 5,
+        "minItems": 5,
+        "prefixItems": [
+          {
+            "anyOf": [
+              {
+                "maximum": 199,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          {
+            "enum": [
+              "accept",
+              "repair",
+              "stop"
+            ],
+            "type": "string"
+          },
+          {
+            "description": "In review_contract.check_order: 0=pass, 1=fail, 2=not_applicable.",
+            "items": {
+              "enum": [
+                0,
+                1,
+                2
+              ],
+              "type": "integer"
+            },
+            "maxItems": 7,
+            "minItems": 7,
+            "type": "array"
+          },
+          {
+            "enum": [
+              "verified",
+              "unsupported_statement",
+              "wrong_scope",
+              "coverage_missing",
+              "selection_bias",
+              "rendering_mismatch",
+              "hypothesis_forbidden"
+            ],
+            "type": "string"
+          },
+          {
+            "items": {
+              "$ref": "#/$defs/DraftReviewObjection"
+            },
+            "maxItems": 8,
+            "type": "array"
+          }
+        ],
+        "type": "array"
+      },
+      "maxItems": 200,
+      "minItems": 1,
+      "title": "Rows",
+      "type": "array"
+    },
+    "source_model_ref": {
+      "anyOf": [
+        {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Source Model Ref"
+    }
+  },
+  "required": [
+    "schema_version",
+    "structure_valid",
+    "binding",
+    "findings_hash",
+    "review_contract_hash",
+    "draft_hash",
+    "rows"
+  ],
+  "title": "ReviewerRepairContext",
+  "type": "object"
+}

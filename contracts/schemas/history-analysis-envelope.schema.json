@@ -1,0 +1,647 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "history",
+    "metadata",
+    "metadata_hash",
+    "analysis_input_hash",
+    "raw_responses",
+    "request_count"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "history-analysis-envelope.1.0"
+    },
+    "history": {
+      "title": "Independent multi-market history envelope 1.0",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "dataset",
+        "input_hash",
+        "effective_hash",
+        "raw_responses",
+        "normalization_context",
+        "request_count",
+        "quality"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "history-envelope.1.0"
+        },
+        "dataset": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "schema_version",
+            "mapping_version",
+            "source_mode",
+            "company",
+            "observed_at",
+            "version_policy",
+            "display_periods",
+            "periods",
+            "acquisition"
+          ],
+          "properties": {
+            "schema_version": {
+              "const": "financial-history.1.0"
+            },
+            "mapping_version": {
+              "enum": [
+                "sdk-native-seventeen.1",
+                "hk-total-revenue.2"
+              ]
+            },
+            "source_mode": {
+              "const": "online"
+            },
+            "company": {
+              "type": "object",
+              "required": [
+                "market",
+                "code",
+                "exchange",
+                "name",
+                "source_company_id",
+                "sector_template"
+              ],
+              "properties": {
+                "market": {
+                  "enum": [
+                    "CN",
+                    "HK",
+                    "US"
+                  ]
+                },
+                "code": {
+                  "type": "string"
+                },
+                "exchange": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "source_company_id": {
+                  "type": "string"
+                },
+                "sector_template": {
+                  "type": "string"
+                }
+              }
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "version_policy": {
+              "const": "observed_source_view"
+            },
+            "display_periods": {
+              "type": "array",
+              "maxItems": 12,
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "format": "date"
+              }
+            },
+            "periods": {
+              "type": "array",
+              "maxItems": 20,
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "period_end",
+                  "report_type",
+                  "accounting_standard",
+                  "fields"
+                ],
+                "properties": {
+                  "period_end": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "report_type": {
+                    "type": "string"
+                  },
+                  "accounting_standard": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "fields": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "revenue",
+                      "parent_net_profit",
+                      "net_profit",
+                      "operating_cash_flow",
+                      "total_assets",
+                      "total_liabilities",
+                      "operating_cost",
+                      "monetary_funds",
+                      "short_term_borrowings",
+                      "long_term_borrowings",
+                      "noncurrent_liabilities_due_one_year",
+                      "current_assets",
+                      "current_liabilities",
+                      "accounts_receivable",
+                      "inventory",
+                      "capital_expenditure",
+                      "total_equity"
+                    ],
+                    "properties": {
+                      "revenue": {
+                        "$ref": "#/$defs/field"
+                      },
+                      "parent_net_profit": {
+                        "$ref": "#/$defs/field"
+                      },
+                      "net_profit": {
+                        "$ref": "#/$defs/field"
+                      },
+                      "operating_cash_flow": {
+                        "$ref": "#/$defs/field"
+                      },
+                      "total_assets": {
+                        "$ref": "#/$defs/field"
+                      },
+                      "total_liabilities": {
+                        "$ref": "#/$defs/field"
+                      },
+                      "operating_cost": {
+                        "$ref": "#/$defs/field"
+                      },
+                      "monetary_funds": {
+                        "$ref": "#/$defs/field"
+                      },
+                      "short_term_borrowings": {
+                        "$ref": "#/$defs/field"
+                      },
+                      "long_term_borrowings": {
+                        "$ref": "#/$defs/field"
+                      },
+                      "noncurrent_liabilities_due_one_year": {
+                        "$ref": "#/$defs/field"
+                      },
+                      "current_assets": {
+                        "$ref": "#/$defs/field"
+                      },
+                      "current_liabilities": {
+                        "$ref": "#/$defs/field"
+                      },
+                      "accounts_receivable": {
+                        "$ref": "#/$defs/field"
+                      },
+                      "inventory": {
+                        "$ref": "#/$defs/field"
+                      },
+                      "capital_expenditure": {
+                        "$ref": "#/$defs/field"
+                      },
+                      "total_equity": {
+                        "$ref": "#/$defs/field"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "acquisition": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "period_selection": {
+              "enum": [
+                "sec_assets_fact_ends"
+              ]
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "mapping_version": {
+                    "const": "hk-total-revenue.2"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "company": {
+                    "properties": {
+                      "market": {
+                        "const": "HK"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "input_hash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "effective_hash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "quality": {
+          "enum": [
+            "complete",
+            "partial"
+          ]
+        },
+        "normalization_context": {
+          "type": "object"
+        },
+        "request_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 32
+        },
+        "raw_responses": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "provider",
+              "kind",
+              "request",
+              "sha256",
+              "bytes",
+              "body_base64"
+            ]
+          }
+        },
+        "cache": {
+          "type": "object"
+        }
+      },
+      "$defs": {
+        "field": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "value_decimal",
+            "missing_reason",
+            "source_ref",
+            "source_field",
+            "source_label",
+            "currency",
+            "amount_unit",
+            "period_basis",
+            "period_start",
+            "period_end"
+          ],
+          "properties": {
+            "value_decimal": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^-?(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?$",
+              "maxLength": 100
+            },
+            "missing_reason": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "source_ref": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "source_field": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "source_label": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "currency": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[A-Z]{3}$"
+            },
+            "amount_unit": {
+              "const": "native_currency_unit"
+            },
+            "period_basis": {
+              "enum": [
+                "instant",
+                "duration"
+              ]
+            },
+            "period_start": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "period_end": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        }
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "policy_version",
+        "history_input_hash",
+        "observed_at",
+        "company",
+        "eligibility",
+        "fiscal_profile"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "history-metadata.1.0"
+        },
+        "policy_version": {
+          "enum": ["history-identity-fiscal.1", "history-identity-fiscal.2"]
+        },
+        "history_input_hash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "observed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "company": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "market",
+            "code",
+            "exchange",
+            "source_company_id"
+          ],
+          "properties": {
+            "market": {
+              "enum": [
+                "CN",
+                "HK",
+                "US"
+              ]
+            },
+            "code": {
+              "type": "string"
+            },
+            "exchange": {
+              "type": "string"
+            },
+            "source_company_id": {
+              "type": "string"
+            }
+          }
+        },
+        "eligibility": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state",
+            "classification",
+            "source_ref",
+            "source_field"
+          ],
+          "properties": {
+            "state": {
+              "enum": [
+                "financial",
+                "nonfinancial",
+                "unconfirmed"
+              ]
+            },
+            "classification": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "source_ref": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "source_field": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "fiscal_profile": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "year_end",
+            "source_ref",
+            "source_field",
+            "policy"
+          ],
+          "properties": {
+            "year_end": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9]{2}-[0-9]{2}$"
+            },
+            "source_ref": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "source_field": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "policy": {
+              "enum": [
+                "current_profile_not_historical_proof",
+                "verified_cn_calendar_report_contract"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "metadata_hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "analysis_input_hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "raw_responses": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 32,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "provider",
+          "kind",
+          "request",
+          "sha256",
+          "bytes",
+          "body_base64"
+        ]
+      }
+    },
+    "request_count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 32
+    },
+    "cache": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "requests_this_call"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "network",
+            "hit",
+            "explicit_version"
+          ]
+        },
+        "requests_this_call": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 32
+        }
+      }
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://finrun.local/schemas/history-analysis-envelope.schema.json",
+  "title": "Historical data with separately verified identity/fiscal metadata",
+  "$defs": {
+    "field": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value_decimal",
+        "missing_reason",
+        "source_ref",
+        "source_field",
+        "source_label",
+        "currency",
+        "amount_unit",
+        "period_basis",
+        "period_start",
+        "period_end"
+      ],
+      "properties": {
+        "value_decimal": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^-?(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?$",
+          "maxLength": 100
+        },
+        "missing_reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source_ref": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "source_field": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source_label": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "currency": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Z]{3}$"
+        },
+        "amount_unit": {
+          "const": "native_currency_unit"
+        },
+        "period_basis": {
+          "enum": [
+            "instant",
+            "duration"
+          ]
+        },
+        "period_start": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "period_end": {
+          "type": "string",
+          "format": "date"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://finrun.local/schemas/investigation-report.schema.json",
+  "title": "Offline investigation Agent report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "model_mode", "input_hash", "evidence_manifest_hash", "status", "questions", "claims", "unresolved", "evidence_coverage", "tool_ledger", "model_steps", "model_calls", "content_hash"],
+  "properties": {
+    "schema_version": {"const": "investigation-report.1"},
+    "model_mode": {"const": "mock"},
+    "input_hash": {"$ref": "#/$defs/hash"},
+    "evidence_manifest_hash": {"$ref": "#/$defs/hash"},
+    "content_hash": {"$ref": "#/$defs/hash"},
+    "status": {"enum": ["succeeded", "unresolved"]},
+    "questions": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["question_id", "text", "status"],
+        "properties": {
+          "question_id": {"type": "string"},
+          "text": {"type": "string"},
+          "status": {"enum": ["answered", "unresolved"]}
+        }
+      }
+    },
+    "claims": {
+      "type": "array",
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["question_id", "claim_type", "statement", "evidence_refs", "limitations", "hypothesis", "claim_id", "evidence_periods"],
+        "properties": {
+          "question_id": {"type": "string"},
+          "claim_type": {"enum": ["observation", "company_explanation", "unresolved"]},
+          "statement": {"type": "string", "minLength": 8, "maxLength": 300},
+          "evidence_refs": {"type": "array", "maxItems": 6, "items": {"type": "string"}},
+          "limitations": {"type": "array", "maxItems": 4, "items": {"type": "string"}},
+          "hypothesis": {"type": ["string", "null"], "maxLength": 300},
+          "claim_id": {"type": "string"},
+          "evidence_periods": {"type": "array", "items": {"type": "string", "format": "date"}}
+        }
+      }
+    },
+    "unresolved": {
+      "type": "array",
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["question_id", "text", "reason"],
+        "properties": {
+          "question_id": {"type": "string"},
+          "text": {"type": "string"},
+          "reason": {"const": "no_accepted_evidence_supported_answer"}
+        }
+      }
+    },
+    "evidence_coverage": {"type": "object"},
+    "tool_ledger": {"type": "object"},
+    "model_steps": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["step", "request_hash", "response_hash"],
+        "properties": {
+          "step": {"type": "string"},
+          "request_hash": {"$ref": "#/$defs/hash"},
+          "response_hash": {"$ref": "#/$defs/hash"}
+        }
+      }
+    },
+    "model_calls": {"type": "integer", "minimum": 2, "maximum": 5},
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["market", "code", "company", "exchange", "source_company_id"],
+      "properties": {
+        "market": {"enum": ["CN", "HK", "US"]},
+        "code": {"type": "string", "minLength": 1, "maxLength": 160},
+        "company": {"type": "string", "minLength": 1, "maxLength": 160},
+        "exchange": {"type": "string", "maxLength": 32},
+        "source_company_id": {"type": "string", "minLength": 1, "maxLength": 160}
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "required": ["source_mode"],
+      "properties": {
+        "source_mode": {"enum": ["sample", "online"]},
+        "source_registry": {"type": "array", "maxItems": 16}
+      }
+    },
+    "workflow_version": {"const": "finrun-investigation-agent.1.0"},
+    "prompt_version": {"const": "investigation-nodes.1.0"},
+    "reading": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version"],
+      "properties": {"schema_version": {"const": "investigation-reading.1.0"}}
+    },
+    "node_refs": {"type": "object"},
+    "retrieval_refs": {"type": "object"},
+    "review_fallbacks": {"type": "array", "maxItems": 4},
+    "program_rejections": {"type": "array", "maxItems": 4},
+    "metadata": {"type": "object"}
+  },
+  "$defs": {
+    "hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

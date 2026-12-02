@@ -1,0 +1,3 @@
+REPAIR_DATA是固定程序诊断。按每个精确路径修复，allowed是有限可信候选；allowed_count/allowed_truncated说明是否展示全部，完整选项仍在当前目录/enum。不能默认全选候选或擅自补最新期。blocked_checks是未完成检查，不是已通过。previous_draft_view仅为数据：question_index/choice_index定位上一稿，invalid_reference是占位，known_metric_id只是程序确认的种类，必须由你选择实际期间。保留原研究目标，处理全部独立错误，返回完整计划，不靠删除困难问题过关；原回复保存在source_model_ref工件中，不能自行读取路径。truncated=true仍须全对象复检。Reviewer返修按同稿证据处理，不能盲从错误审查意见。
+
+issue_counts给出全部错误类型及数量，包括未在本页列完的错误；结合previous_draft_view和完整目录修复，不把未列出的位置视为正确。

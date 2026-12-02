@@ -1,0 +1,16 @@
+# Build context must contain only the cross-compiled `runtime` and the fixture:
+# python scripts/build_runtime_image.py prepares .cache/runtime-image-context.
+# For this Dockerfile path supply an inspected repository manifest digest; the
+# script's offline path instead pins the exact local base-image content ID.
+ARG PYTHON_IMAGE=python:3.12-slim
+FROM ${PYTHON_IMAGE}
+WORKDIR /opt/finrun
+COPY runtime /opt/finrun/runtime
+COPY tool_metrics_sample.json /opt/finrun/contracts/fixtures/tool_metrics_sample.json
+COPY monitor_sample_versions.json /opt/finrun/contracts/fixtures/monitor_sample_versions.json
+# Trusted Go management process needs the Linux Docker socket. Tools and
+# research Workers remain separate nonroot containers without that socket.
+USER 0:0
+ENV HOME=/tmp
+ENTRYPOINT ["/opt/finrun/runtime"]
+CMD []

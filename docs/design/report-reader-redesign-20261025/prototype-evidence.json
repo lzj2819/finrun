@@ -1,0 +1,1333 @@
+{
+  "kind": "reader structure design prototype only",
+  "application_code_changed": false,
+  "live_model_calls": 0,
+  "new_financial_source_requests": 0,
+  "reports": [
+    {
+      "market": "CN",
+      "source_path": "artifacts\\validation\\report-b28-offline-20261025T104531Z\\reports-final-format\\CN-report.json",
+      "source_sha256": "41484ecb961133edcaeea3e7bf885ec12351a0c6e6028b317565ead1151234c2",
+      "model_mode": "mock",
+      "review_status": "pass",
+      "source_input_hash": "12e0d8216e79421e16392b5b1744ab659d8e8f0e2c99fad5c1395dddd5da18a4",
+      "reader_markdown_characters": 698,
+      "sections": [
+        {
+          "title": "收入与利润",
+          "finding": "营业收入与归母净利润同比均下降。",
+          "paragraphs": [
+            "截至2026-06-30的最近12个月，营业收入为1701.52亿元人民币，同比-4.60%；归母净利润为814.34亿元人民币，同比-9.45%。"
+          ],
+          "note": null
+        },
+        {
+          "title": "现金流",
+          "finding": "经营活动净现金流同比为正。",
+          "paragraphs": [
+            "最近12个月，经营活动净现金流为1190.94亿元人民币，同比72.70%。",
+            "2026-01-01至2026-06-30累计经营活动净现金流高于合并净利润；差额为246.57亿元人民币，现金流利润覆盖率为1.536倍。这组比较使用同期累计数，与上文的最近12个月口径不同。"
+          ],
+          "note": null
+        },
+        {
+          "title": "负债与流动性",
+          "finding": null,
+          "paragraphs": [
+            "截至2026-06-30，资产负债率为15.19%，流动比率为5.590倍。这两个数值分别描述账面负债占比与流动资产、流动负债的比例。"
+          ],
+          "note": "短期与长期借款明细缺失，暂不展开借款结构分析。"
+        }
+      ],
+      "selected_key_metric_statement_ids": {
+        "revenue_ttm": [
+          "s_10",
+          "s_14",
+          "s_21"
+        ],
+        "parent_net_profit_ttm": [
+          "s_20"
+        ],
+        "operating_cash_flow_ttm": [
+          "s_1",
+          "s_27",
+          "s_7"
+        ],
+        "debt_ratio": [
+          "s_15"
+        ],
+        "current_ratio": [
+          "s_23"
+        ]
+      },
+      "growth_relation_block": {
+        "block_id": "block_cd55cd0ce450f1a3813d",
+        "kind": "restatement",
+        "topic": "profitability_growth",
+        "predicate": "growth_negative_negative",
+        "text": "2026-06-30 · 营业收入与归母净利润TTM同比分别为-4.60%、-9.45%；两项均为负。",
+        "fact_ids": [
+          "f_64c763621732d06bbe8f",
+          "f_e4838d6bb2bd23c805e5"
+        ],
+        "source_statement_ids": [
+          "s_17"
+        ],
+        "question_ids": [
+          "q_growth_direction"
+        ],
+        "comparison_state": "comparable",
+        "reason": null
+      },
+      "cashflow_relation_block": {
+        "block_id": "block_ebc3fb23d5e65f9d83d7",
+        "kind": "restatement",
+        "topic": "cashflow_quality",
+        "predicate": "cashflow_above_profit",
+        "text": "2026-01-01至2026-06-30累计经营净现金流高于合并净利润；差额为246.57亿元人民币，现金流利润覆盖率为1.536倍。不将累计期间与TTM混用。",
+        "fact_ids": [
+          "f_ac32db990e485a336379",
+          "f_b7562fcb9d1237935ebc"
+        ],
+        "source_statement_ids": [
+          "s_13"
+        ],
+        "question_ids": [
+          "q_cashflow_relation"
+        ],
+        "comparison_state": "comparable",
+        "reason": null
+      },
+      "charts": [
+        {
+          "asset": "CN-revenue_ttm.svg",
+          "source_chart_id": "chart_95466db9a8cc0a96",
+          "rows": [
+            {
+              "metric_ref": "2025-03-31:revenue_ttm",
+              "label": "营业收入 TTM",
+              "raw_decimal": "175724593118.83",
+              "unit": "native_currency_unit",
+              "currency": "CNY",
+              "state": "available",
+              "reason": null,
+              "period_end": "2025-03-31",
+              "display_value": "1757.25",
+              "display_unit": "亿元人民币",
+              "display_scale": "1E-8",
+              "text": "1757.25亿元人民币",
+              "fact_id": "f_64e0300db7d4f25c47ce",
+              "source_statement_ids": [
+                "s_14",
+                "s_19"
+              ],
+              "evidence_refs": [
+                "metric:587b5916f0144c105d1e643d7a372efeb9e83d49249c2c6e97b3dc59ed647345"
+              ],
+              "plot_decimal": "1757.2459311883"
+            },
+            {
+              "metric_ref": "2025-06-30:revenue_ttm",
+              "label": "营业收入 TTM",
+              "raw_decimal": "178357529025.43",
+              "unit": "native_currency_unit",
+              "currency": "CNY",
+              "state": "available",
+              "reason": null,
+              "period_end": "2025-06-30",
+              "display_value": "1783.58",
+              "display_unit": "亿元人民币",
+              "display_scale": "1E-8",
+              "text": "1783.58亿元人民币",
+              "fact_id": "f_cf91144c6fe273eb985d",
+              "source_statement_ids": [
+                "s_19",
+                "s_31"
+              ],
+              "evidence_refs": [
+                "metric:c4f6e943c78f3a30ea646db99c66ca2f868c0c332bbd07ac3b71ba88f23b9175"
+              ],
+              "plot_decimal": "1783.5752902543"
+            },
+            {
+              "metric_ref": "2025-09-30:revenue_ttm",
+              "label": "营业收入 TTM",
+              "raw_decimal": "178576728057.51",
+              "unit": "native_currency_unit",
+              "currency": "CNY",
+              "state": "available",
+              "reason": null,
+              "period_end": "2025-09-30",
+              "display_value": "1785.77",
+              "display_unit": "亿元人民币",
+              "display_scale": "1E-8",
+              "text": "1785.77亿元人民币",
+              "fact_id": "f_ab772c66bffd8bd1efe5",
+              "source_statement_ids": [
+                "s_24",
+                "s_31"
+              ],
+              "evidence_refs": [
+                "metric:15df9c10719bb9e1b5b4450916baa9013b2d8195f4039fb3c8bf564c4c868687"
+              ],
+              "plot_decimal": "1785.7672805751"
+            },
+            {
+              "metric_ref": "2025-12-31:revenue_ttm",
+              "label": "营业收入 TTM",
+              "raw_decimal": "168838102514.79",
+              "unit": "native_currency_unit",
+              "currency": "CNY",
+              "state": "available",
+              "reason": null,
+              "period_end": "2025-12-31",
+              "display_value": "1688.38",
+              "display_unit": "亿元人民币",
+              "display_scale": "1E-8",
+              "text": "1688.38亿元人民币",
+              "fact_id": "f_690c2f288b67c3e46a78",
+              "source_statement_ids": [
+                "s_24",
+                "s_30"
+              ],
+              "evidence_refs": [
+                "metric:934109ebb955ab566b23af888bd0b777bf998a28154188b293e07435ad55c42a"
+              ],
+              "plot_decimal": "1688.3810251479"
+            },
+            {
+              "metric_ref": "2026-03-31:revenue_ttm",
+              "label": "营业收入 TTM",
+              "raw_decimal": "172146396849.52",
+              "unit": "native_currency_unit",
+              "currency": "CNY",
+              "state": "available",
+              "reason": null,
+              "period_end": "2026-03-31",
+              "display_value": "1721.46",
+              "display_unit": "亿元人民币",
+              "display_scale": "1E-8",
+              "text": "1721.46亿元人民币",
+              "fact_id": "f_395540c72f9d3a003b63",
+              "source_statement_ids": [
+                "s_21",
+                "s_30"
+              ],
+              "evidence_refs": [
+                "metric:a5ebbea7115ce4b86223fb44273a57fa6308ab5bcd08322080a281a1f1c4ece5"
+              ],
+              "plot_decimal": "1721.4639684952"
+            },
+            {
+              "metric_ref": "2026-06-30:revenue_ttm",
+              "label": "营业收入 TTM",
+              "raw_decimal": "170152009062.43",
+              "unit": "native_currency_unit",
+              "currency": "CNY",
+              "state": "available",
+              "reason": null,
+              "period_end": "2026-06-30",
+              "display_value": "1701.52",
+              "display_unit": "亿元人民币",
+              "display_scale": "1E-8",
+              "text": "1701.52亿元人民币",
+              "fact_id": "f_f1f82a72d82c06a195ff",
+              "source_statement_ids": [
+                "s_10",
+                "s_14",
+                "s_21"
+              ],
+              "evidence_refs": [
+                "metric:6b9a5d25cbd2a2cf5dcbdeca9c4ca7b1c8367e0918adee047873ee540aee335c"
+              ],
+              "plot_decimal": "1701.5200906243"
+            }
+          ],
+          "edge_statement_ids": [
+            "s_19",
+            "s_31",
+            "s_24",
+            "s_30",
+            "s_21"
+          ]
+        },
+        {
+          "asset": "CN-operating_cash_flow_ttm.svg",
+          "source_chart_id": "chart_381ca9a6f5808787",
+          "rows": [
+            {
+              "metric_ref": "2025-03-31:operating_cash_flow_ttm",
+              "label": "经营活动净现金流 TTM",
+              "raw_decimal": "92085465399.72",
+              "unit": "native_currency_unit",
+              "currency": "CNY",
+              "state": "available",
+              "reason": null,
+              "period_end": "2025-03-31",
+              "display_value": "920.85",
+              "display_unit": "亿元人民币",
+              "display_scale": "1E-8",
+              "text": "920.85亿元人民币",
+              "fact_id": "f_7410ee08d6edcee8fa4a",
+              "source_statement_ids": [
+                "s_1",
+                "s_29"
+              ],
+              "evidence_refs": [
+                "metric:50568b423cda6846740e04dc78bd79e0beb94de15ae2ada6c132503526bf9194"
+              ],
+              "plot_decimal": "920.8546539972"
+            },
+            {
+              "metric_ref": "2025-06-30:operating_cash_flow_ttm",
+              "label": "经营活动净现金流 TTM",
+              "raw_decimal": "68960919387.13",
+              "unit": "native_currency_unit",
+              "currency": "CNY",
+              "state": "available",
+              "reason": null,
+              "period_end": "2025-06-30",
+              "display_value": "689.61",
+              "display_unit": "亿元人民币",
+              "display_scale": "1E-8",
+              "text": "689.61亿元人民币",
+              "fact_id": "f_b15aaacff86c8fefcdc1",
+              "source_statement_ids": [
+                "s_22",
+                "s_29"
+              ],
+              "evidence_refs": [
+                "metric:80f19839269f86acedcaa93684bd6008ef398fb827bd181567a5b838d5f225d7"
+              ],
+              "plot_decimal": "689.6091938713"
+            },
+            {
+              "metric_ref": "2025-09-30:operating_cash_flow_ttm",
+              "label": "经营活动净现金流 TTM",
+              "raw_decimal": "86239108106.25",
+              "unit": "native_currency_unit",
+              "currency": "CNY",
+              "state": "available",
+              "reason": null,
+              "period_end": "2025-09-30",
+              "display_value": "862.39",
+              "display_unit": "亿元人民币",
+              "display_scale": "1E-8",
+              "text": "862.39亿元人民币",
+              "fact_id": "f_427111b835cd97f6c7c6",
+              "source_statement_ids": [
+                "s_0",
+                "s_22"
+              ],
+              "evidence_refs": [
+                "metric:db62ab79a6508c3218e8ed90b069cd5f5355464676ba4fa515fbc1630d6f0ffb"
+              ],
+              "plot_decimal": "862.3910810625"
+            },
+            {
+              "metric_ref": "2025-12-31:operating_cash_flow_ttm",
+              "label": "经营活动净现金流 TTM",
+              "raw_decimal": "61522204989.35",
+              "unit": "native_currency_unit",
+              "currency": "CNY",
+              "state": "available",
+              "reason": null,
+              "period_end": "2025-12-31",
+              "display_value": "615.22",
+              "display_unit": "亿元人民币",
+              "display_scale": "1E-8",
+              "text": "615.22亿元人民币",
+              "fact_id": "f_6a0a7dfe93ddcbba11b3",
+              "source_statement_ids": [
+                "s_0",
+                "s_9"
+              ],
+              "evidence_refs": [
+                "metric:55ed4677d724172b5059081546b3c2fdbca893833ecc03a3a32202c394df4a37"
+              ],
+              "plot_decimal": "615.2220498935"
+            },
+            {
+              "metric_ref": "2026-03-31:operating_cash_flow_ttm",
+              "label": "经营活动净现金流 TTM",
+              "raw_decimal": "79622900612.1",
+              "unit": "native_currency_unit",
+              "currency": "CNY",
+              "state": "available",
+              "reason": null,
+              "period_end": "2026-03-31",
+              "display_value": "796.23",
+              "display_unit": "亿元人民币",
+              "display_scale": "1E-8",
+              "text": "796.23亿元人民币",
+              "fact_id": "f_00ca0137bd61c92ee981",
+              "source_statement_ids": [
+                "s_27",
+                "s_9"
+              ],
+              "evidence_refs": [
+                "metric:9e5a3afa66fc02bb6e94e7f4df517afa485be49e97d3ccb28f4bbe01dec1867c"
+              ],
+              "plot_decimal": "796.229006121"
+            },
+            {
+              "metric_ref": "2026-06-30:operating_cash_flow_ttm",
+              "label": "经营活动净现金流 TTM",
+              "raw_decimal": "119093894077.08",
+              "unit": "native_currency_unit",
+              "currency": "CNY",
+              "state": "available",
+              "reason": null,
+              "period_end": "2026-06-30",
+              "display_value": "1190.94",
+              "display_unit": "亿元人民币",
+              "display_scale": "1E-8",
+              "text": "1190.94亿元人民币",
+              "fact_id": "f_074ae126788585c3404f",
+              "source_statement_ids": [
+                "s_1",
+                "s_27",
+                "s_7"
+              ],
+              "evidence_refs": [
+                "metric:85518ce305b5c9fe59ab6dc4df80869ec37b43208ef7a8c1d806414fc924c034"
+              ],
+              "plot_decimal": "1190.9389407708"
+            }
+          ],
+          "edge_statement_ids": [
+            "s_29",
+            "s_22",
+            "s_0",
+            "s_9",
+            "s_27"
+          ]
+        }
+      ],
+      "all_original_statement_ids": [
+        "s_0",
+        "s_1",
+        "s_2",
+        "s_3",
+        "s_4",
+        "s_5",
+        "s_6",
+        "s_7",
+        "s_8",
+        "s_9",
+        "s_10",
+        "s_11",
+        "s_12",
+        "s_13",
+        "s_14",
+        "s_15",
+        "s_16",
+        "s_17",
+        "s_18",
+        "s_19",
+        "s_20",
+        "s_21",
+        "s_22",
+        "s_23",
+        "s_24",
+        "s_25",
+        "s_26",
+        "s_27",
+        "s_28",
+        "s_29",
+        "s_30",
+        "s_31",
+        "s_32"
+      ],
+      "omission_policy": "Supporting statements, definitions, full per-period tables, technical provenance and raw unknown fields remain in unchanged source report; this reader prototype selects key facts and material limitations only."
+    },
+    {
+      "market": "HK",
+      "source_path": "artifacts\\validation\\report-b28-offline-20261025T104531Z\\reports-final-format\\HK-report.json",
+      "source_sha256": "fc23f7a1a245c7e8da7ec3bd2d70d8292093460c2b2dc844851f74f35d971e8c",
+      "model_mode": "mock",
+      "review_status": "pass",
+      "source_input_hash": "159aea8c9008abb42c3c97ad1a5645c7b6ef28525a49bf40c47245393eea994e",
+      "reader_markdown_characters": 724,
+      "sections": [
+        {
+          "title": "收入与利润",
+          "finding": "营业收入与归母净利润同比均增长。",
+          "paragraphs": [
+            "截至2026-06-30的最近12个月，营业收入为7884.83亿元人民币，同比11.97%；归母净利润为2355.08亿元人民币，同比13.22%。"
+          ],
+          "note": "现有数据缺少可确认的毛利率，本节不展开毛利率分析。"
+        },
+        {
+          "title": "现金流",
+          "finding": "经营活动净现金流同比为正。",
+          "paragraphs": [
+            "最近12个月，经营活动净现金流为3058.48亿元人民币，同比7.95%。",
+            "2026-01-01至2026-06-30累计经营活动净现金流高于合并净利润；差额为366.92亿元人民币，现金流利润覆盖率为1.313倍。这组比较使用同期累计数，与上文的最近12个月口径不同。"
+          ],
+          "note": null
+        },
+        {
+          "title": "负债与流动性",
+          "finding": null,
+          "paragraphs": [
+            "截至2026-06-30，资产负债率为43.39%，流动比率为1.287倍。这两个数值分别描述账面负债占比与流动资产、流动负债的比例。"
+          ],
+          "note": "一年内到期的非流动负债明细缺失，暂不展开负债期限结构分析。"
+        }
+      ],
+      "selected_key_metric_statement_ids": {
+        "revenue_ttm": [
+          "s_14",
+          "s_3",
+          "s_32"
+        ],
+        "parent_net_profit_ttm": [
+          "s_29"
+        ],
+        "operating_cash_flow_ttm": [
+          "s_13",
+          "s_26",
+          "s_4"
+        ],
+        "debt_ratio": [
+          "s_20"
+        ],
+        "current_ratio": [
+          "s_21"
+        ]
+      },
+      "growth_relation_block": {
+        "block_id": "block_852ce79e3ecb30c6b4dc",
+        "kind": "restatement",
+        "topic": "profitability_growth",
+        "predicate": "growth_positive_positive",
+        "text": "2026-06-30 · 营业收入与归母净利润TTM同比分别为11.97%、13.22%；两项均为正。",
+        "fact_ids": [
+          "f_c3754c3edb7e568996bc",
+          "f_18f24feb60a78c444419"
+        ],
+        "source_statement_ids": [
+          "s_22"
+        ],
+        "question_ids": [
+          "q_growth_direction"
+        ],
+        "comparison_state": "comparable",
+        "reason": null
+      },
+      "cashflow_relation_block": {
+        "block_id": "block_42c835a4605db9a5b4c0",
+        "kind": "restatement",
+        "topic": "cashflow_quality",
+        "predicate": "cashflow_above_profit",
+        "text": "2026-01-01至2026-06-30累计经营净现金流高于合并净利润；差额为366.92亿元人民币，现金流利润覆盖率为1.313倍。不将累计期间与TTM混用。",
+        "fact_ids": [
+          "f_7e75f8e53d4e706036b5",
+          "f_ba5668383a8e39f71df4"
+        ],
+        "source_statement_ids": [
+          "s_11"
+        ],
+        "question_ids": [
+          "q_cashflow_relation"
+        ],
+        "comparison_state": "comparable",
+        "reason": null
+      },
+      "charts": [
+        {
+          "asset": "HK-revenue_ttm.svg",
+          "source_chart_id": "chart_02eff13e5152a23e",
+          "rows": [
+            {
+              "metric_ref": "2025-03-31:revenue_ttm",
+              "label": "营业收入 TTM",
+              "raw_decimal": "680778000000",
+              "unit": "native_currency_unit",
+              "currency": "CNY",
+              "state": "available",
+              "reason": null,
+              "period_end": "2025-03-31",
+              "display_value": "6807.78",
+              "display_unit": "亿元人民币",
+              "display_scale": "1E-8",
+              "text": "6807.78亿元人民币",
+              "fact_id": "f_0851664cf063cc7f9b34",
+              "source_statement_ids": [
+                "s_14",
+                "s_16"
+              ],
+              "evidence_refs": [
+                "metric:1927ffce5d6144f880b5ddb9473a5cfc84442d630deedd327636a62cb8957307"
+              ],
+              "plot_decimal": "6807.78000000"
+            },
+            {
+              "metric_ref": "2025-06-30:revenue_ttm",
+              "label": "营业收入 TTM",
+              "raw_decimal": "704165000000",
+              "unit": "native_currency_unit",
+              "currency": "CNY",
+              "state": "available",
+              "reason": null,
+              "period_end": "2025-06-30",
+              "display_value": "7041.65",
+              "display_unit": "亿元人民币",
+              "display_scale": "1E-8",
+              "text": "7041.65亿元人民币",
+              "fact_id": "f_7f57b8d786f58b4b40f6",
+              "source_statement_ids": [
+                "s_16",
+                "s_2"
+              ],
+              "evidence_refs": [
+                "metric:0fda2d5d22cf681d9ec82fac82e4d26b6c9f01c130789da94bcb9c6a82829350"
+              ],
+              "plot_decimal": "7041.65000000"
+            },
+            {
+              "metric_ref": "2025-09-30:revenue_ttm",
+              "label": "营业收入 TTM",
+              "raw_decimal": "729841000000",
+              "unit": "native_currency_unit",
+              "currency": "CNY",
+              "state": "available",
+              "reason": null,
+              "period_end": "2025-09-30",
+              "display_value": "7298.41",
+              "display_unit": "亿元人民币",
+              "display_scale": "1E-8",
+              "text": "7298.41亿元人民币",
+              "fact_id": "f_49b22a65961319005478",
+              "source_statement_ids": [
+                "s_2",
+                "s_25"
+              ],
+              "evidence_refs": [
+                "metric:96be68f57144df298217e00171365a34677255349e9b52e957b181eceeb95288"
+              ],
+              "plot_decimal": "7298.41000000"
+            },
+            {
+              "metric_ref": "2025-12-31:revenue_ttm",
+              "label": "营业收入 TTM",
+              "raw_decimal": "751766000000",
+              "unit": "native_currency_unit",
+              "currency": "CNY",
+              "state": "available",
+              "reason": null,
+              "period_end": "2025-12-31",
+              "display_value": "7517.66",
+              "display_unit": "亿元人民币",
+              "display_scale": "1E-8",
+              "text": "7517.66亿元人民币",
+              "fact_id": "f_72b545e826b4661af5bf",
+              "source_statement_ids": [
+                "s_25",
+                "s_27"
+              ],
+              "evidence_refs": [
+                "metric:064da5514f506571085e43b3086a0872655e8093b0c439ebc12032405e875a33"
+              ],
+              "plot_decimal": "7517.66000000"
+            },
+            {
+              "metric_ref": "2026-03-31:revenue_ttm",
+              "label": "营业收入 TTM",
+              "raw_decimal": "768202000000",
+              "unit": "native_currency_unit",
+              "currency": "CNY",
+              "state": "available",
+              "reason": null,
+              "period_end": "2026-03-31",
+              "display_value": "7682.02",
+              "display_unit": "亿元人民币",
+              "display_scale": "1E-8",
+              "text": "7682.02亿元人民币",
+              "fact_id": "f_fd35155545342bb42842",
+              "source_statement_ids": [
+                "s_27",
+                "s_32"
+              ],
+              "evidence_refs": [
+                "metric:eea567c4e947439f494a086de460fcd304c79ac388e4a926e4a974c86e610ad5"
+              ],
+              "plot_decimal": "7682.02000000"
+            },
+            {
+              "metric_ref": "2026-06-30:revenue_ttm",
+              "label": "营业收入 TTM",
+              "raw_decimal": "788483000000",
+              "unit": "native_currency_unit",
+              "currency": "CNY",
+              "state": "available",
+              "reason": null,
+              "period_end": "2026-06-30",
+              "display_value": "7884.83",
+              "display_unit": "亿元人民币",
+              "display_scale": "1E-8",
+              "text": "7884.83亿元人民币",
+              "fact_id": "f_68c947f7d4e77711dd4a",
+              "source_statement_ids": [
+                "s_14",
+                "s_3",
+                "s_32"
+              ],
+              "evidence_refs": [
+                "metric:af1567f5b874f6906712bf7f2ecbc25ad7eb9b54ac69b5fc0daaf644e3351ed5"
+              ],
+              "plot_decimal": "7884.83000000"
+            }
+          ],
+          "edge_statement_ids": [
+            "s_16",
+            "s_2",
+            "s_25",
+            "s_27",
+            "s_32"
+          ]
+        },
+        {
+          "asset": "HK-operating_cash_flow_ttm.svg",
+          "source_chart_id": "chart_163b8637db8ccb8b",
+          "rows": [
+            {
+              "metric_ref": "2025-03-31:operating_cash_flow_ttm",
+              "label": "经营活动净现金流 TTM",
+              "raw_decimal": "263060000000",
+              "unit": "native_currency_unit",
+              "currency": "CNY",
+              "state": "available",
+              "reason": null,
+              "period_end": "2025-03-31",
+              "display_value": "2630.60",
+              "display_unit": "亿元人民币",
+              "display_scale": "1E-8",
+              "text": "2630.60亿元人民币",
+              "fact_id": "f_ff7e6d9787bb85c19669",
+              "source_statement_ids": [
+                "s_18",
+                "s_26"
+              ],
+              "evidence_refs": [
+                "metric:31a7db2b87a1de7ba633d3a5eff6e5109da1852663ebf65ea559208104a89580"
+              ],
+              "plot_decimal": "2630.60000000"
+            },
+            {
+              "metric_ref": "2025-06-30:operating_cash_flow_ttm",
+              "label": "经营活动净现金流 TTM",
+              "raw_decimal": "283328000000",
+              "unit": "native_currency_unit",
+              "currency": "CNY",
+              "state": "available",
+              "reason": null,
+              "period_end": "2025-06-30",
+              "display_value": "2833.28",
+              "display_unit": "亿元人民币",
+              "display_scale": "1E-8",
+              "text": "2833.28亿元人民币",
+              "fact_id": "f_d05f221d8617ae5200fd",
+              "source_statement_ids": [
+                "s_18",
+                "s_24"
+              ],
+              "evidence_refs": [
+                "metric:40218c91b08136c9fc0eccd945d8a49f384dd65aaba1f5676fcef3fc617e50f8"
+              ],
+              "plot_decimal": "2833.28000000"
+            },
+            {
+              "metric_ref": "2025-09-30:operating_cash_flow_ttm",
+              "label": "经营活动净现金流 TTM",
+              "raw_decimal": "290623000000",
+              "unit": "native_currency_unit",
+              "currency": "CNY",
+              "state": "available",
+              "reason": null,
+              "period_end": "2025-09-30",
+              "display_value": "2906.23",
+              "display_unit": "亿元人民币",
+              "display_scale": "1E-8",
+              "text": "2906.23亿元人民币",
+              "fact_id": "f_911b62c84bff02108694",
+              "source_statement_ids": [
+                "s_24",
+                "s_31"
+              ],
+              "evidence_refs": [
+                "metric:584bfa176ee913103cda0c88306f9b71e13ef52ea5a0d8e6fd26e93fa581dce4"
+              ],
+              "plot_decimal": "2906.23000000"
+            },
+            {
+              "metric_ref": "2025-12-31:operating_cash_flow_ttm",
+              "label": "经营活动净现金流 TTM",
+              "raw_decimal": "303052000000",
+              "unit": "native_currency_unit",
+              "currency": "CNY",
+              "state": "available",
+              "reason": null,
+              "period_end": "2025-12-31",
+              "display_value": "3030.52",
+              "display_unit": "亿元人民币",
+              "display_scale": "1E-8",
+              "text": "3030.52亿元人民币",
+              "fact_id": "f_09127273f7b85ad6fe0e",
+              "source_statement_ids": [
+                "s_30",
+                "s_31"
+              ],
+              "evidence_refs": [
+                "metric:b772d19cc5a7768b4c83290f807fbdb18e847071e5788944ee7b9496776c06e9"
+              ],
+              "plot_decimal": "3030.52000000"
+            },
+            {
+              "metric_ref": "2026-03-31:operating_cash_flow_ttm",
+              "label": "经营活动净现金流 TTM",
+              "raw_decimal": "327514000000",
+              "unit": "native_currency_unit",
+              "currency": "CNY",
+              "state": "available",
+              "reason": null,
+              "period_end": "2026-03-31",
+              "display_value": "3275.14",
+              "display_unit": "亿元人民币",
+              "display_scale": "1E-8",
+              "text": "3275.14亿元人民币",
+              "fact_id": "f_db24088da24b2d593341",
+              "source_statement_ids": [
+                "s_13",
+                "s_30"
+              ],
+              "evidence_refs": [
+                "metric:ed7b479e4a6e7a7929531026993b6098a91d17a15588a0e448df791acba44317"
+              ],
+              "plot_decimal": "3275.14000000"
+            },
+            {
+              "metric_ref": "2026-06-30:operating_cash_flow_ttm",
+              "label": "经营活动净现金流 TTM",
+              "raw_decimal": "305848000000",
+              "unit": "native_currency_unit",
+              "currency": "CNY",
+              "state": "available",
+              "reason": null,
+              "period_end": "2026-06-30",
+              "display_value": "3058.48",
+              "display_unit": "亿元人民币",
+              "display_scale": "1E-8",
+              "text": "3058.48亿元人民币",
+              "fact_id": "f_ab447ba7dd54673f065c",
+              "source_statement_ids": [
+                "s_13",
+                "s_26",
+                "s_4"
+              ],
+              "evidence_refs": [
+                "metric:6663cd8db027a3ae561e0c03a42e43fcb0561248fb80b3b53de7ad8b5d1f7cc0"
+              ],
+              "plot_decimal": "3058.48000000"
+            }
+          ],
+          "edge_statement_ids": [
+            "s_18",
+            "s_24",
+            "s_31",
+            "s_30",
+            "s_13"
+          ]
+        }
+      ],
+      "all_original_statement_ids": [
+        "s_0",
+        "s_1",
+        "s_2",
+        "s_3",
+        "s_4",
+        "s_5",
+        "s_6",
+        "s_7",
+        "s_8",
+        "s_9",
+        "s_10",
+        "s_11",
+        "s_12",
+        "s_13",
+        "s_14",
+        "s_15",
+        "s_16",
+        "s_17",
+        "s_18",
+        "s_19",
+        "s_20",
+        "s_21",
+        "s_22",
+        "s_23",
+        "s_24",
+        "s_25",
+        "s_26",
+        "s_27",
+        "s_28",
+        "s_29",
+        "s_30",
+        "s_31",
+        "s_32"
+      ],
+      "omission_policy": "Supporting statements, definitions, full per-period tables, technical provenance and raw unknown fields remain in unchanged source report; this reader prototype selects key facts and material limitations only."
+    },
+    {
+      "market": "US",
+      "source_path": "artifacts\\validation\\report-b28-offline-20261025T104531Z\\reports-final-format\\US-report.json",
+      "source_sha256": "e2d38572af60714b3bf02ac3ec6a315800698891ba26940d15cf2ad729a001d1",
+      "model_mode": "mock",
+      "review_status": "pass",
+      "source_input_hash": "2786cd5ff665854fbac697766c30ca568a3e93a6df83b14524847a3c22e8bdc8",
+      "reader_markdown_characters": 682,
+      "sections": [
+        {
+          "title": "收入与利润",
+          "finding": "营业收入与归母净利润同比均增长。",
+          "paragraphs": [
+            "截至2026-06-27的最近12个月，营业收入为4668.23亿美元，同比14.24%；归母净利润为1289.30亿美元，同比29.87%。"
+          ],
+          "note": "合并净利润的期间口径尚未确认，不能把这里的归母净利润当作合并净利润。"
+        },
+        {
+          "title": "现金流",
+          "finding": "经营活动净现金流同比为正。",
+          "paragraphs": [
+            "最近12个月，经营活动净现金流为1467.24亿美元，同比35.15%。",
+            "当前数据不足以确认经营现金流与合并净利润的同期关系，本报告不作这项比较。"
+          ],
+          "note": null
+        },
+        {
+          "title": "负债与流动性",
+          "finding": null,
+          "paragraphs": [
+            "截至2026-06-27，资产负债率为71.95%，流动比率为1.003倍。这两个数值分别描述账面负债占比与流动资产、流动负债的比例。"
+          ],
+          "note": "短期、长期借款及一年内到期的非流动负债明细缺失，暂不展开负债期限结构分析。"
+        }
+      ],
+      "selected_key_metric_statement_ids": {
+        "revenue_ttm": [
+          "s_28",
+          "s_4",
+          "s_9"
+        ],
+        "parent_net_profit_ttm": [
+          "s_16"
+        ],
+        "operating_cash_flow_ttm": [
+          "s_15",
+          "s_31",
+          "s_32"
+        ],
+        "debt_ratio": [
+          "s_11"
+        ],
+        "current_ratio": [
+          "s_14"
+        ]
+      },
+      "growth_relation_block": {
+        "block_id": "block_ddd8b65a7da9c21dfe42",
+        "kind": "restatement",
+        "topic": "profitability_growth",
+        "predicate": "growth_positive_positive",
+        "text": "2026-06-27 · 营业收入与归母净利润TTM同比分别为14.24%、29.87%；两项均为正。",
+        "fact_ids": [
+          "f_9a44b892621cea0e6204",
+          "f_02f06a66f246fab298b1"
+        ],
+        "source_statement_ids": [
+          "s_24"
+        ],
+        "question_ids": [
+          "q_growth_direction"
+        ],
+        "comparison_state": "comparable",
+        "reason": null
+      },
+      "cashflow_relation_block": {
+        "block_id": "block_fddc7a483dc909e41519",
+        "kind": "restatement",
+        "topic": "cashflow_quality",
+        "predicate": "relation_unavailable",
+        "text": "2026-06-27 · 经营净现金流与合并净利润差额；2026-06-27 · 现金流利润覆盖率：组合关系无法判断（组合解释的依赖指标存在缺失）。",
+        "fact_ids": [
+          "f_a6810db83f2221a07374",
+          "f_77e4462f75d5ea7f69a5"
+        ],
+        "source_statement_ids": [
+          "s_29"
+        ],
+        "question_ids": [
+          "q_cashflow_relation"
+        ],
+        "comparison_state": "incomparable",
+        "reason": "relation_dependency_unknown"
+      },
+      "charts": [
+        {
+          "asset": "US-revenue_ttm.svg",
+          "source_chart_id": "chart_6b1a8901a03d611b",
+          "rows": [
+            {
+              "metric_ref": "2025-03-29:revenue_ttm",
+              "label": "营业收入 TTM",
+              "raw_decimal": "400366000000",
+              "unit": "native_currency_unit",
+              "currency": "USD",
+              "state": "available",
+              "reason": null,
+              "period_end": "2025-03-29",
+              "display_value": "4003.66",
+              "display_unit": "亿美元",
+              "display_scale": "1E-8",
+              "text": "4003.66亿美元",
+              "fact_id": "f_bf4c172284b94149c491",
+              "source_statement_ids": [
+                "s_13",
+                "s_4"
+              ],
+              "evidence_refs": [
+                "metric:4e0092e681b30e51986bd440069eea41f026b46f4a72aa0f5c7cd2b32bbae27a"
+              ],
+              "plot_decimal": "4003.66000000"
+            },
+            {
+              "metric_ref": "2025-06-28:revenue_ttm",
+              "label": "营业收入 TTM",
+              "raw_decimal": "408625000000",
+              "unit": "native_currency_unit",
+              "currency": "USD",
+              "state": "available",
+              "reason": null,
+              "period_end": "2025-06-28",
+              "display_value": "4086.25",
+              "display_unit": "亿美元",
+              "display_scale": "1E-8",
+              "text": "4086.25亿美元",
+              "fact_id": "f_8d2c99e908ffb346bffb",
+              "source_statement_ids": [
+                "s_1",
+                "s_13"
+              ],
+              "evidence_refs": [
+                "metric:85adb29bf898d4d2674d9723e6de7f6da5fe4b6f2bc0b6f3cc5ca732590ff2b6"
+              ],
+              "plot_decimal": "4086.25000000"
+            },
+            {
+              "metric_ref": "2025-09-27:revenue_ttm",
+              "label": "营业收入 TTM",
+              "raw_decimal": "416161000000",
+              "unit": "native_currency_unit",
+              "currency": "USD",
+              "state": "available",
+              "reason": null,
+              "period_end": "2025-09-27",
+              "display_value": "4161.61",
+              "display_unit": "亿美元",
+              "display_scale": "1E-8",
+              "text": "4161.61亿美元",
+              "fact_id": "f_64c687445d8cdbdd455b",
+              "source_statement_ids": [
+                "s_1",
+                "s_3"
+              ],
+              "evidence_refs": [
+                "metric:0dd11971178f5fa3629e1864043497d1f9b2c58f8a2b7b37404ce07174a80689"
+              ],
+              "plot_decimal": "4161.61000000"
+            },
+            {
+              "metric_ref": "2025-12-27:revenue_ttm",
+              "label": "营业收入 TTM",
+              "raw_decimal": "435617000000",
+              "unit": "native_currency_unit",
+              "currency": "USD",
+              "state": "available",
+              "reason": null,
+              "period_end": "2025-12-27",
+              "display_value": "4356.17",
+              "display_unit": "亿美元",
+              "display_scale": "1E-8",
+              "text": "4356.17亿美元",
+              "fact_id": "f_51f5eac2d0a86f608301",
+              "source_statement_ids": [
+                "s_3",
+                "s_6"
+              ],
+              "evidence_refs": [
+                "metric:210e46dd6d74ad367ed4c6b4680501ee692c4d2ffcf7cb3145b86c9b82dcb695"
+              ],
+              "plot_decimal": "4356.17000000"
+            },
+            {
+              "metric_ref": "2026-03-28:revenue_ttm",
+              "label": "营业收入 TTM",
+              "raw_decimal": "451442000000",
+              "unit": "native_currency_unit",
+              "currency": "USD",
+              "state": "available",
+              "reason": null,
+              "period_end": "2026-03-28",
+              "display_value": "4514.42",
+              "display_unit": "亿美元",
+              "display_scale": "1E-8",
+              "text": "4514.42亿美元",
+              "fact_id": "f_8a85fe76aec17978c647",
+              "source_statement_ids": [
+                "s_28",
+                "s_6"
+              ],
+              "evidence_refs": [
+                "metric:727ec35bdc5929d4396208a262196335694396573e8c1e82c316c4dd22e81c05"
+              ],
+              "plot_decimal": "4514.42000000"
+            },
+            {
+              "metric_ref": "2026-06-27:revenue_ttm",
+              "label": "营业收入 TTM",
+              "raw_decimal": "466823000000",
+              "unit": "native_currency_unit",
+              "currency": "USD",
+              "state": "available",
+              "reason": null,
+              "period_end": "2026-06-27",
+              "display_value": "4668.23",
+              "display_unit": "亿美元",
+              "display_scale": "1E-8",
+              "text": "4668.23亿美元",
+              "fact_id": "f_2d9ff758d808edc67574",
+              "source_statement_ids": [
+                "s_28",
+                "s_4",
+                "s_9"
+              ],
+              "evidence_refs": [
+                "metric:1aca8a9046b180bb6bb191f6f47dd00aae024bd427dfd705c3228ad3bdd1312b"
+              ],
+              "plot_decimal": "4668.23000000"
+            }
+          ],
+          "edge_statement_ids": [
+            "s_13",
+            "s_1",
+            "s_3",
+            "s_6",
+            "s_28"
+          ]
+        },
+        {
+          "asset": "US-operating_cash_flow_ttm.svg",
+          "source_chart_id": "chart_11fa2c41e534b3dd",
+          "rows": [
+            {
+              "metric_ref": "2025-03-29:operating_cash_flow_ttm",
+              "label": "经营活动净现金流 TTM",
+              "raw_decimal": "109556000000",
+              "unit": "native_currency_unit",
+              "currency": "USD",
+              "state": "available",
+              "reason": null,
+              "period_end": "2025-03-29",
+              "display_value": "1095.56",
+              "display_unit": "亿美元",
+              "display_scale": "1E-8",
+              "text": "1095.56亿美元",
+              "fact_id": "f_063000627fe163b0b8c3",
+              "source_statement_ids": [
+                "s_15",
+                "s_30"
+              ],
+              "evidence_refs": [
+                "metric:0cb36c2dd1d74367d19370f7d48b1de492be9fd86b3bb2d518ccd2db37ffe88c"
+              ],
+              "plot_decimal": "1095.56000000"
+            },
+            {
+              "metric_ref": "2025-06-28:operating_cash_flow_ttm",
+              "label": "经营活动净现金流 TTM",
+              "raw_decimal": "108565000000",
+              "unit": "native_currency_unit",
+              "currency": "USD",
+              "state": "available",
+              "reason": null,
+              "period_end": "2025-06-28",
+              "display_value": "1085.65",
+              "display_unit": "亿美元",
+              "display_scale": "1E-8",
+              "text": "1085.65亿美元",
+              "fact_id": "f_cf8df0f3e8bcf85c7f30",
+              "source_statement_ids": [
+                "s_2",
+                "s_30"
+              ],
+              "evidence_refs": [
+                "metric:eb14ef3eb48ee621f08e557db20ba3a96a56c510eef3fec863c9cf4371edf863"
+              ],
+              "plot_decimal": "1085.65000000"
+            },
+            {
+              "metric_ref": "2025-09-27:operating_cash_flow_ttm",
+              "label": "经营活动净现金流 TTM",
+              "raw_decimal": "111482000000",
+              "unit": "native_currency_unit",
+              "currency": "USD",
+              "state": "available",
+              "reason": null,
+              "period_end": "2025-09-27",
+              "display_value": "1114.82",
+              "display_unit": "亿美元",
+              "display_scale": "1E-8",
+              "text": "1114.82亿美元",
+              "fact_id": "f_1721be2c4b85ddbf2973",
+              "source_statement_ids": [
+                "s_12",
+                "s_2"
+              ],
+              "evidence_refs": [
+                "metric:e1d73efc08eb6922dea7086df65b13a68b5cf7a5b44de0063f993ddc0a23dd7a"
+              ],
+              "plot_decimal": "1114.82000000"
+            },
+            {
+              "metric_ref": "2025-12-27:operating_cash_flow_ttm",
+              "label": "经营活动净现金流 TTM",
+              "raw_decimal": "135472000000",
+              "unit": "native_currency_unit",
+              "currency": "USD",
+              "state": "available",
+              "reason": null,
+              "period_end": "2025-12-27",
+              "display_value": "1354.72",
+              "display_unit": "亿美元",
+              "display_scale": "1E-8",
+              "text": "1354.72亿美元",
+              "fact_id": "f_e473b231ea54ef2a57f0",
+              "source_statement_ids": [
+                "s_12",
+                "s_27"
+              ],
+              "evidence_refs": [
+                "metric:5158c36f31e4a05436318b6eed5f76de9557a2d1948a9984c34e5033ef9da37d"
+              ],
+              "plot_decimal": "1354.72000000"
+            },
+            {
+              "metric_ref": "2026-03-28:operating_cash_flow_ttm",
+              "label": "经营活动净现金流 TTM",
+              "raw_decimal": "140222000000",
+              "unit": "native_currency_unit",
+              "currency": "USD",
+              "state": "available",
+              "reason": null,
+              "period_end": "2026-03-28",
+              "display_value": "1402.22",
+              "display_unit": "亿美元",
+              "display_scale": "1E-8",
+              "text": "1402.22亿美元",
+              "fact_id": "f_7e51fd7ed9bbed7e43ae",
+              "source_statement_ids": [
+                "s_27",
+                "s_32"
+              ],
+              "evidence_refs": [
+                "metric:f8f6cca0d2dfe3eb5232f7d06ae06d88ea7f08254f70c399971442bb8de6e4ba"
+              ],
+              "plot_decimal": "1402.22000000"
+            },
+            {
+              "metric_ref": "2026-06-27:operating_cash_flow_ttm",
+              "label": "经营活动净现金流 TTM",
+              "raw_decimal": "146724000000",
+              "unit": "native_currency_unit",
+              "currency": "USD",
+              "state": "available",
+              "reason": null,
+              "period_end": "2026-06-27",
+              "display_value": "1467.24",
+              "display_unit": "亿美元",
+              "display_scale": "1E-8",
+              "text": "1467.24亿美元",
+              "fact_id": "f_db11d013636ef19f300c",
+              "source_statement_ids": [
+                "s_15",
+                "s_31",
+                "s_32"
+              ],
+              "evidence_refs": [
+                "metric:79a808f2d077c368d2fbe2fbca72016b5e5bbd58ad1af8b63c2723b754d39088"
+              ],
+              "plot_decimal": "1467.24000000"
+            }
+          ],
+          "edge_statement_ids": [
+            "s_30",
+            "s_2",
+            "s_12",
+            "s_27",
+            "s_32"
+          ]
+        }
+      ],
+      "all_original_statement_ids": [
+        "s_0",
+        "s_1",
+        "s_2",
+        "s_3",
+        "s_4",
+        "s_5",
+        "s_6",
+        "s_7",
+        "s_8",
+        "s_9",
+        "s_10",
+        "s_11",
+        "s_12",
+        "s_13",
+        "s_14",
+        "s_15",
+        "s_16",
+        "s_17",
+        "s_18",
+        "s_19",
+        "s_20",
+        "s_21",
+        "s_22",
+        "s_23",
+        "s_24",
+        "s_25",
+        "s_26",
+        "s_27",
+        "s_28",
+        "s_29",
+        "s_30",
+        "s_31",
+        "s_32"
+      ],
+      "omission_policy": "Supporting statements, definitions, full per-period tables, technical provenance and raw unknown fields remain in unchanged source report; this reader prototype selects key facts and material limitations only."
+    }
+  ],
+  "artifact_sha256": {
+    "preview/CN.md": "6d340c8948fcbbd12625d3d065cb733b5f4920e7158d777095caedac8034273b",
+    "preview/HK.html": "a02f9de63d12ed9b2681062441ba323d7e4adb973b4153b5977b9286d2294a5a",
+    "preview/HK.md": "4396c63e8ad4dae9134c343982f0cca039bc1f6dc93e8d0d3c7970aa2d81947d",
+    "preview/index.html": "631e1340ab6031a99426e645d9221da89d9c8cf53d53aeae61085d8d918d66c8",
+    "preview/US.html": "cd30cb5b5f25828b66fa12c009b8b7a25dc5cd16a3e8d1525fdfe4813ca01c4e",
+    "preview/US.md": "22ac6bd81e33765cabf6cf46e2dee0e512b8090fecfc5a96158c9a078c4020f0",
+    "preview/charts/CN-operating_cash_flow_ttm.svg": "80f1df23b5159b558bd08c587edeb470ebdc5bc4f825b423f2a2b5ca014c678d",
+    "preview/charts/CN-revenue_ttm.svg": "beb044f27806521caea4c51f4967dad2e41d669a1f0d6a71c6f63b0ea2293263",
+    "preview/charts/HK-operating_cash_flow_ttm.svg": "38ca6da61af1c8fc7b2b2a5c915567e678e04424c23a6829ac7135206554a532",
+    "preview/charts/HK-revenue_ttm.svg": "f6863dd5b078dd5a1925041fb0890ebe4d35870abca23a102d92120bc25fddaf",
+    "preview/charts/US-operating_cash_flow_ttm.svg": "c9d099d4ecd155da8896e28d9c6ce0d24e00ff21451cd310600b3779fc8cae3e",
+    "preview/charts/US-revenue_ttm.svg": "f8b694c0b0eb044876e3983083d7962b5bbd613883dde1c04c950df08c8521e1"
+  }
+}

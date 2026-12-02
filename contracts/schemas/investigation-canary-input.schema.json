@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://finrun.local/schemas/investigation-canary-input.schema.json",
+  "title": "Frozen evidence investigation canary input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "snapshot", "documents", "manifests", "identity", "provenance"],
+  "properties": {
+    "schema_version": {"const": "investigation-canary-input.1"},
+    "snapshot": {"type": "object"},
+    "documents": {"type": "array", "minItems": 1, "maxItems": 2, "items": {"type": "object"}},
+    "manifests": {
+      "type": "array", "minItems": 1, "maxItems": 2,
+      "items": {
+        "type": "object",
+        "required": ["document_sha256", "company", "market", "code", "source_company_id", "report_period", "parser_version"],
+        "properties": {
+          "document_sha256": {"$ref": "#/$defs/hash"},
+          "company": {"type": "string", "minLength": 1, "maxLength": 160},
+          "market": {"enum": ["CN", "HK", "US"]},
+          "code": {"type": "string", "minLength": 1, "maxLength": 160},
+          "source_company_id": {"type": "string", "minLength": 1, "maxLength": 160},
+          "report_period": {"type": "string", "format": "date"},
+          "parser_version": {"type": "string", "minLength": 1, "maxLength": 120},
+          "retrieval_profile": {"enum": ["sec", "bilingual"]},
+          "source": {"type": "object"}
+        }
+      }
+    },
+    "identity": {"$ref": "#/$defs/identity"},
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_mode"],
+      "properties": {
+        "source_mode": {"enum": ["sample", "online"]},
+        "source_registry": {"type": "array", "maxItems": 16, "items": {"type": "object"}}
+      }
+    }
+  },
+  "$defs": {
+    "hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["market", "code", "company", "exchange", "source_company_id"],
+      "properties": {
+        "market": {"enum": ["CN", "HK", "US"]},
+        "code": {"type": "string", "minLength": 1, "maxLength": 160},
+        "company": {"type": "string", "minLength": 1, "maxLength": 160},
+        "exchange": {"type": "string", "maxLength": 32},
+        "source_company_id": {"type": "string", "minLength": 1, "maxLength": 160}
+      }
+    }
+  }
+}

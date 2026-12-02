@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Isolated financial evidence reading object",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "status", "company", "notice", "documents", "metrics", "claims", "evidence", "questions", "coverage", "technical", "reading_sha256"],
+  "properties": {
+    "version": {"const": "financial-evidence-reading.experimental.1"},
+    "status": {"const": "offline_report_candidate_not_published"},
+    "company": {"type": "object", "required": ["cik", "ticker", "name"]},
+    "notice": {"type": "string", "minLength": 1},
+    "documents": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "object", "required": ["cik", "raw_sha256", "accession", "official_url", "report_period"]}},
+    "metrics": {"type": "array", "minItems": 3, "maxItems": 3, "items": {
+      "type": "object", "additionalProperties": false, "required": ["field", "label", "status", "values"],
+      "properties": {
+        "field": {"enum": ["revenue", "parent_net_profit", "operating_cash_flow"]},
+        "label": {"type": "string"}, "status": {"enum": ["available", "unknown"]},
+        "values": {"type": "array", "maxItems": 2, "items": {"type": "object", "required": ["id", "field", "unit", "period_start", "period_end", "display", "exact", "source_url"]}},
+        "change": {"type": ["object", "null"]}
+      }
+    }},
+    "claims": {"type": "array", "minItems": 1, "maxItems": 24, "items": {"$ref": "#/$defs/claim"}},
+    "evidence": {"type": "array", "items": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "anchor", "source_text", "dom_locator", "section_path", "type", "chunk_sha256", "document_sha256", "accession", "official_url", "report_period", "table_semantics"],
+      "properties": {
+        "id": {"type": "string"}, "anchor": {"type": "string", "pattern": "^evidence-[a-f0-9]{20}$"},
+        "source_text": {"type": "string"}, "dom_locator": {"type": "string"},
+        "section_path": {"$ref": "#/$defs/strings"}, "type": {"type": "string"},
+        "chunk_sha256": {"$ref": "#/$defs/hash"}, "document_sha256": {"$ref": "#/$defs/hash"},
+        "accession": {"type": "string"}, "official_url": {"type": "string"},
+        "report_period": {"type": "string", "format": "date"}, "table_semantics": {"type": "string"}
+      }
+    }},
+    "questions": {"type": "array", "minItems": 3, "maxItems": 6, "items": {"type": "object", "required": ["question_id"]}},
+    "coverage": {"type": "object"},
+    "technical": {"type": "object", "additionalProperties": false,
+      "required": ["bundle_sha256", "frozen", "ledger", "review", "provenance", "semantic_accuracy", "live_token_count"],
+      "properties": {
+        "bundle_sha256": {"$ref": "#/$defs/hash"}, "frozen": {"type": "object"}, "ledger": {"type": "object"},
+        "review": {"type": "object"}, "provenance": {"type": "object"},
+        "semantic_accuracy": {"type": "null"}, "live_token_count": {"type": "null"}
+      }
+    },
+    "reading_sha256": {"$ref": "#/$defs/hash"}
+  },
+  "$defs": {
+    "hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "strings": {"type": "array", "items": {"type": "string"}},
+    "claim": {
+      "type": "object", "additionalProperties": false,
+      "required": ["claim_id", "text_zh", "type", "fact_refs", "calculation_refs", "evidence_refs", "question_refs", "periods", "limitations", "conflicts", "scope", "kind_label"],
+      "properties": {
+        "claim_id": {"type": "string"}, "text_zh": {"type": "string"},
+        "type": {"enum": ["numeric_fact", "company_explanation", "cross_evidence_synthesis", "unverified"]},
+        "fact_refs": {"$ref": "#/$defs/strings"}, "calculation_refs": {"$ref": "#/$defs/strings"},
+        "evidence_refs": {"$ref": "#/$defs/strings"}, "question_refs": {"$ref": "#/$defs/strings"},
+        "periods": {"$ref": "#/$defs/strings"}, "limitations": {"$ref": "#/$defs/strings"}, "conflicts": {"$ref": "#/$defs/strings"},
+        "scope": {"enum": ["filing", "independent_source", "unknown"]}, "kind_label": {"type": "string"}
+      }
+    }
+  }
+}

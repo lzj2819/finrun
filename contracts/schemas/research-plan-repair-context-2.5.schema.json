@@ -1,0 +1,240 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://finrun.local/schemas/research-plan-repair-context-2.5.schema.json",
+  "$defs": {
+    "Binding": {
+      "additionalProperties": false,
+      "properties": {
+        "snapshot_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$",
+          "title": "Snapshot Id",
+          "type": "string"
+        },
+        "input_hash": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Input Hash",
+          "type": "string"
+        }
+      },
+      "required": [
+        "snapshot_id",
+        "input_hash"
+      ],
+      "title": "Binding",
+      "type": "object"
+    },
+    "DraftQuestionView": {
+      "additionalProperties": false,
+      "properties": {
+        "question_index": {
+          "maximum": 7,
+          "minimum": 0,
+          "title": "Question Index",
+          "type": "integer"
+        },
+        "topic": {
+          "enum": [
+            "profitability_growth",
+            "cashflow_quality",
+            "debt_liquidity",
+            "period_comparability",
+            "data_coverage"
+          ],
+          "title": "Topic",
+          "type": "string"
+        },
+        "goal_code": {
+          "enum": [
+            "value_state",
+            "sign_summary",
+            "cross_period_order",
+            "data_availability",
+            "accounting_definition"
+          ],
+          "title": "Goal Code",
+          "type": "string"
+        },
+        "required_metric_refs": {
+          "items": {
+            "anyOf": [
+              {
+                "maxLength": 180,
+                "minLength": 1,
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}:[a-z][a-z0-9_]*$",
+                "type": "string"
+              },
+              {
+                "$ref": "#/$defs/InvalidDraftReference"
+              }
+            ]
+          },
+          "maxItems": 12,
+          "minItems": 1,
+          "title": "Required Metric Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "question_index",
+        "topic",
+        "goal_code",
+        "required_metric_refs"
+      ],
+      "title": "DraftQuestionView",
+      "type": "object"
+    },
+    "DraftToolView": {
+      "additionalProperties": false,
+      "properties": {
+        "choice_index": {
+          "maximum": 3,
+          "minimum": 0,
+          "title": "Choice Index",
+          "type": "integer"
+        },
+        "tool": {
+          "enum": [
+            "financial_context",
+            "compare_period_metrics",
+            "analyze_cashflow_quality",
+            "analyze_debt_liquidity"
+          ],
+          "title": "Tool",
+          "type": "string"
+        },
+        "question_indices": {
+          "items": {
+            "maximum": 7,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "maxItems": 12,
+          "title": "Question Indices",
+          "type": "array"
+        },
+        "unresolved_question_links": {
+          "default": 0,
+          "maximum": 12,
+          "minimum": 0,
+          "title": "Unresolved Question Links",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "choice_index",
+        "tool",
+        "question_indices"
+      ],
+      "title": "DraftToolView",
+      "type": "object"
+    },
+    "InvalidDraftReference": {
+      "additionalProperties": false,
+      "properties": {
+        "invalid_reference": {
+          "const": true,
+          "title": "Invalid Reference",
+          "type": "boolean"
+        },
+        "known_metric_id": {
+          "anyOf": [
+            {
+              "maxLength": 180,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Known Metric Id"
+        }
+      },
+      "required": [
+        "invalid_reference"
+      ],
+      "title": "InvalidDraftReference",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "research-plan-repair-context.2.5",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "structure_valid": {
+      "const": true,
+      "title": "Structure Valid",
+      "type": "boolean"
+    },
+    "binding": {
+      "$ref": "#/$defs/Binding"
+    },
+    "draft_hash": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Draft Hash",
+      "type": "string"
+    },
+    "questions": {
+      "items": {
+        "$ref": "#/$defs/DraftQuestionView"
+      },
+      "maxItems": 8,
+      "minItems": 1,
+      "title": "Questions",
+      "type": "array"
+    },
+    "tool_choices": {
+      "items": {
+        "$ref": "#/$defs/DraftToolView"
+      },
+      "maxItems": 4,
+      "title": "Tool Choices",
+      "type": "array"
+    },
+    "stop_conditions": {
+      "items": {
+        "enum": [
+          "required_evidence_collected",
+          "evidence_unavailable",
+          "no_comparable_periods",
+          "remaining_budget_insufficient"
+        ],
+        "type": "string"
+      },
+      "maxItems": 4,
+      "minItems": 1,
+      "title": "Stop Conditions",
+      "type": "array"
+    },
+    "source_model_ref": {
+      "anyOf": [
+        {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Source Model Ref"
+    }
+  },
+  "required": [
+    "schema_version",
+    "structure_valid",
+    "binding",
+    "draft_hash",
+    "questions",
+    "tool_choices",
+    "stop_conditions"
+  ],
+  "title": "PlannerRepairContext",
+  "type": "object"
+}

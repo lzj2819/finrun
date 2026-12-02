@@ -1,0 +1,44 @@
+{
+  "schema_version": "research-findings.2.0",
+  "binding": {
+    "snapshot_id": "h-controlled",
+    "input_hash": "a1aca0000bffebda770db0d06c34ee7a6daafa3c1d670be705d247718a89dbd5"
+  },
+  "plan_hash": "898c5f0b4befe3cc6c98f2858de89d191af46c9814305e2e928751674655d2e9",
+  "facts": [
+    {
+      "claim_id": "fact-cashflow",
+      "metric_refs": [
+        "2026-06-30:cashflow_profit_coverage"
+      ],
+      "evidence_refs": [
+        "metric:51ece1525443281d8f54e1442b6b3648dcbe8ae5ad6970caf01f0237684124f2"
+      ]
+    }
+  ],
+  "interpretations": [
+    {
+      "interpretation_id": "interpret-cashflow",
+      "kind": "accounting_relation",
+      "supports_claim_ids": [
+        "fact-cashflow"
+      ],
+      "text": "经营现金流与合并净利润的符号不同。",
+      "limitations": [
+        "现有数据不包含经营原因。"
+      ]
+    }
+  ],
+  "verification_questions": [
+    {
+      "question_id": "verify-cashflow",
+      "related_metric_refs": [
+        "2026-06-30:cashflow_profit_coverage"
+      ],
+      "text": "需要补充哪些现金流明细来核实差异？",
+      "missing_evidence": [
+        "operating_context_not_in_current_data"
+      ]
+    }
+  ]
+}

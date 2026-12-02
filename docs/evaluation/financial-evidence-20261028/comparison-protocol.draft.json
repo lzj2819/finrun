@@ -1,0 +1,18 @@
+{
+  "version": "evidence-comparison.experimental.1",
+  "status": "not_evaluated",
+  "design": {
+    "A": "existing restricted conclusion flow, numerical/definition questions only",
+    "B": "same model and output contract with relevant complete sections",
+    "C": "same model and output contract with bounded on-demand evidence"
+  },
+  "pairing_keys": ["question_id", "document_set_hash", "fact_snapshot_hash", "model_version", "output_contract", "send_limit", "token_limit"],
+  "requirements": [
+    "Human reference and independent review must be complete before scoring.",
+    "B and C use identical frozen inputs and budgets; only evidence delivery differs.",
+    "A is excluded from source-explanation questions.",
+    "Oversized complete sections are failures or not applicable, never silently truncated.",
+    "Report all denominators, invalid cases, preprocessing and repeat-run costs."
+  ],
+  "metrics": ["macro_required_block_recall_at_5", "complete_set_at_5", "question_evidence_completeness", "wrong_entity_version", "numeric_error", "unsupported_causality", "correct_abstention", "readability", "tokens", "sends", "active_seconds"]
+}

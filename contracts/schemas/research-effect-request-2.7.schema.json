@@ -1,0 +1,166 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://finrun.local/schemas/research-effect-request-2.7.schema.json",
+  "title": "Fixed research effects dispatched by Go; never a model-callable shell",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "tool_name",
+    "call_id",
+    "input_hash",
+    "analysis_input",
+    "report_input"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "research-effect.2.7"
+    },
+    "tool_name": {
+      "enum": [
+        "research27_financial_context",
+        "research27_compare_period_metrics",
+        "research27_analyze_cashflow_quality",
+        "research27_analyze_debt_liquidity",
+        "research27_validate_node",
+        "research27_validate_candidate"
+      ]
+    },
+    "call_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "input_hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "analysis_input": {
+      "$ref": "history-analysis.schema.json"
+    },
+    "report_input": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "binding",
+            "plan",
+            "index"
+          ],
+          "properties": {
+            "binding": {
+              "$ref": "research-node-2.7.schema.json#/$defs/Binding"
+            },
+            "plan": {
+              "$ref": "research-node-2.7.schema.json#/$defs/CompiledPlan"
+            },
+            "index": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 31
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "binding",
+            "node",
+            "response",
+            "documents",
+            "tool_results",
+            "provenance"
+          ],
+          "properties": {
+            "binding": {
+              "$ref": "research-node-2.7.schema.json#/$defs/Binding"
+            },
+            "node": {
+              "enum": [
+                "planner",
+                "analyst"
+              ]
+            },
+            "response": {
+              "type": "object"
+            },
+            "documents": {
+              "type": "object"
+            },
+            "tool_results": {
+              "type": "array",
+              "maxItems": 32
+            },
+            "provenance": {
+              "type": "object"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "binding",
+            "node",
+            "response",
+            "documents",
+            "tool_results",
+            "provenance",
+            "review_source"
+          ],
+          "properties": {
+            "binding": {
+              "$ref": "research-node-2.7.schema.json#/$defs/Binding"
+            },
+            "node": {
+              "const": "reviewer"
+            },
+            "response": {
+              "type": "object"
+            },
+            "documents": {
+              "type": "object"
+            },
+            "tool_results": {
+              "type": "array",
+              "maxItems": 32
+            },
+            "provenance": {
+              "type": "object"
+            },
+            "review_source": {
+              "$ref": "research-review-dispatch-2.7.schema.json"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "binding",
+            "documents",
+            "tool_results",
+            "metadata"
+          ],
+          "properties": {
+            "binding": {
+              "$ref": "research-node-2.7.schema.json#/$defs/Binding"
+            },
+            "documents": {
+              "type": "object"
+            },
+            "tool_results": {
+              "type": "array",
+              "maxItems": 32
+            },
+            "metadata": {
+              "type": "object"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

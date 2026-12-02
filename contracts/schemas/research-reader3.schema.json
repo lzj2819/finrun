@@ -1,0 +1,594 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://finrun.local/schemas/research-reader3.schema.json",
+  "title": "Complete deterministic reader3 over accepted research",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "source_report_hash",
+    "snapshot_hash",
+    "findings_hash",
+    "content_hash",
+    "schema_version",
+    "policy_version",
+    "latest_period_end",
+    "scope_note",
+    "highlights",
+    "blocks",
+    "key_metrics",
+    "limitations",
+    "verification_groups",
+    "evidence_index",
+    "coverage_map",
+    "question_results",
+    "coverage",
+    "rule_flags",
+    "charts",
+    "reader"
+  ],
+  "properties": {
+    "source_report_hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "snapshot_hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "findings_hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "content_hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "schema_version": {
+      "const": "research-reading.3.0"
+    },
+    "policy_version": {
+      "const": "reading-policy.3.2"
+    },
+    "latest_period_end": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "scope_note": {
+      "type": "string"
+    },
+    "highlights": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "type": "string"
+      }
+    },
+    "blocks": {
+      "type": "array",
+      "maxItems": 192,
+      "items": {
+        "type": "object",
+        "required": [
+          "block_id",
+          "predicate",
+          "text",
+          "fact_ids",
+          "source_statement_ids",
+          "question_ids",
+          "comparison_state",
+          "reason"
+        ]
+      }
+    },
+    "key_metrics": {
+      "type": "array",
+      "maxItems": 6,
+      "minItems": 6
+    },
+    "limitations": {
+      "type": "array",
+      "maxItems": 192
+    },
+    "verification_groups": {
+      "type": "array",
+      "maxItems": 64
+    },
+    "evidence_index": {
+      "type": "object",
+      "maxProperties": 96
+    },
+    "coverage_map": {
+      "type": "object",
+      "maxProperties": 192
+    },
+    "question_results": {
+      "type": "array",
+      "maxItems": 8,
+      "minItems": 1
+    },
+    "coverage": {
+      "type": "object",
+      "maxProperties": 96
+    },
+    "rule_flags": {
+      "type": "array",
+      "maxItems": 4
+    },
+    "charts": {
+      "type": "array",
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "required": [
+          "chart_id",
+          "rows",
+          "kind",
+          "asset_name",
+          "svg",
+          "svg_sha256",
+          "mobile_svg",
+          "mobile_svg_sha256",
+          "mobile_asset_name"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "line",
+              "bar",
+              "dot"
+            ]
+          },
+          "rows": {
+            "type": "array",
+            "maxItems": 12,
+            "minItems": 3
+          },
+          "asset_name": {
+            "type": "string",
+            "pattern": "^charts/chart_[a-f0-9]{16}\\.svg$"
+          },
+          "svg": {
+            "type": "string",
+            "maxLength": 262144
+          },
+          "mobile_svg": {
+            "type": "string",
+            "maxLength": 262144
+          },
+          "mobile_asset_name": {
+            "type": "string",
+            "pattern": "^charts/chart_[a-f0-9]{16}-mobile\\.svg$"
+          },
+          "mobile_svg_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        }
+      }
+    },
+    "reader": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "period",
+        "observed_at",
+        "summary",
+        "sections",
+        "historical",
+        "evidence",
+        "questions",
+        "verification",
+        "charts",
+        "claims",
+        "block_locations",
+        "notes",
+        "report_info"
+      ],
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "period": {
+          "type": "string"
+        },
+        "observed_at": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "array",
+          "maxItems": 192,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "claim_id",
+              "text",
+              "source_statement_ids",
+              "block_ids",
+              "location",
+              "evidence_anchors"
+            ],
+            "properties": {
+              "claim_id": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "source_statement_ids": {
+                "type": "array",
+                "maxItems": 192,
+                "items": {
+                  "type": "string"
+                }
+              },
+              "block_ids": {
+                "type": "array",
+                "maxItems": 192,
+                "items": {
+                  "type": "string"
+                }
+              },
+              "location": {
+                "type": "string"
+              },
+              "evidence_anchors": {
+                "type": "array",
+                "maxItems": 192,
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "sections": {
+          "type": "array",
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "topic",
+              "title",
+              "claims",
+              "chart_ids"
+            ],
+            "properties": {
+              "topic": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "claims": {
+                "type": "array",
+                "maxItems": 192,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "claim_id",
+                    "text",
+                    "source_statement_ids",
+                    "block_ids",
+                    "location",
+                    "evidence_anchors"
+                  ],
+                  "properties": {
+                    "claim_id": {
+                      "type": "string"
+                    },
+                    "text": {
+                      "type": "string"
+                    },
+                    "source_statement_ids": {
+                      "type": "array",
+                      "maxItems": 192,
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "block_ids": {
+                      "type": "array",
+                      "maxItems": 192,
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "location": {
+                      "type": "string"
+                    },
+                    "evidence_anchors": {
+                      "type": "array",
+                      "maxItems": 192,
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              },
+              "chart_ids": {
+                "type": "array",
+                "maxItems": 192,
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "historical": {
+          "type": "array",
+          "maxItems": 192,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "claim_id",
+              "text",
+              "source_statement_ids",
+              "block_ids",
+              "location",
+              "evidence_anchors"
+            ],
+            "properties": {
+              "claim_id": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "source_statement_ids": {
+                "type": "array",
+                "maxItems": 192,
+                "items": {
+                  "type": "string"
+                }
+              },
+              "block_ids": {
+                "type": "array",
+                "maxItems": 192,
+                "items": {
+                  "type": "string"
+                }
+              },
+              "location": {
+                "type": "string"
+              },
+              "evidence_anchors": {
+                "type": "array",
+                "maxItems": 192,
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "evidence": {
+          "type": "array",
+          "maxItems": 96,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "fact_id",
+              "label",
+              "value",
+              "raw_value",
+              "raw_unit",
+              "currency",
+              "period",
+              "scope",
+              "source",
+              "source_statement_ids",
+              "anchor"
+            ],
+            "properties": {
+              "fact_id": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              },
+              "raw_value": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "raw_unit": {
+                "type": "string"
+              },
+              "currency": {
+                "type": "string"
+              },
+              "period": {
+                "type": "string"
+              },
+              "scope": {
+                "type": "string"
+              },
+              "source": {
+                "type": "string"
+              },
+              "source_statement_ids": {
+                "type": "array",
+                "maxItems": 192,
+                "items": {
+                  "type": "string"
+                }
+              },
+              "anchor": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "questions": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "text",
+              "status"
+            ],
+            "properties": {
+              "text": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "verification": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "text",
+              "fact_ids"
+            ],
+            "properties": {
+              "text": {
+                "type": "string"
+              },
+              "fact_ids": {
+                "type": "array",
+                "maxItems": 192,
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "charts": {
+          "type": "array",
+          "maxItems": 2,
+          "items": {
+            "type": "object",
+            "required": [
+              "chart_id",
+              "rows",
+              "kind",
+              "asset_name",
+              "svg",
+              "svg_sha256",
+              "mobile_svg",
+              "mobile_svg_sha256",
+              "mobile_asset_name"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "line",
+                  "bar",
+                  "dot"
+                ]
+              },
+              "rows": {
+                "type": "array",
+                "maxItems": 12,
+                "minItems": 3
+              },
+              "asset_name": {
+                "type": "string",
+                "pattern": "^charts/chart_[a-f0-9]{16}\\.svg$"
+              },
+              "svg": {
+                "type": "string",
+                "maxLength": 262144
+              },
+              "mobile_svg": {
+                "type": "string",
+                "maxLength": 262144
+              },
+              "mobile_asset_name": {
+                "type": "string",
+                "pattern": "^charts/chart_[a-f0-9]{16}-mobile\\.svg$"
+              },
+              "mobile_svg_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            }
+          }
+        },
+        "claims": {
+          "type": "array",
+          "maxItems": 384,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "claim_id",
+              "text",
+              "source_statement_ids",
+              "block_ids",
+              "location",
+              "evidence_anchors"
+            ],
+            "properties": {
+              "claim_id": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "source_statement_ids": {
+                "type": "array",
+                "maxItems": 192,
+                "items": {
+                  "type": "string"
+                }
+              },
+              "block_ids": {
+                "type": "array",
+                "maxItems": 192,
+                "items": {
+                  "type": "string"
+                }
+              },
+              "location": {
+                "type": "string"
+              },
+              "evidence_anchors": {
+                "type": "array",
+                "maxItems": 192,
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "block_locations": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "notes": {
+          "type": "string"
+        },
+        "report_info": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "description": "Reading projection 3.0. Number discipline (tri-language hash contract, see contracts/fixtures/canonical-vectors.json): numeric values appear as strings or integers only — never floats — so Python, Go and the browser canonicalize identical bytes."
+}

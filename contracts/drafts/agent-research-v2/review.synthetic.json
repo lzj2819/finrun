@@ -1,0 +1,12 @@
+{
+  "schema_version": "research-review.2.0-draft",
+  "binding": {
+    "snapshot_id": "synthetic-a0",
+    "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "status": "pass",
+  "issues": [],
+  "accepted_claim_ids": [
+    "fact-cashflow-coverage"
+  ]
+}

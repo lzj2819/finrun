@@ -1,0 +1,138 @@
+{
+  "analysis_fixture": "history-analysis-plan-controlled.json",
+  "projection": {
+    "schema_version": "history-rule-projection.1.0",
+    "rules": [
+      {
+        "rule_id": "R-01",
+        "rule_version": "history-demo.1.0",
+        "period_end": "2026-06-30",
+        "state": "not_triggered",
+        "reason": null,
+        "dependencies": [
+          "field:2025-06-30:revenue",
+          "field:2026-06-30:revenue"
+        ],
+        "comparison_domain": "31efbd6cc985c95358798329daa54bae0410a4a1a387847fc85e37b1c269f0e6",
+        "domain": [
+          {
+            "field": "revenue",
+            "definition": "revenue",
+            "currency": "CNY",
+            "unit": "native_currency_unit",
+            "stage": "H1",
+            "basis": "year_to_date",
+            "calendar": "calendar:12-31",
+            "scope": "consolidated",
+            "standard": "controlled"
+          }
+        ]
+      },
+      {
+        "rule_id": "R-02",
+        "rule_version": "history-demo.1.0",
+        "period_end": "2026-06-30",
+        "state": "triggered",
+        "reason": null,
+        "dependencies": [
+          "field:2025-06-30:parent_net_profit",
+          "field:2026-06-30:parent_net_profit"
+        ],
+        "comparison_domain": "5fca0fccd47a23e3c8ce0e1f0e51ebe3b313914762d9dce6d367524263c0d862",
+        "domain": [
+          {
+            "field": "parent_net_profit",
+            "definition": "parent_net_profit",
+            "currency": "CNY",
+            "unit": "native_currency_unit",
+            "stage": "H1",
+            "basis": "year_to_date",
+            "calendar": "calendar:12-31",
+            "scope": "consolidated",
+            "standard": "controlled"
+          }
+        ]
+      },
+      {
+        "rule_id": "R-03",
+        "rule_version": "history-demo.1.0",
+        "period_end": "2026-06-30",
+        "state": "triggered",
+        "reason": null,
+        "dependencies": [
+          "field:2026-06-30:net_profit",
+          "field:2026-06-30:operating_cash_flow"
+        ],
+        "comparison_domain": "33334743fe18d395dfae7b2076466878945a7b5239a0224535ec0717a6d64072",
+        "domain": [
+          {
+            "field": "net_profit",
+            "definition": "net_profit",
+            "currency": "CNY",
+            "unit": "native_currency_unit",
+            "stage": "H1",
+            "basis": "year_to_date",
+            "calendar": "calendar:12-31",
+            "scope": "consolidated",
+            "standard": "controlled"
+          },
+          {
+            "field": "operating_cash_flow",
+            "definition": "operating_cash_flow",
+            "currency": "CNY",
+            "unit": "native_currency_unit",
+            "stage": "H1",
+            "basis": "year_to_date",
+            "calendar": "calendar:12-31",
+            "scope": "consolidated",
+            "standard": "controlled"
+          }
+        ]
+      },
+      {
+        "rule_id": "R-04",
+        "rule_version": "history-demo.1.0",
+        "period_end": "2026-06-30",
+        "state": "triggered",
+        "reason": null,
+        "dependencies": [
+          "field:2026-06-30:total_assets",
+          "field:2026-06-30:total_liabilities"
+        ],
+        "comparison_domain": "5be6f61fc4458c06ec6ee3f6ef4d2f6fee5e524c4f88a137d3a63b6da46e3da2",
+        "domain": [
+          {
+            "field": "total_liabilities",
+            "definition": "total_liabilities",
+            "currency": "CNY",
+            "unit": "native_currency_unit",
+            "stage": "H1",
+            "basis": "instant",
+            "calendar": "calendar:12-31",
+            "scope": "consolidated",
+            "standard": "controlled"
+          },
+          {
+            "field": "total_assets",
+            "definition": "total_assets",
+            "currency": "CNY",
+            "unit": "native_currency_unit",
+            "stage": "H1",
+            "basis": "instant",
+            "calendar": "calendar:12-31",
+            "scope": "consolidated",
+            "standard": "controlled"
+          }
+        ]
+      }
+    ],
+    "effective_hash": "9cb4789a44df863f10c9ba15897bffb9197923e0de61612c600f1e5f1d39e46c",
+    "signal_hash": "e2cb7f5aebed4a07b67c79d9ccdb04476771dc7aaaae7f5b1429c0dd24a48fb5",
+    "analysis_quality": "complete"
+  },
+  "dataset_signals": {
+    "history-cn-controlled.json": "bc87db409f5e8767e850d433cf4a72f9e8edd46b6cd3ee253092e21baa054159",
+    "history-hk-controlled.json": "8343885525f8442c6fb1c322fdc5c77342a431421cad808710e5b9bdb3d9ca6c",
+    "history-us-controlled.json": "34eea76e087577df3527f965a534608edb7171e9605260122693e77ade6fc100"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://finrun.local/schemas/history-tool-request.schema.json",
+  "title": "Fixed registered historical calculation tool request",
+  "type": "object", "additionalProperties": false,
+  "required": ["schema_version", "tool_name", "call_id", "input_hash", "analysis_input"],
+  "properties": {
+    "schema_version": {"const": "history-tool.1.0"},
+    "tool_name": {"enum": ["history_observation", "history_metrics", "history_cashflow_analysis", "history_debt_analysis", "history_validate_report"]},
+    "call_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"},
+    "input_hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "analysis_input": {"$ref": "history-analysis.schema.json"},
+    "report_input": {"type": "object", "additionalProperties": false, "required": ["basics", "supplemental", "claims", "metadata"], "properties": {"basics": {"type": "object"}, "supplemental": {"type": "object"}, "claims": {"type": "object"}, "metadata": {"type": "object"}}}
+  },
+  "if": {"properties": {"tool_name": {"const": "history_validate_report"}}},
+  "then": {"required": ["report_input"]},
+  "else": {"not": {"required": ["report_input"]}}
+}

@@ -1,0 +1,17 @@
+# Frozen JSON fixtures and canonical vectors are verified by byte-level SHA256.
+# Keep LF in the repository and in the working tree so Windows checkouts do not
+# silently change those hashes.
+* text=auto eol=lf
+
+# Explicit binary types (never subject to line-ending conversion).
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.pdf binary
+*.zip binary
+*.whl binary
+*.exe binary
+*.woff binary
+*.woff2 binary
+*.ttf binary

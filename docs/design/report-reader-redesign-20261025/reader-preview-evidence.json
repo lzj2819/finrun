@@ -1,0 +1,26 @@
+{
+  "kind": "final reader design prototype, not application integration",
+  "initial_prototype_preserved": "preview/ and prototype-evidence.json",
+  "changes": "Only add responsive SVG composition for narrow screens; exact values/dates/selection unchanged",
+  "source_mapping": "prototype-evidence.json",
+  "artifact_sha256": {
+    "reader-preview/CN.md": "6d340c8948fcbbd12625d3d065cb733b5f4920e7158d777095caedac8034273b",
+    "reader-preview/HK.html": "3ed5e730d8ccfb6a77c14f9ef7555a003c987b05d88158a3f9aa3492745d924b",
+    "reader-preview/HK.md": "4396c63e8ad4dae9134c343982f0cca039bc1f6dc93e8d0d3c7970aa2d81947d",
+    "reader-preview/index.html": "5d89ffae284b2c386f08c6c568878211dd6d04aa3ff4c3e945b952ffcaa4ff18",
+    "reader-preview/US.html": "3907389050f92328472a9ca3083b4454910bb65f4cfea9dcbc82b89e57ae6e98",
+    "reader-preview/US.md": "22ac6bd81e33765cabf6cf46e2dee0e512b8090fecfc5a96158c9a078c4020f0",
+    "reader-preview/charts/CN-operating_cash_flow_ttm-mobile.svg": "aa50bf8bc817cd4ddd8db64939079d6473763af26b6ef60a3eca54314d12e5bd",
+    "reader-preview/charts/CN-operating_cash_flow_ttm.svg": "80f1df23b5159b558bd08c587edeb470ebdc5bc4f825b423f2a2b5ca014c678d",
+    "reader-preview/charts/CN-revenue_ttm-mobile.svg": "055c4cb1631e8c179a54107f735044eb927e4394a9b33fd75cacaafca1928eda",
+    "reader-preview/charts/CN-revenue_ttm.svg": "beb044f27806521caea4c51f4967dad2e41d669a1f0d6a71c6f63b0ea2293263",
+    "reader-preview/charts/HK-operating_cash_flow_ttm-mobile.svg": "b4ec21e8fed73ebb82b669d9aa78c622d1a7cff753a28d231156aa422d142778",
+    "reader-preview/charts/HK-operating_cash_flow_ttm.svg": "38ca6da61af1c8fc7b2b2a5c915567e678e04424c23a6829ac7135206554a532",
+    "reader-preview/charts/HK-revenue_ttm-mobile.svg": "378af6e04cc7974348fff281828df15a2a1e90ea90cc46b4a67200355aa93da1",
+    "reader-preview/charts/HK-revenue_ttm.svg": "f6863dd5b078dd5a1925041fb0890ebe4d35870abca23a102d92120bc25fddaf",
+    "reader-preview/charts/US-operating_cash_flow_ttm-mobile.svg": "c871c80e5d8b91de7243a3735040fc7c5ef8fdab3d4d0a4ef1e9ca185512c85f",
+    "reader-preview/charts/US-operating_cash_flow_ttm.svg": "c9d099d4ecd155da8896e28d9c6ce0d24e00ff21451cd310600b3779fc8cae3e",
+    "reader-preview/charts/US-revenue_ttm-mobile.svg": "7ee895f29c14db4eb447ce5481579e853ebf7eb1bb6904f9db1fd8c47b974715",
+    "reader-preview/charts/US-revenue_ttm.svg": "f8b694c0b0eb044876e3983083d7962b5bbd613883dde1c04c950df08c8521e1"
+  }
+}

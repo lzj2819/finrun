@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://finrun.local/schemas/history-quality-checks.schema.json",
+  "title": "Advisory checks for a frozen history input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "history_input_hash", "policy_version", "checks"],
+  "properties": {
+    "schema_version": {"const": "history-quality-checks.1"},
+    "history_input_hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "policy_version": {"const": "balance-sheet-equation.exact.1"},
+    "checks": {"type": "array", "minItems": 1, "maxItems": 20, "items": {
+      "type": "object", "additionalProperties": false,
+      "required": ["period_end", "rule", "state", "reason", "delta", "currency", "inputs"],
+      "properties": {
+        "period_end": {"type": "string", "format": "date"},
+        "rule": {"const": "balance-sheet-equation.exact.1"},
+        "state": {"enum": ["pass", "not_evaluable"]},
+        "reason": {"enum": ["exact_balance", "missing_input", "incompatible_currency_or_period", "common_consolidated_scope_unproven", "difference_requires_precision_review"]},
+        "delta": {"type": ["string", "null"]},
+        "currency": {"type": ["string", "null"]},
+        "inputs": {"type": "object", "additionalProperties": false,
+          "required": ["total_assets", "total_liabilities", "total_equity"],
+          "properties": {
+            "total_assets": {"$ref": "#/$defs/input"},
+            "total_liabilities": {"$ref": "#/$defs/input"},
+            "total_equity": {"$ref": "#/$defs/input"}
+          }}
+      }
+    }}
+  },
+  "$defs": {"input": {"type": "object", "additionalProperties": false,
+    "required": ["value_decimal", "source_ref", "source_field"],
+    "properties": {"value_decimal": {"type": ["string", "null"]}, "source_ref": {"type": ["string", "null"]}, "source_field": {"type": ["string", "null"]}}
+  }}
+}

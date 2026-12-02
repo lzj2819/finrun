@@ -1,0 +1,47 @@
+{
+  "schema_version": "research-plan.2.0",
+  "binding": {
+    "snapshot_id": "h-controlled",
+    "input_hash": "a1aca0000bffebda770db0d06c34ee7a6daafa3c1d670be705d247718a89dbd5"
+  },
+  "questions": [
+    {
+      "question_id": "cashflow",
+      "topic": "cashflow_quality",
+      "text": "现金流与利润的已有指标关系如何？",
+      "required_metric_refs": [
+        "2026-06-30:cashflow_profit_coverage"
+      ]
+    }
+  ],
+  "tool_intents": [
+    {
+      "intent_id": "cashflow-tool",
+      "question_ids": [
+        "cashflow"
+      ],
+      "tool": "analyze_cashflow_quality",
+      "period_ids": [
+        "2026-06-30"
+      ],
+      "metric_refs": [
+        "2026-06-30:cashflow_profit_coverage"
+      ],
+      "reason": "核对现有现金流利润关系。"
+    }
+  ],
+  "stop_conditions": [
+    "required_evidence_collected",
+    "evidence_unavailable",
+    "remaining_budget_insufficient"
+  ],
+  "budget": {
+    "planner": 1,
+    "analyst": 1,
+    "reviewer": 1,
+    "writer": 1,
+    "repair_reserve": 2,
+    "max_sends": 6,
+    "max_active_seconds": 600
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://finrun.local/schemas/research-review-dispatch-2.7.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "context",
+    "context_ref",
+    "operation_id",
+    "attempt_id",
+    "model_ref",
+    "input_hash",
+    "model_step"
+  ],
+  "properties": {
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "binding",
+        "model_step",
+        "request",
+        "node_refs",
+        "tool_refs"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "research-review-source.2.7"
+        },
+        "binding": {
+          "$ref": "research-node-2.7.schema.json#/$defs/Binding"
+        },
+        "model_step": {
+          "type": "string",
+          "pattern": "^r_reviewer_[1-3]$"
+        },
+        "request": {
+          "type": "object"
+        },
+        "node_refs": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "planner",
+            "analyst"
+          ],
+          "properties": {
+            "planner": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "analyst": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        },
+        "tool_refs": {
+          "type": "object",
+          "maxProperties": 32,
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    "context_ref": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "operation_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+    },
+    "attempt_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+    },
+    "model_ref": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "input_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "model_step": {
+      "type": "string",
+      "pattern": "^r_reviewer_[1-3]$"
+    }
+  }
+}

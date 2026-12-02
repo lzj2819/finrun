@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://finrun.local/schemas/investigation-live-evaluation-report.schema.json",
+  "title": "Approved live investigation evaluation report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "model_mode", "input_hash", "evidence_manifest_hash", "status", "questions", "claims", "unresolved", "evidence_coverage", "tool_ledger", "model_steps", "model_calls", "live_evaluation", "content_hash"],
+  "properties": {
+    "schema_version": {"const": "investigation-live-evaluation-report.1"},
+    "model_mode": {"const": "live_evaluation"},
+    "input_hash": {"$ref": "#/$defs/hash"},
+    "evidence_manifest_hash": {"$ref": "#/$defs/hash"},
+    "content_hash": {"$ref": "#/$defs/hash"},
+    "status": {"enum": ["succeeded", "unresolved"]},
+    "questions": {
+      "type": "array", "minItems": 1, "maxItems": 2,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["question_id", "text", "status"],
+        "properties": {
+          "question_id": {"type": "string"},
+          "text": {"type": "string"},
+          "status": {"enum": ["answered", "unresolved"]}
+        }
+      }
+    },
+    "claims": {
+      "type": "array", "maxItems": 4,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["question_id", "claim_type", "statement", "evidence_refs", "limitations", "hypothesis", "claim_id", "evidence_periods"],
+        "properties": {
+          "question_id": {"type": "string"},
+          "claim_type": {"enum": ["observation", "company_explanation", "unresolved"]},
+          "statement": {"type": "string", "minLength": 8, "maxLength": 300},
+          "evidence_refs": {"type": "array", "maxItems": 6, "items": {"type": "string"}},
+          "limitations": {"type": "array", "maxItems": 4, "items": {"type": "string"}},
+          "hypothesis": {"type": ["string", "null"], "maxLength": 300},
+          "claim_id": {"type": "string"},
+          "evidence_periods": {"type": "array", "items": {"type": "string", "format": "date"}}
+        }
+      }
+    },
+    "unresolved": {"type": "array", "maxItems": 2, "items": {"type": "object"}},
+    "evidence_coverage": {"type": "object"},
+    "tool_ledger": {"type": "object"},
+    "model_steps": {
+      "type": "array", "minItems": 2, "maxItems": 5,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["step", "request_hash", "response_hash"],
+        "properties": {
+          "step": {"type": "string"},
+          "request_hash": {"$ref": "#/$defs/hash"},
+          "response_hash": {"$ref": "#/$defs/hash"}
+        }
+      }
+    },
+    "model_calls": {"type": "integer", "minimum": 2, "maximum": 5},
+    "live_evaluation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["case_id", "approval_sha256", "provider", "model", "destination_host", "external_model_calls"],
+      "properties": {
+        "case_id": {"type": "string"},
+        "approval_sha256": {"$ref": "#/$defs/hash"},
+        "provider": {"const": "deepseek"},
+        "model": {"type": "string"},
+        "destination_host": {"const": "api.deepseek.com"},
+        "external_model_calls": {"type": "integer", "minimum": 2, "maximum": 5},
+        "review_fallbacks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["claim_id", "reason"],
+            "properties": {
+              "claim_id": {"type": "string"},
+              "reason": {"const": "revision_budget_exhausted_reject"}
+            }
+          }
+        },
+        "program_rejections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["claim_id", "reason"],
+            "properties": {
+              "claim_id": {"type": "string"},
+              "reason": {"const": "ocr_limitation_not_finding"}
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

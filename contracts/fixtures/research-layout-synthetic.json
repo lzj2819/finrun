@@ -1,0 +1,24 @@
+{
+  "schema_version": "research-report-layout.2.0",
+  "binding": {
+    "snapshot_id": "h-controlled",
+    "input_hash": "a1aca0000bffebda770db0d06c34ee7a6daafa3c1d670be705d247718a89dbd5"
+  },
+  "findings_hash": "16d540f917df3c911ab91f4aa83717e73bd349d6c2e85edce060a204045301b9",
+  "review_hash": "19b0617bf86d5d7bf86e035ab5dc730c4d4a3a673e5589a6814cba1af659e7e5",
+  "status": "draft_candidate",
+  "sections": [
+    {
+      "section_id": "cashflow_quality",
+      "claim_ids": [
+        "fact-cashflow"
+      ],
+      "interpretation_ids": [
+        "interpret-cashflow"
+      ],
+      "verification_question_ids": [
+        "verify-cashflow"
+      ]
+    }
+  ]
+}

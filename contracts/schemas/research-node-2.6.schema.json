@@ -1,0 +1,874 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://finrun.local/schemas/research-node-2.6.schema.json",
+  "$defs": {
+    "AnalysisSelection": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "research-analysis-selection.2.6",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "binding": {
+          "$ref": "#/$defs/Binding"
+        },
+        "plan_hash": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Plan Hash",
+          "type": "string"
+        },
+        "catalog_hash": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Catalog Hash",
+          "type": "string"
+        },
+        "themes": {
+          "items": {
+            "$ref": "#/$defs/Theme"
+          },
+          "maxItems": 8,
+          "minItems": 1,
+          "title": "Themes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "schema_version",
+        "binding",
+        "plan_hash",
+        "catalog_hash",
+        "themes"
+      ],
+      "title": "AnalysisSelection",
+      "type": "object"
+    },
+    "Binding": {
+      "additionalProperties": false,
+      "properties": {
+        "snapshot_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$",
+          "title": "Snapshot Id",
+          "type": "string"
+        },
+        "input_hash": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Input Hash",
+          "type": "string"
+        }
+      },
+      "required": [
+        "snapshot_id",
+        "input_hash"
+      ],
+      "title": "Binding",
+      "type": "object"
+    },
+    "Budget": {
+      "additionalProperties": false,
+      "properties": {
+        "planner": {
+          "default": 1,
+          "maximum": 1,
+          "minimum": 1,
+          "title": "Planner",
+          "type": "integer"
+        },
+        "analyst": {
+          "default": 1,
+          "maximum": 1,
+          "minimum": 1,
+          "title": "Analyst",
+          "type": "integer"
+        },
+        "reviewer": {
+          "default": 1,
+          "maximum": 1,
+          "minimum": 1,
+          "title": "Reviewer",
+          "type": "integer"
+        },
+        "writer": {
+          "default": 0,
+          "maximum": 0,
+          "minimum": 0,
+          "title": "Writer",
+          "type": "integer"
+        },
+        "repair_reserve": {
+          "default": 3,
+          "maximum": 3,
+          "minimum": 3,
+          "title": "Repair Reserve",
+          "type": "integer"
+        },
+        "max_sends": {
+          "default": 6,
+          "maximum": 6,
+          "minimum": 6,
+          "title": "Max Sends",
+          "type": "integer"
+        },
+        "max_active_seconds": {
+          "default": 600,
+          "maximum": 600,
+          "minimum": 600,
+          "title": "Max Active Seconds",
+          "type": "integer"
+        }
+      },
+      "title": "Budget",
+      "type": "object"
+    },
+    "CompiledFindings": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "research-findings-compiled.2.6",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "binding": {
+          "$ref": "#/$defs/Binding"
+        },
+        "plan_hash": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Plan Hash",
+          "type": "string"
+        },
+        "catalog_hash": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Catalog Hash",
+          "type": "string"
+        },
+        "selection": {
+          "$ref": "#/$defs/AnalysisSelection"
+        },
+        "facts": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "maxItems": 96,
+          "minItems": 1,
+          "title": "Facts",
+          "type": "array"
+        },
+        "statements": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "maxItems": 192,
+          "minItems": 1,
+          "title": "Statements",
+          "type": "array"
+        },
+        "themes": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "maxItems": 8,
+          "minItems": 1,
+          "title": "Themes",
+          "type": "array"
+        },
+        "question_results": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "maxItems": 8,
+          "minItems": 1,
+          "title": "Question Results",
+          "type": "array"
+        },
+        "coverage": {
+          "additionalProperties": true,
+          "title": "Coverage",
+          "type": "object"
+        }
+      },
+      "required": [
+        "schema_version",
+        "binding",
+        "plan_hash",
+        "catalog_hash",
+        "selection",
+        "facts",
+        "statements",
+        "themes",
+        "question_results",
+        "coverage"
+      ],
+      "title": "CompiledFindings",
+      "type": "object"
+    },
+    "CompiledPlan": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "research-plan-compiled.2.6",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "binding": {
+          "$ref": "#/$defs/Binding"
+        },
+        "selection": {
+          "$ref": "#/$defs/PlanSelection"
+        },
+        "questions": {
+          "items": {
+            "$ref": "#/$defs/Question"
+          },
+          "maxItems": 8,
+          "minItems": 1,
+          "title": "Questions",
+          "type": "array"
+        },
+        "tool_intents": {
+          "items": {
+            "$ref": "#/$defs/ToolIntent"
+          },
+          "maxItems": 32,
+          "title": "Tool Intents",
+          "type": "array"
+        },
+        "stop_conditions": {
+          "items": {
+            "enum": [
+              "required_evidence_collected",
+              "evidence_unavailable",
+              "no_comparable_periods",
+              "remaining_budget_insufficient"
+            ],
+            "type": "string"
+          },
+          "maxItems": 4,
+          "minItems": 1,
+          "title": "Stop Conditions",
+          "type": "array"
+        },
+        "budget": {
+          "$ref": "#/$defs/Budget"
+        }
+      },
+      "required": [
+        "schema_version",
+        "binding",
+        "selection",
+        "questions",
+        "tool_intents",
+        "stop_conditions",
+        "budget"
+      ],
+      "title": "CompiledPlan",
+      "type": "object"
+    },
+    "PlanSelection": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "research-plan-selection.2.6",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "binding": {
+          "$ref": "#/$defs/Binding"
+        },
+        "questions": {
+          "items": {
+            "$ref": "#/$defs/Question"
+          },
+          "maxItems": 8,
+          "minItems": 1,
+          "title": "Questions",
+          "type": "array"
+        },
+        "tool_choices": {
+          "items": {
+            "$ref": "#/$defs/ToolChoice"
+          },
+          "maxItems": 4,
+          "title": "Tool Choices",
+          "type": "array"
+        },
+        "stop_conditions": {
+          "items": {
+            "enum": [
+              "required_evidence_collected",
+              "evidence_unavailable",
+              "no_comparable_periods",
+              "remaining_budget_insufficient"
+            ],
+            "type": "string"
+          },
+          "maxItems": 4,
+          "minItems": 1,
+          "title": "Stop Conditions",
+          "type": "array"
+        }
+      },
+      "required": [
+        "schema_version",
+        "binding",
+        "questions",
+        "tool_choices",
+        "stop_conditions"
+      ],
+      "title": "PlanSelection",
+      "type": "object"
+    },
+    "Question": {
+      "additionalProperties": false,
+      "properties": {
+        "question_id": {
+          "maxLength": 80,
+          "minLength": 1,
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+          "title": "Question Id",
+          "type": "string"
+        },
+        "topic": {
+          "enum": [
+            "profitability_growth",
+            "cashflow_quality",
+            "debt_liquidity",
+            "period_comparability",
+            "data_coverage"
+          ],
+          "title": "Topic",
+          "type": "string"
+        },
+        "goal_code": {
+          "enum": [
+            "value_state",
+            "sign_summary",
+            "cross_period_order",
+            "data_availability",
+            "accounting_definition"
+          ],
+          "title": "Goal Code",
+          "type": "string"
+        },
+        "required_metric_refs": {
+          "description": "Copy complete YYYY-MM-DD:metric_id keys verbatim from current metric_catalog. Bare metric names are invalid.",
+          "items": {
+            "maxLength": 180,
+            "minLength": 1,
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}:[a-z][a-z0-9_]*$",
+            "type": "string"
+          },
+          "maxItems": 12,
+          "minItems": 1,
+          "title": "Required Metric Refs",
+          "type": "array",
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "question_id",
+        "topic",
+        "goal_code",
+        "required_metric_refs"
+      ],
+      "title": "Question",
+      "type": "object"
+    },
+    "Review": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "research-review.2.6",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "binding": {
+          "$ref": "#/$defs/Binding"
+        },
+        "findings_hash": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Findings Hash",
+          "type": "string"
+        },
+        "review_contract_hash": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Review Contract Hash",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "pass",
+            "revise",
+            "stop"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "decisions": {
+          "items": {
+            "$ref": "#/$defs/ReviewDecision"
+          },
+          "maxItems": 200,
+          "minItems": 1,
+          "title": "Decisions",
+          "type": "array"
+        }
+      },
+      "required": [
+        "schema_version",
+        "binding",
+        "findings_hash",
+        "review_contract_hash",
+        "status",
+        "decisions"
+      ],
+      "title": "Review",
+      "type": "object"
+    },
+    "ReviewDecision": {
+      "additionalProperties": false,
+      "properties": {
+        "target_id": {
+          "maxLength": 80,
+          "minLength": 1,
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+          "title": "Target Id",
+          "type": "string"
+        },
+        "decision": {
+          "enum": [
+            "accept",
+            "repair",
+            "stop"
+          ],
+          "title": "Decision",
+          "type": "string"
+        },
+        "formula_period": {
+          "enum": [
+            "pass",
+            "fail",
+            "not_applicable"
+          ],
+          "title": "Formula Period",
+          "type": "string"
+        },
+        "comparability": {
+          "enum": [
+            "pass",
+            "fail",
+            "not_applicable"
+          ],
+          "title": "Comparability",
+          "type": "string"
+        },
+        "evidence_support": {
+          "enum": [
+            "pass",
+            "fail",
+            "not_applicable"
+          ],
+          "title": "Evidence Support",
+          "type": "string"
+        },
+        "limitations": {
+          "enum": [
+            "pass",
+            "fail",
+            "not_applicable"
+          ],
+          "title": "Limitations",
+          "type": "string"
+        },
+        "no_hypothesis": {
+          "enum": [
+            "pass",
+            "fail",
+            "not_applicable"
+          ],
+          "title": "No Hypothesis",
+          "type": "string"
+        },
+        "coverage": {
+          "enum": [
+            "pass",
+            "fail",
+            "not_applicable"
+          ],
+          "title": "Coverage",
+          "type": "string"
+        },
+        "rendering": {
+          "enum": [
+            "pass",
+            "fail",
+            "not_applicable"
+          ],
+          "title": "Rendering",
+          "type": "string"
+        },
+        "reason_code": {
+          "enum": [
+            "verified",
+            "unsupported_statement",
+            "wrong_scope",
+            "coverage_missing",
+            "selection_bias",
+            "rendering_mismatch",
+            "hypothesis_forbidden"
+          ],
+          "title": "Reason Code",
+          "type": "string"
+        },
+        "objections": {
+          "items": {
+            "$ref": "#/$defs/ReviewObjection"
+          },
+          "maxItems": 8,
+          "title": "Objections",
+          "type": "array"
+        }
+      },
+      "required": [
+        "target_id",
+        "decision",
+        "formula_period",
+        "comparability",
+        "evidence_support",
+        "limitations",
+        "no_hypothesis",
+        "coverage",
+        "rendering",
+        "reason_code",
+        "objections"
+      ],
+      "title": "ReviewDecision",
+      "type": "object"
+    },
+    "ReviewObjection": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "unsupported_statement",
+            "wrong_scope",
+            "coverage_missing",
+            "selection_bias",
+            "rendering_mismatch",
+            "hypothesis_forbidden"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "check": {
+          "enum": [
+            "formula_period",
+            "comparability",
+            "evidence_support",
+            "limitations",
+            "no_hypothesis",
+            "coverage",
+            "rendering"
+          ],
+          "title": "Check",
+          "type": "string"
+        },
+        "fact_ids": {
+          "items": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+            "type": "string"
+          },
+          "maxItems": 12,
+          "minItems": 1,
+          "title": "Fact Ids",
+          "type": "array"
+        },
+        "statement_ids": {
+          "items": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+            "type": "string"
+          },
+          "maxItems": 192,
+          "title": "Statement Ids",
+          "type": "array"
+        },
+        "action": {
+          "enum": [
+            "add_option",
+            "stop"
+          ],
+          "title": "Action",
+          "type": "string"
+        },
+        "option_id": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "minLength": 1,
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Option Id"
+        }
+      },
+      "required": [
+        "kind",
+        "check",
+        "fact_ids",
+        "statement_ids",
+        "action",
+        "option_id"
+      ],
+      "title": "ReviewObjection",
+      "type": "object"
+    },
+    "Statement": {
+      "additionalProperties": false,
+      "properties": {
+        "statement_id": {
+          "maxLength": 80,
+          "minLength": 1,
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+          "title": "Statement Id",
+          "type": "string"
+        },
+        "option_id": {
+          "maxLength": 80,
+          "minLength": 1,
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+          "title": "Option Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "statement_id",
+        "option_id"
+      ],
+      "title": "Statement",
+      "type": "object"
+    },
+    "Theme": {
+      "additionalProperties": false,
+      "properties": {
+        "theme_id": {
+          "enum": [
+            "summary",
+            "profitability_growth",
+            "cashflow_quality",
+            "debt_liquidity",
+            "period_comparability",
+            "data_coverage",
+            "definitions",
+            "limitations"
+          ],
+          "title": "Theme Id",
+          "type": "string"
+        },
+        "statements": {
+          "items": {
+            "$ref": "#/$defs/Statement"
+          },
+          "maxItems": 192,
+          "minItems": 1,
+          "title": "Statements",
+          "type": "array"
+        },
+        "verification_requests": {
+          "items": {
+            "$ref": "#/$defs/VerificationRequest"
+          },
+          "maxItems": 8,
+          "title": "Verification Requests",
+          "type": "array"
+        }
+      },
+      "required": [
+        "theme_id",
+        "statements",
+        "verification_requests"
+      ],
+      "title": "Theme",
+      "type": "object"
+    },
+    "ToolChoice": {
+      "additionalProperties": false,
+      "properties": {
+        "intent_id": {
+          "maxLength": 80,
+          "minLength": 1,
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+          "title": "Intent Id",
+          "type": "string"
+        },
+        "question_ids": {
+          "items": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+            "type": "string"
+          },
+          "maxItems": 12,
+          "minItems": 1,
+          "title": "Question Ids",
+          "type": "array"
+        },
+        "tool": {
+          "enum": [
+            "financial_context",
+            "compare_period_metrics",
+            "analyze_cashflow_quality",
+            "analyze_debt_liquidity"
+          ],
+          "title": "Tool",
+          "type": "string"
+        }
+      },
+      "required": [
+        "intent_id",
+        "question_ids",
+        "tool"
+      ],
+      "title": "ToolChoice",
+      "type": "object"
+    },
+    "ToolIntent": {
+      "additionalProperties": false,
+      "properties": {
+        "intent_id": {
+          "maxLength": 80,
+          "minLength": 1,
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+          "title": "Intent Id",
+          "type": "string"
+        },
+        "question_ids": {
+          "items": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+            "type": "string"
+          },
+          "maxItems": 12,
+          "minItems": 1,
+          "title": "Question Ids",
+          "type": "array"
+        },
+        "tool": {
+          "enum": [
+            "financial_context",
+            "compare_period_metrics",
+            "analyze_cashflow_quality",
+            "analyze_debt_liquidity"
+          ],
+          "title": "Tool",
+          "type": "string"
+        },
+        "period_ids": {
+          "items": {
+            "maxLength": 10,
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "type": "string"
+          },
+          "maxItems": 12,
+          "minItems": 1,
+          "title": "Period Ids",
+          "type": "array"
+        },
+        "metric_refs": {
+          "items": {
+            "maxLength": 180,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 12,
+          "minItems": 1,
+          "title": "Metric Refs",
+          "type": "array"
+        },
+        "reason": {
+          "maxLength": 400,
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "intent_id",
+        "question_ids",
+        "tool",
+        "period_ids",
+        "metric_refs",
+        "reason"
+      ],
+      "title": "ToolIntent",
+      "type": "object"
+    },
+    "VerificationRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "question_id": {
+          "maxLength": 80,
+          "minLength": 1,
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+          "title": "Question Id",
+          "type": "string"
+        },
+        "scope_id": {
+          "maxLength": 80,
+          "minLength": 1,
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+          "title": "Scope Id",
+          "type": "string"
+        },
+        "missing_evidence": {
+          "enum": [
+            "missing_financial_field",
+            "unverified_definition",
+            "unverified_fiscal_period",
+            "noncomparable_currency_scope",
+            "operating_context_not_in_current_data"
+          ],
+          "title": "Missing Evidence",
+          "type": "string"
+        }
+      },
+      "required": [
+        "question_id",
+        "scope_id",
+        "missing_evidence"
+      ],
+      "title": "VerificationRequest",
+      "type": "object"
+    }
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/PlanSelection"
+    },
+    {
+      "$ref": "#/$defs/CompiledPlan"
+    },
+    {
+      "$ref": "#/$defs/AnalysisSelection"
+    },
+    {
+      "$ref": "#/$defs/CompiledFindings"
+    },
+    {
+      "$ref": "#/$defs/Review"
+    }
+  ]
+}

@@ -1,0 +1,753 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://finrun.local/schemas/tool-response.schema.json",
+  "title": "FinRun fixed-tool response 0.1.0",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "tool_name",
+        "call_id",
+        "input_hash",
+        "status",
+        "result"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "0.1.0"
+        },
+        "tool_name": {
+          "const": "financial_metrics"
+        },
+        "call_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "maxLength": 128
+        },
+        "input_hash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "status": {
+          "const": "ok"
+        },
+        "result": {
+          "$ref": "#/$defs/result"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "tool_name",
+        "call_id",
+        "input_hash",
+        "status",
+        "error"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "0.1.0"
+        },
+        "tool_name": {
+          "enum": [
+            "financial_metrics",
+            "cashflow_analysis",
+            "debt_analysis",
+            "validate_report"
+          ]
+        },
+        "call_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "maxLength": 128
+        },
+        "input_hash": {
+          "type": "string",
+          "pattern": "^(?:[a-f0-9]{64}|unknown)$"
+        },
+        "status": {
+          "const": "error"
+        },
+        "error": {
+          "$ref": "#/$defs/reason"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "tool_name",
+        "call_id",
+        "input_hash",
+        "status",
+        "result"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "0.1.0"
+        },
+        "tool_name": {
+          "const": "cashflow_analysis"
+        },
+        "call_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "maxLength": 128
+        },
+        "input_hash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "status": {
+          "const": "ok"
+        },
+        "result": {
+          "$ref": "report-supplemental.schema.json"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "tool_name",
+        "call_id",
+        "input_hash",
+        "status",
+        "result"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "0.1.0"
+        },
+        "tool_name": {
+          "const": "debt_analysis"
+        },
+        "call_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "maxLength": 128
+        },
+        "input_hash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "status": {
+          "const": "ok"
+        },
+        "result": {
+          "$ref": "report-supplemental.schema.json"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "tool_name",
+        "call_id",
+        "input_hash",
+        "status",
+        "result"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "0.1.0"
+        },
+        "tool_name": {
+          "const": "validate_report"
+        },
+        "call_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "maxLength": 128
+        },
+        "input_hash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "status": {
+          "const": "ok"
+        },
+        "result": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "report",
+            "markdown"
+          ],
+          "properties": {
+            "report": {
+              "$ref": "report.schema.json"
+            },
+            "markdown": {
+              "type": "string",
+              "maxLength": 524288
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "reason": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "message"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8192
+        }
+      }
+    },
+    "metric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "metric_id",
+        "status",
+        "value_decimal",
+        "unit",
+        "formula",
+        "reason",
+        "evidence_ids",
+        "absolute_change_decimal"
+      ],
+      "properties": {
+        "metric_id": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "available",
+            "not_applicable",
+            "unknown"
+          ]
+        },
+        "value_decimal": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^-?(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?$",
+              "maxLength": 256
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "unit": {
+          "const": "ratio"
+        },
+        "formula": {
+          "type": "string"
+        },
+        "reason": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/reason"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "absolute_change_decimal": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^-?(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?$",
+              "maxLength": 256
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "available"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value_decimal": {
+                "type": "string",
+                "pattern": "^-?(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?$",
+                "maxLength": 256
+              },
+              "reason": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "value_decimal": {
+                "type": "null"
+              },
+              "reason": {
+                "$ref": "#/$defs/reason"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rule_id",
+        "state",
+        "condition",
+        "evidence_ids",
+        "reason"
+      ],
+      "properties": {
+        "rule_id": {
+          "enum": [
+            "R-01",
+            "R-02",
+            "R-03",
+            "R-04"
+          ]
+        },
+        "state": {
+          "enum": [
+            "triggered",
+            "not_triggered",
+            "unknown"
+          ]
+        },
+        "condition": {
+          "type": "string"
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "reason": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/reason"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "unknown"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "reason": {
+                "$ref": "#/$defs/reason"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "reason": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "field_id",
+        "value_decimal",
+        "missing_reason",
+        "source_ref",
+        "period",
+        "currency",
+        "amount_unit",
+        "consolidation",
+        "period_basis",
+        "attribution"
+      ],
+      "properties": {
+        "field_id": {
+          "enum": [
+            "revenue",
+            "parent_net_profit",
+            "net_profit",
+            "operating_cash_flow",
+            "total_assets",
+            "total_liabilities"
+          ]
+        },
+        "value_decimal": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^-?(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?$",
+              "maxLength": 256
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "missing_reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "period": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "start",
+            "end",
+            "type"
+          ],
+          "properties": {
+            "start": {
+              "type": "string",
+              "format": "date",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+            },
+            "end": {
+              "type": "string",
+              "format": "date",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+            },
+            "type": {
+              "enum": [
+                "Q1",
+                "H1",
+                "Q3",
+                "FY"
+              ]
+            }
+          }
+        },
+        "currency": {
+          "enum": [
+            "CNY",
+            "unknown"
+          ]
+        },
+        "amount_unit": {
+          "enum": [
+            "yuan",
+            "unknown"
+          ]
+        },
+        "consolidation": {
+          "enum": [
+            "consolidated",
+            "parent_only",
+            "unknown"
+          ]
+        },
+        "period_basis": {
+          "enum": [
+            "point_in_time",
+            "year_to_date",
+            "single_quarter",
+            "unknown"
+          ]
+        },
+        "attribution": {
+          "enum": [
+            "parent",
+            "consolidated"
+          ]
+        }
+      }
+    },
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tool_version",
+        "rules_version",
+        "snapshot_id",
+        "source_mode",
+        "ratio_decimal_places",
+        "ratio_rounding",
+        "data_quality",
+        "metrics",
+        "rules",
+        "profit_transition",
+        "evidence",
+        "limitations"
+      ],
+      "properties": {
+        "tool_version": {
+          "const": "0.1.0"
+        },
+        "rules_version": {
+          "const": "demo-0.1.0"
+        },
+        "snapshot_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "maxLength": 128
+        },
+        "source_mode": {
+          "enum": [
+            "sample",
+            "online"
+          ]
+        },
+        "ratio_decimal_places": {
+          "const": "32"
+        },
+        "ratio_rounding": {
+          "const": "half_even"
+        },
+        "data_quality": {
+          "enum": [
+            "complete",
+            "partial"
+          ]
+        },
+        "metrics": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "revenue_yoy",
+            "parent_net_profit_yoy",
+            "operating_cash_flow_yoy",
+            "debt_ratio",
+            "net_margin",
+            "cashflow_profit_coverage"
+          ],
+          "properties": {
+            "revenue_yoy": {
+              "$ref": "#/$defs/metric"
+            },
+            "parent_net_profit_yoy": {
+              "$ref": "#/$defs/metric"
+            },
+            "operating_cash_flow_yoy": {
+              "$ref": "#/$defs/metric"
+            },
+            "debt_ratio": {
+              "$ref": "#/$defs/metric"
+            },
+            "net_margin": {
+              "$ref": "#/$defs/metric"
+            },
+            "cashflow_profit_coverage": {
+              "$ref": "#/$defs/metric"
+            }
+          }
+        },
+        "rules": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "R-01",
+            "R-02",
+            "R-03",
+            "R-04"
+          ],
+          "properties": {
+            "R-01": {
+              "$ref": "#/$defs/rule"
+            },
+            "R-02": {
+              "$ref": "#/$defs/rule"
+            },
+            "R-03": {
+              "$ref": "#/$defs/rule"
+            },
+            "R-04": {
+              "$ref": "#/$defs/rule"
+            }
+          }
+        },
+        "profit_transition": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "transition",
+            "reason",
+            "evidence_ids"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "available",
+                "unknown"
+              ]
+            },
+            "transition": {
+              "enum": [
+                null,
+                "unchanged_profit_sign",
+                "positive_to_negative",
+                "negative_to_positive",
+                "positive_to_zero",
+                "zero_to_positive",
+                "negative_to_zero",
+                "zero_to_negative"
+              ]
+            },
+            "reason": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/reason"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "evidence_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            }
+          }
+        },
+        "evidence": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "current.revenue",
+            "current.parent_net_profit",
+            "current.net_profit",
+            "current.operating_cash_flow",
+            "current.total_assets",
+            "current.total_liabilities",
+            "previous.revenue",
+            "previous.parent_net_profit",
+            "previous.net_profit",
+            "previous.operating_cash_flow",
+            "previous.total_assets",
+            "previous.total_liabilities"
+          ],
+          "properties": {
+            "current.revenue": {
+              "$ref": "#/$defs/evidence"
+            },
+            "current.parent_net_profit": {
+              "$ref": "#/$defs/evidence"
+            },
+            "current.net_profit": {
+              "$ref": "#/$defs/evidence"
+            },
+            "current.operating_cash_flow": {
+              "$ref": "#/$defs/evidence"
+            },
+            "current.total_assets": {
+              "$ref": "#/$defs/evidence"
+            },
+            "current.total_liabilities": {
+              "$ref": "#/$defs/evidence"
+            },
+            "previous.revenue": {
+              "$ref": "#/$defs/evidence"
+            },
+            "previous.parent_net_profit": {
+              "$ref": "#/$defs/evidence"
+            },
+            "previous.net_profit": {
+              "$ref": "#/$defs/evidence"
+            },
+            "previous.operating_cash_flow": {
+              "$ref": "#/$defs/evidence"
+            },
+            "previous.total_assets": {
+              "$ref": "#/$defs/evidence"
+            },
+            "previous.total_liabilities": {
+              "$ref": "#/$defs/evidence"
+            }
+          }
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "metric_id",
+              "status",
+              "reason"
+            ],
+            "properties": {
+              "metric_id": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "not_applicable",
+                  "unknown"
+                ]
+              },
+              "reason": {
+                "$ref": "#/$defs/reason"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

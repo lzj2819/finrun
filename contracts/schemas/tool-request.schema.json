@@ -1,0 +1,191 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://finrun.local/schemas/tool-request.schema.json",
+  "title": "FinRun fixed-tool request 0.1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "tool_name",
+    "call_id",
+    "input_hash",
+    "snapshot"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1.0"
+    },
+    "tool_name": {
+      "enum": [
+        "financial_metrics",
+        "cashflow_analysis",
+        "debt_analysis",
+        "validate_report"
+      ]
+    },
+    "call_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+      "maxLength": 128
+    },
+    "input_hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "snapshot": {
+      "$ref": "snapshot.schema.json"
+    },
+    "report_input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "basics",
+        "supplemental",
+        "claims",
+        "metadata"
+      ],
+      "properties": {
+        "basics": {
+          "$ref": "tool-response.schema.json#/$defs/result"
+        },
+        "supplemental": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "cashflow_analysis": {
+              "$ref": "report-supplemental.schema.json"
+            },
+            "debt_analysis": {
+              "$ref": "report-supplemental.schema.json"
+            }
+          }
+        },
+        "claims": {
+          "$ref": "report-claims.schema.json"
+        },
+        "metadata": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "run_id",
+            "model",
+            "model_mode",
+            "model_calls",
+            "generated_at"
+          ],
+          "properties": {
+            "run_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+              "maxLength": 128
+            },
+            "model": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "model_mode": {
+              "enum": [
+                "live",
+                "mock"
+              ]
+            },
+            "model_calls": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 6
+            },
+            "generated_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "source": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [],
+              "properties": {
+                "disclosed_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 2048
+                },
+                "queried_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 2048
+                },
+                "financial_fetched_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 2048
+                },
+                "latest_status": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 2048
+                },
+                "announcement_url": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 2048
+                }
+              }
+            },
+            "workflow_version": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "prompt_version": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "tool_decisions": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              },
+              "minItems": 0,
+              "maxItems": 3
+            }
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "tool_name": {
+            "const": "validate_report"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "report_input"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "report_input"
+          ]
+        }
+      }
+    }
+  ]
+}
