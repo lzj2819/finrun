@@ -12,13 +12,14 @@ import time
 
 from .errors import DataError
 from .history_cache import HistoryService, default_service, TTL_SECONDS
-from .history_model import digest, json_bytes, validate_envelope
+from .history_model import CN_INDUSTRY_POLICY, CN_INDUSTRY_POLICY_V2, digest, json_bytes, validate_envelope
 from .history_provider import replay
 from .sdk_acquire import acquire
 from .sources import _CompanyTypeParser, parse_source_json, utc_now
 
 POLICY = 'history-identity-fiscal.1'
-CN_POLICY = 'history-identity-fiscal.2'
+CN_METADATA_POLICIES = {CN_INDUSTRY_POLICY_V2: 'history-identity-fiscal.2',
+                        CN_INDUSTRY_POLICY: 'history-identity-fiscal.3'}
 REFERENCE_ROOT = Path(__file__).resolve().parents[2] / 'contracts/reference'
 
 
@@ -58,7 +59,16 @@ def year_end(value: object) -> str | None:
     return day.strftime('%m-%d')
 
 
-def classify_cn(template: str, industry: object) -> str:
+def metadata_policy(company):
+    version = company.get('industry_policy')
+    if company['market'] != 'CN' or not version:
+        return POLICY
+    if version not in CN_METADATA_POLICIES:
+        raise DataError('HISTORY_ANALYSIS_INTEGRITY_FAILED', '沪深行业资格规则版本不受支持')
+    return CN_METADATA_POLICIES[version]
+
+
+def classify_cn(template: str, industry: object, version: str = CN_INDUSTRY_POLICY) -> str:
     catalog = json.loads((REFERENCE_ROOT / 'cn-industry-policy-v2.json').read_bytes())
     if not isinstance(industry, str) or len(industry) > 256:
         industry = ''
@@ -66,15 +76,20 @@ def classify_cn(template: str, industry: object) -> str:
     leaf = industry.split('-')[-1].strip()
     if financial and template in ('1', '2', '3', '4'):
         return 'financial'
-    if template == '4' and leaf in catalog['nonfinancial']:
-        return 'nonfinancial'
+    if template == '4':
+        if leaf in catalog['nonfinancial']:
+            return 'nonfinancial'
+        if version == CN_INDUSTRY_POLICY:
+            extension = json.loads((REFERENCE_ROOT / 'cn-industry-policy-v3.json').read_bytes())
+            if leaf in extension['nonfinancial_additions']:
+                return 'nonfinancial'
     return 'unconfirmed'
 
 
 def derive_metadata(envelope: dict, records: list[dict], observed_at: str) -> dict:
     company = envelope['dataset']['company']
     market, code = company['market'], company['code']
-    policy = CN_POLICY if market == 'CN' and company.get('industry_policy') == 'cn-industry-policy.2' else POLICY
+    policy = metadata_policy(company)
     eligibility = {'state': 'unconfirmed', 'classification': None, 'source_ref': None, 'source_field': None}
     fiscal = {'year_end': None, 'source_ref': None, 'source_field': None, 'policy': 'current_profile_not_historical_proof'}
     if market == 'CN':
@@ -88,7 +103,7 @@ def derive_metadata(envelope: dict, records: list[dict], observed_at: str) -> di
         if template != company['sector_template'] or parser.security_codes != [code + '.' + company['exchange']]:
             raise DataError('DATA_IDENTITY_MISMATCH', '沪深报表模板与冻结身份冲突')
         state = 'nonfinancial' if template == '4' else 'financial' if template in ('1', '2', '3') else 'unconfirmed'
-        if policy == CN_POLICY:
+        if policy != POLICY:
             profiles = [r for r in envelope['raw_responses'] if r['kind'] == 'company_info']
             if len(profiles) != 1:
                 raise DataError('HISTORY_IDENTITY_UNCONFIRMED', '缺少唯一沪深行业资料')
@@ -102,7 +117,7 @@ def derive_metadata(envelope: dict, records: list[dict], observed_at: str) -> di
                     or (industry is not None and not isinstance(industry, str))
                     or (industry or '').split('-')[-1].strip() != company.get('industry')):
                 raise DataError('DATA_IDENTITY_MISMATCH', '沪深行业资料身份或分类冲突')
-            state = classify_cn(template, industry)
+            state = classify_cn(template, industry, company['industry_policy'])
         eligibility.update(state=state, classification=template, source_ref=record['sha256'], source_field='companyType')
         fiscal.update(year_end='12-31', source_ref=record['sha256'], source_field='companyType', policy='verified_cn_calendar_report_contract')
     elif market == 'HK':
@@ -171,7 +186,7 @@ async def analysis_bundle(payload: dict, service: HistoryService | None = None) 
     args = service.validate_input(payload)
     started = time.monotonic()
     envelope = await service.run(payload)
-    policy = CN_POLICY if envelope['dataset']['company'].get('industry_policy') == 'cn-industry-policy.2' else POLICY
+    policy = metadata_policy(envelope['dataset']['company'])
     directory = service.directory / 'analysis' / policy / envelope['input_hash']
     if not args['refresh'] and directory.exists():
         for path in sorted(directory.glob('*.json'), reverse=True):

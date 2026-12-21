@@ -41,6 +41,9 @@ func (r *Runtime) versionsForRun(run taskstore.Run) taskstore.VersionPins {
 	if run.InputContract != taskstore.HistoryContract {
 		return r.versions()
 	}
+	if run.Quick() {
+		return taskstore.VersionPins{WorkerImage: r.imageForRun(run), ToolImage: r.imageForRun(run), InputContract: taskstore.HistoryContract, WorkflowVersion: "history-check.1.0", RuntimeVersion: "finrun-quick.1", MappingVersion: history.MappingSetVersion, AnalysisVersion: history.AnalysisVersion, RulesVersion: "history-demo.1.0"}
+	}
 	if run.PipelineKind == "history_view" {
 		return taskstore.VersionPins{WorkerImage: r.imageForRun(run), InputContract: taskstore.HistoryContract, WorkflowVersion: "history-view.1.0", RuntimeVersion: "finrun-history-runtime.2", MappingVersion: history.MappingSetVersion}
 	}
@@ -121,7 +124,7 @@ func (r *Runtime) fetchHistory(x *activeAttempt, a taskstore.Attempt) (any, erro
 		if err != nil {
 			return nil, err
 		}
-		if a.Run.PipelineKind == "history_research" || a.Run.PipelineKind == "history_check" {
+		if a.Run.PipelineKind == "history_research" || a.Run.Observation() {
 			parentRaw, err := r.historyFiles.Get(artifacts.Ref{SHA256: input.ReceiptRef, Size: input.ReceiptSize})
 			if err != nil {
 				return nil, err
@@ -161,7 +164,7 @@ func (r *Runtime) fetchHistory(x *activeAttempt, a taskstore.Attempt) (any, erro
 	}
 	input := dataapi.HistoryInput{Market: request.Market, Code: request.Code, Refresh: request.Refresh}
 	begin, get, cancelSource := client.BeginHistory, client.GetHistory, client.CancelHistory
-	if a.Run.PipelineKind == "history_research" || a.Run.PipelineKind == "history_check" {
+	if a.Run.PipelineKind == "history_research" || a.Run.Observation() {
 		begin, get, cancelSource = client.BeginHistoryAnalysis, client.GetHistoryAnalysis, client.CancelHistoryAnalysis
 	}
 	view, err := begin(x.ctx, physical, input, 120)
@@ -228,7 +231,7 @@ func (r *Runtime) fetchHistory(x *activeAttempt, a taskstore.Attempt) (any, erro
 		return nil, codedFailure("HISTORY_SOURCE_FAILED")
 	}
 	freeze := r.historyFiles.FreezeHistoryOperation
-	if a.Run.PipelineKind == "history_research" || a.Run.PipelineKind == "history_check" {
+	if a.Run.PipelineKind == "history_research" || a.Run.Observation() {
 		freeze = r.historyFiles.FreezeAnalysisOperation
 	}
 	frozen, err := freeze(a.Run.OwnerID, a.RunID, view.Raw)
@@ -286,7 +289,7 @@ func (r *Runtime) bindHistory(ctx context.Context, a taskstore.Attempt, f artifa
 	}
 	snapshotRef := f.Dataset.SHA256
 	eligibility := ""
-	if a.Run.PipelineKind == "history_research" || a.Run.PipelineKind == "history_check" {
+	if a.Run.PipelineKind == "history_research" || a.Run.Observation() {
 		if f.AnalysisEnvelope == nil {
 			return nil, codedFailure("HISTORY_ELIGIBILITY_UNCONFIRMED")
 		}
@@ -378,7 +381,7 @@ func (r *Runtime) reconcileHistoryData(ctx context.Context, a taskstore.Attempt,
 	}
 	input := dataapi.HistoryInput{Market: request.Market, Code: request.Code, Refresh: request.Refresh}
 	get, cancelSource := client.GetHistory, client.CancelHistory
-	if a.Run.PipelineKind == "history_research" || a.Run.PipelineKind == "history_check" {
+	if a.Run.PipelineKind == "history_research" || a.Run.Observation() {
 		get, cancelSource = client.GetHistoryAnalysis, client.CancelHistoryAnalysis
 	}
 	view, err := cancelSource(ctx, op.PhysicalID, input)

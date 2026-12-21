@@ -3,6 +3,7 @@ package taskstore
 import (
 	"context"
 	"errors"
+	"finrun/internal/history"
 	"fmt"
 	"os"
 	"strings"
@@ -148,5 +149,39 @@ func TestPostgresHistoryMigrationPreservesV6Row(t *testing.T) {
 	old, err := s.Get(ctx, "alice", "old-run")
 	if err != nil || old.Status != "paused" || old.ActiveElapsedUS != 123456 || old.ModelBudgetUsed != 2 || old.SnapshotRef != "old-frozen-hash" || old.InputContract != "legacy" {
 		t.Fatal(fmt.Sprintf("old semantics changed: %+v", old), err)
+	}
+}
+
+func TestPostgresQuickView(t *testing.T) {
+	ctx, s := dbStore(t)
+	run, _, err := s.SubmitHistory(ctx, "alice", "view-quick", "history_view", HistoryRequest{Market: "US", Code: "AAPL", Quick: true})
+	if err != nil || run.ModelBudgetLimit != 0 || !run.Quick() {
+		t.Fatal(run.ID, err)
+	}
+	a, err := s.Claim(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	image := "sha256:" + strings.Repeat("a", 64)
+	pins := VersionPins{WorkerImage: image, ToolImage: image, InputContract: HistoryContract, WorkflowVersion: "history-check.1.0", RuntimeVersion: "finrun-quick.1", AnalysisVersion: "history-analysis.1.0", RulesVersion: "history-demo.1.0", MappingVersion: history.MappingSetVersion}
+	if err = s.PinVersions(ctx, a.ID, a.Token, pins); err != nil {
+		t.Fatal(err)
+	}
+	if err = s.PrepareWorker(ctx, a.ID, a.Token, "finrun-"+a.ID, image); err != nil {
+		t.Fatal(err)
+	}
+	if err = s.ConfirmWorker(ctx, a.ID, a.Token, "container-"+a.ID); err != nil {
+		t.Fatal(err)
+	}
+	if err = s.StartAttempt(ctx, a.ID, a.Token, time.Now().Add(-time.Millisecond)); err != nil {
+		t.Fatal(err)
+	}
+	for _, kind := range []string{"model", "tool"} {
+		if _, _, err = s.BeginOperation(ctx, a.ID, a.Token, "forbidden-"+kind, "physical-"+kind, kind, digest(kind)); !errors.Is(err, ErrInvalid) {
+			t.Fatal(kind, err)
+		}
+	}
+	if _, _, err = s.BeginOperation(ctx, a.ID, a.Token, "history_observation", "physical-observe", "tool", digest("metrics")); err != nil {
+		t.Fatal(err)
 	}
 }

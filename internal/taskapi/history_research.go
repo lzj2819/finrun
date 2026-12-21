@@ -185,7 +185,8 @@ func (s *server) historyResearchReport(w http.ResponseWriter, r *http.Request, s
 	if format == "" {
 		format = "json"
 	}
-	if err != nil || format != "json" && format != "markdown" && format != "bundle" {
+	extension, ok := map[string]string{"json": "txt", "markdown": "txt", "bundle": "zip", "brief": "md", "html": "html", "brief_bundle": "zip"}[format]
+	if err != nil || !ok {
 		fail(w, 400, "invalid_format")
 		return
 	}
@@ -200,9 +201,6 @@ func (s *server) historyResearchReport(w http.ResponseWriter, r *http.Request, s
 	}
 	w.Header().Set("Content-Type", out.ContentType)
 	w.Header().Set("Content-Security-Policy", "default-src 'none'; sandbox")
-	w.Header().Set("Content-Disposition", `attachment; filename="history-report-`+id+`.txt"`)
-	if format == "bundle" {
-		w.Header().Set("Content-Disposition", `attachment; filename="history-report-`+id+`.zip"`)
-	}
+	w.Header().Set("Content-Disposition", `attachment; filename="history-report-`+id+"."+extension+`"`)
 	_, _ = w.Write(out.Data)
 }

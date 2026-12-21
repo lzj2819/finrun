@@ -11,6 +11,7 @@ func (s *server) primaryRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /v1/runs/{id}/events", s.auth(s.historyResearchEvents, false))
 	mux.HandleFunc("GET /v1/runs/{id}/checkpoint", s.auth(s.historyResearchCheckpoint, false))
 	mux.HandleFunc("GET /v1/runs/{id}/report", s.auth(s.historyResearchReport, false))
+	s.investigationRoutes(mux, "/v1/runs")
 	mux.HandleFunc("POST /v1/runs/{id}/{action}", s.auth(s.historyResearchControl, true))
 	mux.HandleFunc("POST /v1/monitors", s.auth(s.historyMonitorCreate, true))
 	mux.HandleFunc("GET /v1/monitors", s.auth(s.historyMonitorList, false))

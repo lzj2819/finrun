@@ -48,6 +48,20 @@ func (s *Store) RetryHistory(ctx context.Context, owner, parent, key string) (Ru
 	if err = quiescent(ctx, tx, parent); err != nil {
 		return Run{}, false, err
 	}
+	var oldRequest HistoryRequest
+	if err := json.Unmarshal(old.HistoryRequest, &oldRequest); err != nil {
+		return Run{}, false, err
+	}
+	if oldRequest.InvestigationParent != nil && oldRequest.InvestigationInputRef != nil {
+		_, err = s.latestInvestigation(ctx, tx, owner, *oldRequest.InvestigationParent,
+			oldRequest.InvestigationInputRef.SHA256, true)
+		if err == nil {
+			return Run{}, false, ErrConflict
+		}
+		if !errors.Is(err, ErrNotFound) {
+			return Run{}, false, err
+		}
+	}
 	existing, err = scanRun(tx.QueryRow(ctx, `SELECT `+runCols+` FROM app.runs WHERE deployment=$1 AND owner_id=$2 AND retry_of=$3 AND status IN ('queued','starting','running','paused','interrupted') ORDER BY created_at DESC LIMIT 1`, s.deployment, owner, parent))
 	if err == nil {
 		return Run{}, false, ErrConflict
@@ -73,10 +87,10 @@ func (s *Store) RetryHistory(ctx context.Context, owner, parent, key string) (Ru
 		return Run{}, false, err
 	}
 	request := HistoryRequest{Market: old.Market, Code: old.CompanyCode, QueryID: parent}
-	var oldRequest HistoryRequest
-	if json.Unmarshal(old.HistoryRequest, &oldRequest) == nil && oldRequest.InvestigationInputRef != nil {
+	if oldRequest.InvestigationInputRef != nil {
 		request = HistoryRequest{Market: old.Market, Code: old.CompanyCode,
-			InvestigationInputRef: oldRequest.InvestigationInputRef, InvestigationSourceMode: old.SourceMode}
+			InvestigationInputRef: oldRequest.InvestigationInputRef, InvestigationSourceMode: old.SourceMode,
+			InvestigationParent: oldRequest.InvestigationParent}
 	}
 	if old.Market == "CN" && old.ExchangeHint != "" {
 		request.Code += "." + old.ExchangeHint

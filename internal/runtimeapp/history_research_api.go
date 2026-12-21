@@ -57,11 +57,47 @@ func (s controlStore) ListHistoryResearch(ctx context.Context, owner string, lim
 		return nil, taskapi.ErrNotFound
 	}
 	rows, err := s.tasks.ListHistory(ctx, owner, "history_research", limit)
-	out := []taskapi.HistoryQuery{}
-	for _, r := range rows {
-		out = append(out, taskapi.HistoryQuery{Run: apiRun(r), Market: r.Market, Pipeline: r.PipelineKind})
+	if err != nil {
+		return nil, apiError(err)
 	}
-	return out, apiError(err)
+	out := make([]taskapi.HistoryQuery, len(rows))
+	var missing []string
+	for i, r := range rows {
+		out[i] = taskapi.HistoryQuery{Run: apiRun(r), Market: r.Market, Pipeline: r.PipelineKind}
+		if r.Status != "succeeded" || r.ReportRef == "" {
+			continue
+		}
+		out[i].Summary = s.runtime.researchSummaries.get(r.ReportRef)
+		if out[i].Summary == nil {
+			missing = append(missing, r.ID)
+		}
+	}
+	if len(missing) == 0 {
+		return out, nil
+	}
+	refs, err := s.tasks.HistoryReportRefs(ctx, owner, missing)
+	if err != nil {
+		return nil, apiError(err)
+	}
+	for i, r := range rows {
+		if ctx.Err() != nil {
+			return nil, ctx.Err()
+		}
+		ref, ok := refs[r.ID]
+		if !ok || ref.SHA256 != r.ReportRef {
+			continue
+		}
+		// Unavailable historical artifacts must not hide the rest of the list.
+		raw, err := s.runtime.historyFiles.Get(ref)
+		if err != nil {
+			continue
+		}
+		if summary := publishedSummary(raw); summary != nil {
+			s.runtime.researchSummaries.put(ref.SHA256, *summary)
+			out[i].Summary = summary
+		}
+	}
+	return out, nil
 }
 func (s controlStore) GetHistoryResearch(ctx context.Context, owner, id string) (taskapi.HistoryQuery, error) {
 	run, err := s.researchRun(ctx, owner, id)
@@ -75,6 +111,10 @@ func (s controlStore) GetHistoryResearch(ctx context.Context, owner, id string) 
 		return out, traceErr
 	}
 	data["trace"] = trace
+	if request, ok := investigationRequest(run); ok && request.InvestigationParent != nil {
+		data["investigation_parent_run_id"] = request.InvestigationParent.RunID
+	}
+	var plan history.AnalysisInput
 	if run.SnapshotRef != "" {
 		ref, err := s.tasks.Artifact(ctx, owner, id, run.SnapshotRef)
 		if err != nil {
@@ -95,8 +135,10 @@ func (s controlStore) GetHistoryResearch(ctx context.Context, owner, id string) 
 			data["investigation_identity"] = identity
 			data["provenance"] = provenance
 			data["periods"] = []any{}
+			if anchor, _ := input["report_anchor"].(map[string]any); str(anchor, "parent_run_id") != "" {
+				data["investigation_parent_run_id"] = str(anchor, "parent_run_id")
+			}
 		} else {
-			var plan history.AnalysisInput
 			if json.Unmarshal(raw, &plan) != nil {
 				return out, taskapi.ErrInvalidInput
 			}
@@ -133,6 +175,18 @@ func (s controlStore) GetHistoryResearch(ctx context.Context, owner, id string) 
 			return out, taskapi.ErrInvalidInput
 		}
 		data["report"] = body
+		if !investigationRun(run) {
+			data["monitor_enabled"] = s.runtime.cfg.MonitorEnabled
+			if s.runtime.cfg.MonitorEnabled {
+				in, inputErr := s.tasks.HistoryInput(ctx, owner, id)
+				doc, _ := body.(map[string]any)
+				data["followable"] = inputErr == nil && researchRun(run) && canFollowReport(run, in, plan, doc)
+			}
+		}
+		if brief, err := buildFinancialBrief(report.Data); err == nil {
+			s.runtime.addDisclosures(run, brief)
+			data["brief"] = brief
+		}
 	}
 	if len(data) > 0 {
 		out.Data = data
@@ -198,6 +252,9 @@ func (s controlStore) HistoryResearchReport(ctx context.Context, owner, id, form
 		return taskapi.Artifact{}, err
 	}
 	if investigationRun(run) {
+		if format != "json" && format != "markdown" && format != "bundle" {
+			return taskapi.Artifact{}, taskapi.ErrInvalidInput
+		}
 		return s.investigationReportArtifact(ctx, owner, run, report, format, raw)
 	}
 	if format == "markdown" && research28Run(run) {
@@ -237,6 +294,18 @@ func (s controlStore) HistoryResearchReport(ctx context.Context, owner, id, form
 			return taskapi.Artifact{}, taskapi.ErrInvalidInput
 		}
 		return taskapi.Artifact{ContentType: "application/zip", Data: zipped}, nil
+	}
+	if format == "brief" || format == "html" || format == "brief_bundle" {
+		parent, err := snapshot.DecodeObject(raw)
+		if err != nil || !boundResearchReport(parent, run) {
+			return taskapi.Artifact{}, taskapi.ErrInvalidInput
+		}
+		b, err := buildFinancialBrief(raw)
+		if err != nil {
+			return taskapi.Artifact{}, taskapi.ErrInvalidInput
+		}
+		s.runtime.addDisclosures(run, b)
+		return b.export(format)
 	}
 	if format == "json" {
 		var body map[string]any

@@ -78,6 +78,16 @@ func TestPrimaryResearchUsesHistoryAndArchiveCannotCreateLegacy(t *testing.T) {
 			t.Fatal("session required", path, w.Code)
 		}
 	}
+	for format, ext := range map[string]string{"html": "html", "brief": "md", "brief_bundle": "zip"} {
+		path := "/v1/history/runs/history-one/report?format=" + format
+		w := req(t, f.handler, "GET", path, "", a, "", "")
+		if w.Code != 200 || w.Header().Get("Content-Disposition") != `attachment; filename="history-report-history-one.`+ext+`"` {
+			t.Fatal(format, w.Code, w.Header())
+		}
+		if req(t, f.handler, "GET", path, "", nil, "", "").Code != 401 {
+			t.Fatal("missing session check")
+		}
+	}
 	if w := req(t, f.handler, "GET", "/v1/archive/runs/run-b", "", a, "", ""); w.Code != 404 {
 		t.Fatal("other owner archive record was visible", w.Code)
 	}

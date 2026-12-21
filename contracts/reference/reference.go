@@ -12,3 +12,6 @@ var HKCategories []byte
 
 //go:embed cn-industry-policy-v2.json
 var CNIndustryPolicy []byte
+
+//go:embed cn-industry-policy-v3.json
+var CNIndustryPolicyV3 []byte

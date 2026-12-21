@@ -41,7 +41,7 @@ func (s *HistoryStore) Quota() int64 { return s.quota }
 // freeze. minAge adds a conservative grace window on top. An unparseable
 // receipt, a foreign file name inside objects/, or a store with objects but
 // zero receipts aborts the pass instead of risking live data.
-func (s *HistoryStore) CollectGarbage(minAge time.Duration, dryRun bool) (GCReport, error) {
+func (s *HistoryStore) CollectGarbage(minAge time.Duration, dryRun bool, registeredObjects ...string) (GCReport, error) {
 	started := time.Now()
 	report := GCReport{DryRun: dryRun}
 	if minAge < 0 {
@@ -53,6 +53,12 @@ func (s *HistoryStore) CollectGarbage(minAge time.Duration, dryRun bool) (GCRepo
 	}
 	defer releaseQuota(f)
 	reachable := map[string]bool{}
+	for _, digest := range registeredObjects {
+		if !digestPattern.MatchString(digest) {
+			return report, errors.New("invalid recorded history artifact")
+		}
+		reachable[digest] = true
+	}
 	err = filepath.WalkDir(filepath.Join(s.store.root, "receipts"), func(path string, entry fs.DirEntry, err error) error {
 		if err != nil {
 			return err

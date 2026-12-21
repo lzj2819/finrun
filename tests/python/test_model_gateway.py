@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import sys
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'python'))
 
@@ -62,6 +63,19 @@ class GatewayModelTests(unittest.TestCase):
         self.assertEqual(self.client_base_url(), "http://host.docker.internal:8080/internal/v1/model")
         model = GatewayModel.__name__  # the factory returns the gateway subclass
         self.assertEqual(model, "GatewayModel")
+
+    def test_protocol15_live_factory_constructs_the_gateway_without_a_request(self):
+        from finrun_agent.investigation_v1.__main__ import build_live_model
+        from finrun_agent.model import MAX_MODEL_REQUEST_BYTES, MAX_MODEL_RESPONSE_BYTES
+        from finrun_agent.model_gateway import GatewayModel
+        gateway = "http://host.docker.internal:8080/internal/v1/model"
+        with patch.dict(os.environ, {"FINRUN_MODEL_GATEWAY_URL": gateway}), patch("openai.AsyncOpenAI") as transport:
+            model = build_live_model("controlled-gateway-token", "deepseek-flash")
+        self.assertIsInstance(model, GatewayModel)
+        self.assertEqual(model._request_bytes, MAX_MODEL_REQUEST_BYTES)
+        self.assertEqual(model._response_bytes, MAX_MODEL_RESPONSE_BYTES)
+        self.assertEqual(transport.call_args.kwargs["base_url"], gateway)
+        transport.return_value.chat.completions.create.assert_not_called()
 
     def test_default_mode_still_pins_provider_endpoint(self):
         self.assertEqual(self.client_base_url(), DEEPSEEK_URL)

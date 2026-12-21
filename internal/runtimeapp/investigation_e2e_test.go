@@ -3,6 +3,7 @@ package runtimeapp
 // Opt-in：真实 Linux Worker/tools + 真实 PostgreSQL；仅合成冻结输入和 Mock。
 
 import (
+	"archive/zip"
 	"bytes"
 	"context"
 	"encoding/json"
@@ -20,18 +21,57 @@ import (
 
 	"finrun/internal/artifacts"
 	"finrun/internal/sandbox"
+	"finrun/internal/taskapi"
 	"finrun/internal/taskstore"
 	"finrun/internal/worker"
 	"github.com/moby/moby/client"
 )
+
+// The Linux/PG regression uses the real worker graph with deterministic
+// local model responses. The same draft is returned after the one revision.
+type unchangedRevisionInvestigationEngine struct{ *client.Client }
+
+func (e unchangedRevisionInvestigationEngine) ContainerCreate(ctx context.Context, options client.ContainerCreateOptions) (client.ContainerCreateResult, error) {
+	if strings.Join(options.Config.Entrypoint, " ") == "python -m finrun_agent.investigation_v1" && len(options.Config.Cmd) == 0 {
+		options.Config.Entrypoint = []string{"python", "-c", `
+import json
+from finrun_agent.investigation_v1 import __main__ as worker
+
+class UnchangedRevision(worker.MockModel):
+    async def complete(self, request):
+        response = await super().complete(request)
+        data = worker.strict_json(request['messages'][1]['content'].split('INPUT_DATA\n', 1)[1].split('\nOUTPUT_SCHEMA\n', 1)[0].encode())
+        value = json.loads(response['message']['content'])
+        if data['node'] == 'analyst':
+            kept = value['claims'][0]
+            assert kept['claim_type'] == 'company_explanation'
+            value['claims'].append(dict(kept, claim_type='observation',
+                                        answered_aspect='profit_divergence',
+                                        statement='现有片段还提供了一项待核实的观察。'))
+        elif data['node'] == 'reviewer':
+            ids = {claim['claim_id'] for claim in data['claims'] if claim['answered_aspect'] == 'profit_divergence'}
+            for decision in value['decisions']:
+                if decision['claim_id'] in ids:
+                    decision.update(decision='revise', reason_code='unsupported_or_incomplete')
+        response['message']['content'] = json.dumps(value, ensure_ascii=False)
+        return response
+
+worker.MockModel = UnchangedRevision
+raise SystemExit(worker.main())
+`}
+	}
+	return e.Client.ContainerCreate(ctx, options)
+}
 
 func TestInvestigationRealContainerFlow(t *testing.T) {
 	image, network, cp := os.Getenv("FINRUN_A1_IMAGE"), os.Getenv("FINRUN_A1_NETWORK"), os.Getenv("FINRUN_A1_CP_DSN")
 	if image == "" || network == "" || cp == "" {
 		t.Skip("investigation isolated Docker/PG environment is not configured")
 	}
-	for _, mode := range []string{"normal", "pause", "unknown"} {
+	for _, mode := range []string{"normal", "pause", "unknown", "cashflow-CN", "cashflow-HK", "cashflow-US", "cashflow-US-revise-unchanged"} {
 		t.Run(mode, func(t *testing.T) {
+			anchored := strings.HasPrefix(mode, "cashflow-")
+			unchangedRevision := mode == "cashflow-US-revise-unchanged"
 			ctx, r, old := regressionRuntime(t)
 			if err := r.tasks.FinishAttempt(ctx, old.ID, old.Token, taskstore.ExitProof{ContainerID: "regression-worker-no-container", WorkerExited: true, WorkerRemoved: true, ExitedAt: time.Now().UTC(), ExitCode: 1}, "failed"); err != nil {
 				t.Fatal(err)
@@ -46,7 +86,11 @@ func TestInvestigationRealContainerFlow(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			workers, err := worker.New(engine, worker.Config{Image: image, DeploymentID: r.cfg.Deployment, NetworkMode: network, AgentEnabled: true})
+			var workerEngine worker.Engine = engine
+			if unchangedRevision {
+				workerEngine = unchangedRevisionInvestigationEngine{engine}
+			}
+			workers, err := worker.New(workerEngine, worker.Config{Image: image, DeploymentID: r.cfg.Deployment, NetworkMode: network, AgentEnabled: true})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -101,16 +145,40 @@ func TestInvestigationRealContainerFlow(t *testing.T) {
 			server.Start()
 			defer server.Close()
 			fixture := os.Getenv("FINRUN_INVESTIGATION_FIXTURE")
-			if fixture == "" {
+			if anchored {
+				folder := os.Getenv("FINRUN_A1_FIXTURES")
+				if folder == "" {
+					t.Skip("report-bound investigation fixtures are not configured")
+				}
+				fixture = filepath.Join(folder, mode+".json")
+				if unchangedRevision {
+					fixture = filepath.Join(folder, "cashflow-US.json")
+				}
+			} else if fixture == "" {
 				fixture = filepath.Join("..", "..", "contracts", "fixtures", "investigation_canary_input.json")
 			}
 			raw, err := os.ReadFile(fixture)
 			if err != nil {
 				t.Fatal(err)
 			}
-			run, err := r.SubmitInvestigationCanary(ctx, old.Run.OwnerID, "investigation-e2e-"+mode, raw)
-			if err != nil {
-				t.Fatal(err)
+			store := controlStore{apiStore: apiStore{tasks: r.tasks, files: r.files}, runtime: r}
+			key := "investigation-e2e-" + mode
+			var runID, parentID string
+			if anchored {
+				parent := seedReportBoundInvestigation(t, ctx, r, old.Run.OwnerID, raw)
+				parentID = parent.ID
+				start, availability, err := store.StartInvestigation(ctx, parent.OwnerID, parent.ID,
+					taskapi.InvestigationSubmit{QuestionID: taskapi.CashflowInvestigationQuestion, RequestKey: key})
+				if err != nil || !start.Created || start.RunID == "" {
+					t.Fatal("anchored report did not queue", availability, err)
+				}
+				runID = start.RunID
+			} else {
+				run, err := r.SubmitInvestigationCanary(ctx, old.Run.OwnerID, key, raw)
+				if err != nil {
+					t.Fatal(err)
+				}
+				runID = run.ID
 			}
 			execute := func() {
 				a, err := r.tasks.Claim(ctx)
@@ -124,11 +192,10 @@ func TestInvestigationRealContainerFlow(t *testing.T) {
 				r.execute(x)
 			}
 			execute()
-			current, err := r.tasks.Get(ctx, run.OwnerID, run.ID)
+			current, err := r.tasks.Get(ctx, old.Run.OwnerID, runID)
 			if err != nil {
 				t.Fatal(err)
 			}
-			store := controlStore{apiStore: apiStore{tasks: r.tasks, files: r.files}, runtime: r}
 			if mode == "pause" {
 				if current.Status != "paused" || current.ModelBudgetUsed != 1 {
 					t.Fatalf("pause boundary failed: %s sends=%d", current.Status, current.ModelBudgetUsed)
@@ -141,7 +208,7 @@ func TestInvestigationRealContainerFlow(t *testing.T) {
 					t.Fatal("owner-scoped resume", err)
 				}
 				execute()
-				current, err = r.tasks.Get(ctx, run.OwnerID, run.ID)
+				current, err = r.tasks.Get(ctx, old.Run.OwnerID, runID)
 				if err != nil {
 					t.Fatal(err)
 				}
@@ -163,7 +230,11 @@ func TestInvestigationRealContainerFlow(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			if current.Status != "succeeded" || current.ModelBudgetUsed != 3 || current.ModelBudgetLimit != 5 {
+			expectedSends := 3
+			if unchangedRevision {
+				expectedSends = 4
+			}
+			if current.Status != "succeeded" || current.ModelBudgetUsed != expectedSends || current.ModelBudgetLimit != 5 {
 				var terminalCode string
 				_ = r.pool.QueryRow(ctx, `SELECT coalesce(exit_proof->>'error_code','') FROM app.attempts WHERE run_id=$1 ORDER BY epoch DESC LIMIT 1`, current.ID).Scan(&terminalCode)
 				t.Logf("terminal error code: %s", terminalCode)
@@ -183,9 +254,48 @@ func TestInvestigationRealContainerFlow(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
+			if output := os.Getenv("FINRUN_A1_OUTPUT"); output != "" {
+				if err = os.WriteFile(filepath.Join(output, "investigation-"+mode+"-report.json"), report.Data, 0600); err != nil {
+					t.Fatal(err)
+				}
+			}
 			var body map[string]any
-			if json.Unmarshal(report.Data, &body) != nil || body["formal_report"] != true || body["schema_version"] != "investigation-report.1" || body["reading"].(map[string]any)["schema_version"] != investigationReading {
+			version, readingVersion := "investigation-report.1", investigationReading
+			if anchored {
+				version, readingVersion = "investigation-report.2", anchoredInvestigationReading
+			}
+			if err = json.Unmarshal(report.Data, &body); err != nil {
+				t.Fatal("decode investigation report", err)
+			}
+			reading, _ := body["reading"].(map[string]any)
+			if body["formal_report"] != true || body["schema_version"] != version || str(reading, "schema_version") != readingVersion {
 				t.Fatal("report not formally published with independent reading")
+			}
+			if unchangedRevision {
+				steps, _ := body["model_steps"].([]any)
+				claims, _ := body["claims"].([]any)
+				fallbacks, _ := body["review_fallbacks"].([]any)
+				var aspect, reason string
+				if len(claims) == 1 {
+					claim, _ := claims[0].(map[string]any)
+					aspect = str(claim, "answered_aspect")
+				}
+				if len(fallbacks) == 1 {
+					fallback, _ := fallbacks[0].(map[string]any)
+					reason = str(fallback, "reason")
+				}
+				if len(steps) != 4 || len(claims) != 1 || len(fallbacks) != 1 || aspect != "cashflow_change" || reason != "revision_budget_exhausted_reject" {
+					t.Fatalf("unchanged revision report: model_steps=%d claims=%d kept_aspect=%q fallbacks=%d fallback_reason=%q",
+						len(steps), len(claims), aspect, len(fallbacks), reason)
+				}
+			}
+			if anchored {
+				anchor, _ := body["report_anchor"].(map[string]any)
+				question, _ := anchoredInvestigationQuestion(body)
+				index, _ := body["evidence_index"].(map[string]any)
+				if str(anchor, "parent_run_id") != parentID || str(question, "status") != "partially_answered" || len(index) == 0 || current.SourceMode != "sample" {
+					t.Fatal("anchored report lost parent, evidence, partial coverage, or sample provenance", anchor, question, current.SourceMode)
+				}
 			}
 			if _, err = store.HistoryResearchReport(ctx, "foreign", current.ID, "json"); err == nil {
 				t.Fatal("foreign owner report access")
@@ -195,6 +305,12 @@ func TestInvestigationRealContainerFlow(t *testing.T) {
 				if err != nil || len(artifact.Data) == 0 {
 					t.Fatal(format, err)
 				}
+				if anchored && format == "bundle" {
+					zipped, err := zip.NewReader(bytes.NewReader(artifact.Data), int64(len(artifact.Data)))
+					if err != nil || len(zipped.File) != 2 {
+						t.Fatal("anchored reading bundle is incomplete", err)
+					}
+				}
 			}
 			checkpoint, err := r.inspectCheckpoint(ctx, current)
 			if err != nil || checkpoint["phase"] != "done" || checkpoint["compatible"] != true {
@@ -202,11 +318,6 @@ func TestInvestigationRealContainerFlow(t *testing.T) {
 			}
 			if err = workers.CheckRunQuiescent(ctx, current.ID); err != nil {
 				t.Fatal("resources remain", err)
-			}
-			if output := os.Getenv("FINRUN_A1_OUTPUT"); output != "" {
-				if err = os.WriteFile(filepath.Join(output, "investigation-"+mode+"-report.json"), report.Data, 0600); err != nil {
-					t.Fatal(err)
-				}
 			}
 			t.Logf("verified %s: real Docker/PG, 5-send ceiling, independent report and quiescent resources", mode)
 		})

@@ -4,6 +4,16 @@
 
 当前生产链为 **3.2 / reading-policy 5.0**，使用 Planner、Analyst、Reviewer、Interpreter 四角色；Interpreter 只选择程序生成的关系，不能自由书写派生数值。reading5提供论证式主旨、关键发现、同源指标/图表和证据manifest。每个 history research run 最多 7 次发送预留、15 分钟活动预算。当前实施状态和验证边界以 [STATUS](docs/STATUS.md) 与 [VALIDATION](docs/VALIDATION.md) 为准。应用入口为 [本机生产网页](http://127.0.0.1:8080/)，历史真实只读演示及原始工件已按 [归档说明](docs/ARCHIVE.md) 移到项目外保存。
 
+## 五阶段核心功能
+
+在工作台输入证券代码，打开公司页。可按财期重看历史版本，核对报告依据，按需创建深度研究或关注公司。深度研究及订阅依部署配置可能产生费用。
+
+**适用范围和限制**　公告自动摘录目前仅支持符合条件的沪深公司，需另行启动宿主公告进程。无法确认行业或不符合分析资格时仅展示数据。既往在线验证中 09988 有期间冲突，JPM 响应超过上限。真实模型增益、跨披露期自动更新和人工阅读效率尚未完成本轮验收。旧实验报告 ZIP 仍有压缩字节差异。详见[验收记录](docs/VALIDATION.md)和[公开样本复验](docs/SETUP.md#公开样本复验)。
+
+## 快速阅读与公告核查
+
+从公司页选择“生成基础速读”，只取数和计算指标。已有速读可直接重开。符合条件的沪深非金融公司在启用原文准备队列后可选择“查阅同期公告（不调用模型）”。页面把公司说明、程序计算和待核实问题分开。深度研究和订阅沿用原有模型策略。详见[速读操作](docs/implementation/quick-phase4-20261214.md)、[原文核查与运行限制](docs/implementation/disclosure-phase5-20261214.md)和[最新验收与本机维护](docs/implementation/phase5-acceptance-20261215.md)。
+
 ## 能展示什么
 
 - 冻结输入、原币、严格累计/TTM/同比与 unknown，不补零、不猜财年。
@@ -19,6 +29,8 @@
 已有报告与演示不会自动调用模型。按 [演示说明](docs/DEMO.md) 启动只绑定 localhost 的静态预览；其中模拟报告与真实报告派生展示分别标识。静态演示不需要启动生产服务。
 
 [当前架构图](docs/CURRENT_ARCHITECTURE.md) · [可复现评测](docs/evaluation/README.md) · [故障案例与项目贡献](docs/PROJECT_EVIDENCE.md)
+
+[报告内原文核查](docs/implementation/cashflow-investigation-guide.md)可在配置了配套冻结公告的财报中，沿着同期现金流规则核对公司披露。核查使用独立任务，并提供同源原文证据与下载。
 
 ## 开发与运行
 

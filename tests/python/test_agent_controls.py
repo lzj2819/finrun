@@ -79,9 +79,9 @@ class AgentControlTests(unittest.IsolatedAsyncioTestCase):
         @asynccontextmanager
         async def checkpoint(_):
             yield saver
-        with patch("finrun_agent.__main__.DeepSeekModel", return_value=model), patch("finrun_agent.__main__.ControlClient", return_value=go), patch(
+        with patch("finrun_agent.__main__.build_model", return_value=model), patch("finrun_agent.__main__.ControlClient", return_value=go), patch(
                 "langgraph.checkpoint.postgres.aio.AsyncPostgresSaver.from_conn_string", side_effect=checkpoint):
-            summary = await agent_main(AgentBootstrap(bootstrap, "controlled-key", "controlled-model", "postgresql://cp:controlled@postgres/finrun", ""))
+            summary = await agent_main(AgentBootstrap(bootstrap, "controlled-key", "controlled-model", "postgresql://cp:controlled@postgres/finrun", "", reviewer_model=""))
         self.assertEqual(set(summary), {"protocol_version", "run_id", "attempt_id", "status", "snapshot_id", "snapshot_hash", "metrics_ref"})
         self.assertEqual(summary["status"], "paused")
         self.assertEqual((summary["snapshot_id"], summary["snapshot_hash"], summary["metrics_ref"]), ("", "", ""))

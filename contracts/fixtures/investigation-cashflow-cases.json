@@ -1,0 +1,117 @@
+{
+  "source_mode": "sample",
+  "report_period": "2026-06-30",
+  "comparison_period": "2025-06-30",
+  "cases": [
+    {
+      "id": "cn_both_aspects_supported",
+      "market": "CN",
+      "code": "600999",
+      "company": "合成沪深公司",
+      "format": "pdf-layout",
+      "query": "经营活动现金流 现金回收 备货 支出 应收账款 会计利润",
+      "passages": [
+        {"page": 12, "text": "公司披露，年初至报告期末合并报表的经营活动现金流同比下降主要来自备货支出增加及客户回款延后。"},
+        {"page": 13, "text": "管理层说明，应收账款所对应的收入已计入当期利润，但尚未全部收现，这使年初至报告期末合并净利润和同期经营现金流出现背离。"},
+        {"page": 14, "text": "然而，备货增加并非意味着需求下降，本报告未就未来现金回收作出承诺。"}
+      ],
+      "drafts": [
+        {"aspect": "cashflow_change", "match": "备货支出增加及客户回款延后", "decision": "accept", "expected_bridge": "none"},
+        {"aspect": "profit_divergence", "match": "收入已计入当期利润，但尚未全部收现", "decision": "accept", "expected_bridge": "company_causal"}
+      ],
+      "expected_status": "answered",
+      "expected_ocr_excluded": 0,
+      "expected_counter_text": "备货增加并非意味着需求下降"
+    },
+    {
+      "id": "hk_partial_with_low_confidence_ocr",
+      "market": "HK",
+      "code": "09999",
+      "company": "合成港股公司",
+      "format": "pdf-layout",
+      "query": "operating cash flow supplier inventory payable 經營 現金流 存貨 利潤",
+      "passages": [
+        {"page": 22, "text": "管理層在上半年累計合併報表披露，向供應商支付存貨款項的時間提前，使本期經營現金流同比下降。"},
+        {"page": 23, "text": "然而，管理層未在此段提供淨利潤與經營現金流的完整對賬。供應商付款亦不代表全部成因。"},
+        {"page": 24, "confidence": 30, "text": "低置信示例：經營現金流和淨利潤背離完全由管理層披露的存貨支付造成。"}
+      ],
+      "drafts": [
+        {"aspect": "cashflow_change", "match": "支付存貨款項的時間提前", "decision": "accept", "expected_bridge": "none"}
+      ],
+      "expected_status": "partially_answered",
+      "expected_ocr_excluded": 1,
+      "expected_counter_text": "供應商付款亦不代表全部成因",
+      "excluded_text": "低置信示例"
+    },
+    {
+      "id": "us_supported_html_locator",
+      "market": "US",
+      "code": "SYNTH",
+      "company": "Synthetic US Company",
+      "format": "sec-html",
+      "query": "operating cash flow net income supplier payments reconciliation",
+      "passages": [
+        {"text": "The company stated that earlier inventory supplier payments reduced consolidated operating cash flow for the six months ended June compared with the prior year."},
+        {"text": "However, the operating cash flow discussion does not include a complete reconciliation to consolidated net income."}
+      ],
+      "drafts": [
+        {"aspect": "cashflow_change", "match": "earlier inventory supplier payments reduced consolidated operating cash flow", "decision": "accept", "expected_bridge": "none"}
+      ],
+      "expected_status": "partially_answered",
+      "expected_ocr_excluded": 0,
+      "expected_counter_text": "does not include a complete reconciliation"
+    },
+    {
+      "id": "us_counterevidence_blocks_overreach",
+      "market": "US",
+      "code": "SYNTH",
+      "company": "Synthetic US Company",
+      "format": "sec-html",
+      "query": "operating cash flow accounts receivable net income reconciliation management",
+      "passages": [
+        {"text": "The company described a decline in consolidated operating cash flow and a positive consolidated net income for the six months ended June."},
+        {"text": "However, management did not attribute the movement to receivables and provided no reconciliation between operating cash flow and consolidated net income."}
+      ],
+      "drafts": [
+        {"aspect": "profit_divergence", "statement": "Management attributed the entire divergence to accounts receivable collection timing.", "match": "a positive consolidated net income", "decision": "accept"}
+      ],
+      "expected_status": "unresolved",
+      "expected_ocr_excluded": 0,
+      "expected_counter_text": "provided no reconciliation",
+      "expected_program_rejection": "cashflow_explanation_requires_narrative"
+    },
+    {
+      "id": "us_accounting_reconciliation_is_distinct",
+      "market": "US",
+      "code": "SYNTH",
+      "company": "Synthetic US Company",
+      "format": "sec-html",
+      "query": "operating cash flow consolidated net income management reconciliation",
+      "passages": [
+        {"text": "For the six months ended June, management reconciles consolidated net income to operating cash flow by adding back depreciation and adjusting for working capital."},
+        {"text": "However, the company did not attribute the divergence to a single business driver."}
+      ],
+      "drafts": [
+        {"aspect": "profit_divergence", "match": "adding back depreciation and adjusting for working capital", "decision": "accept", "expected_bridge": "reconciliation"}
+      ],
+      "expected_status": "partially_answered",
+      "expected_ocr_excluded": 0,
+      "expected_counter_text": "did not attribute the divergence to a single business driver"
+    },
+    {
+      "id": "cn_only_comparison_period_rejected",
+      "market": "CN",
+      "code": "600999",
+      "company": "合成沪深公司",
+      "format": "pdf-layout",
+      "query": "经营活动现金流 回款 以前年度",
+      "document_period": "comparison_period",
+      "passages": [
+        {"page": 6, "text": "公司仅披露上年同期经营现金流下降与客户回款延后有关。"}
+      ],
+      "drafts": [],
+      "expected_status": "input_rejected",
+      "expected_ocr_excluded": 0
+    }
+  ]
+}

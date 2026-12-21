@@ -234,6 +234,48 @@ func TestBuildAnalysisDeduplicatesSDKMetadata(t *testing.T) {
 	}
 }
 
+func TestBuildAnalysisDeduplicatesUncitedSDKDateLists(t *testing.T) {
+	raw := fixture(t, "history-analysis-hk-total-v2-controlled.json")
+	a, err := ValidateAnalysis(raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	listBody := []byte(`{"data":[{"REPORT_DATE":"2026-09-30"},{"REPORT_DATE":"2026-06-30"}]}`)
+	ref := snapshot.Digest(listBody)
+	makeMetadata := func(id, endpoint, observed string) map[string]any {
+		return map[string]any{"id": id, "kind": "sdk_metadata", "provider": "akshare", "sha256": ref,
+			"bytes": len(listBody), "body_base64": base64.StdEncoding.EncodeToString(listBody),
+			"started_at": observed, "finished_at": observed,
+			"request": map[string]any{"method": "GET", "url": "https://emweb.securities.eastmoney.com/PC_HSF10/NewFinanceAnalysis/" + endpoint + "?companyType=4&reportDateType=0&code=SH601668"}}
+	}
+	income := makeMetadata("sdk.007", "lrbDateAjaxNew", "2026-12-02T20:52:58.732545+08:00")
+	cashflow := makeMetadata("sdk.012", "xjllbDateAjaxNew", "2026-12-02T20:53:03.486314+08:00")
+	a.Object["raw_responses"] = append(a.Object["raw_responses"].([]any), income, cashflow)
+	recordsBefore, err := json.Marshal(a.Object["raw_responses"])
+	if err != nil {
+		t.Fatal(err)
+	}
+	plan, err := BuildAnalysis(a)
+	if err != nil {
+		t.Fatal(err)
+	}
+	record := plan.SourceRegistry[ref]
+	if record.Request["url"] != income["request"].(map[string]any)["url"] || record.StartedAt != income["started_at"] {
+		t.Fatalf("unexpected representative metadata: %+v", record)
+	}
+	recordsAfter, err := json.Marshal(a.Object["raw_responses"])
+	if err != nil || !bytes.Equal(recordsBefore, recordsAfter) {
+		t.Fatal("date-list selection mutated the verified raw request records", err)
+	}
+	first := a.History.Dataset.Periods[0]
+	fact := first.Fields["revenue"]
+	fact.SourceRef = &ref
+	first.Fields["revenue"] = fact
+	if _, err = BuildAnalysis(a); err == nil || err.Error() != "conflicting source registry metadata" {
+		t.Fatal("ambiguous field source was accepted", err)
+	}
+}
+
 func TestRehashedAmountMustStillMatchSource(t *testing.T) {
 	raw := fixture(t, "history-cn-controlled.json")
 	obj, _ := snapshot.DecodeObject(raw)

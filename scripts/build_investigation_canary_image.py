@@ -56,20 +56,26 @@ def main():
              '--label', 'io.finrun.investigation_overlay=' + name, args.base)
         created = True
         buffer = io.BytesIO()
+        sources = []
+        for package in ('finrun_agent', 'finrun_data', 'finrun_worker', 'finrun_tools'):
+            for source in sorted((ROOT / 'python' / package).rglob('*')):
+                if not source.is_file() or source.is_symlink():
+                    continue
+                relative = source.relative_to(ROOT / 'python')
+                if source.suffix == '.py' or (package == 'finrun_agent' and len(relative.parts) > 2
+                                              and relative.parts[1] == 'prompts' and source.suffix == '.md'):
+                    sources.append(source)
+        sources.extend(sorted((ROOT / 'contracts/reference').glob('*.json')))
         with tarfile.open(fileobj=buffer, mode='w') as archive:
-            for package in ('finrun_agent', 'finrun_data', 'finrun_worker', 'finrun_tools'):
-                for source in sorted((ROOT / 'python' / package).rglob('*')):
-                    if not source.is_file() or source.is_symlink():
-                        continue
-                    relative = source.relative_to(ROOT / 'python')
-                    if source.suffix != '.py' and not (package == 'finrun_agent' and len(relative.parts) > 2 and relative.parts[1] == 'prompts' and source.suffix == '.md'):
-                        continue
-                    key = 'python/' + relative.as_posix()
-                    raw = source.read_bytes()
-                    record['source_sha256'][key] = hashlib.sha256(raw).hexdigest()
-                    info = tarfile.TarInfo('opt/finrun/' + key)
-                    info.size, info.mode, info.mtime = len(raw), 0o644, 0
-                    archive.addfile(info, io.BytesIO(raw))
+            for source in sources:
+                if not source.is_file() or source.is_symlink():
+                    raise ValueError('overlay source is not a regular file')
+                key = source.relative_to(ROOT).as_posix()
+                raw = source.read_bytes()
+                record['source_sha256'][key] = hashlib.sha256(raw).hexdigest()
+                info = tarfile.TarInfo('opt/finrun/' + key)
+                info.size, info.mode, info.mtime = len(raw), 0o644, 0
+                archive.addfile(info, io.BytesIO(raw))
         call('cp', '-', name + ':/', data=buffer.getvalue(), timeout=90)
         tag = 'finrun-agent:investigation-canary-' + uuid.uuid4().hex[:12]
         call('commit', name, tag, timeout=180)

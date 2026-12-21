@@ -73,8 +73,8 @@ function readingChart(reading, chart){
   figure.append(readingDetails("查看同源精确数据表",[scroll,...omissions]));return figure;
 }
 
-function renderReadingResearchReport(report){
-  if(report.reading?.schema_version==="research-reading.3.0"||report.reading?.schema_version==="research-reading.4.0"||report.reading?.schema_version==="research-reading.5.0")return renderReaderV3(report);
+function renderReadingResearchReport(report, cashflowInvestigation, brief){
+  if(report.reading?.schema_version==="research-reading.3.0"||report.reading?.schema_version==="research-reading.4.0"||report.reading?.schema_version==="research-reading.5.0")return renderReaderV3(report,cashflowInvestigation,brief);
   if(report.reading?.schema_version==="research-reading.2.0")return renderReaderV2(report);
   const root=node("div",null,"reading-report"),reading=report.reading,review=report.research?.reviewer;
   const statements=report.research?.analyst?.statements||[],accepted=new Set((review?.decisions||[]).filter(d=>d.decision==="accept").map(d=>d.target_id));
@@ -167,11 +167,35 @@ function renderReaderV2(report){
  }catch(error){root.replaceChildren(node("p","阅读内容与获准报告不一致，未展示。","form-message error"));}})();return root;
 }
 function reader5Table(headers, rows){
- const table=node("table",null,"reading-table"),head=node("tr");for(const text of headers)head.append(node("th",text));table.append(head);
- for(const values of rows){const tr=node("tr");for(const value of values){if(value instanceof Node)tr.append(value);else tr.append(node("td",String(value)));}table.append(tr);}return table;
+ const table=node("table",null,"reading-table"),head=table.createTHead().insertRow();
+ for(const text of headers){
+  const th=node("th",text);th.scope="col";head.append(th);
+ }
+ const body=table.createTBody();
+ for(const values of rows){
+  const tr=node("tr");
+  for(const value of values){
+   const cell=node("td");
+   cell.append(value instanceof Node?value:String(value));
+   tr.append(cell);
+  }
+  body.append(tr);
+ }
+ return table;
 }
-function reader5MetricTable(rows){
- const body=rows.map(row=>{const refs=node("span");for(const anchor of row.evidence_anchors||[]){const a=node("a","依据");a.href="#"+anchor;refs.append(a);}return [row.label,row.period_end+" / "+row.basis,row.value?.text||"无法确认",row.yoy?.text||"不适用或暂未纳入",refs];});
+function reader5MetricTable(rows,evidence){
+ const body=rows.map(row=>{
+  const ids=[...new Set(row.evidence_anchors||[])];
+  let refs="暂无依据";
+  if(ids.length && ids.every(id=>evidence.has(id))){
+   refs=node("button","查看 "+ids.length+" 项","text-button metric-evidence");
+   refs.type="button";
+   refs.setAttribute("aria-label",row.label+"，查看 "+ids.length+" 项依据");
+   refs.setAttribute("aria-controls","evidence-drawer");
+   refs.addEventListener("click",()=>openEvidenceDrawer(ids,evidence,refs));
+  }
+  return [row.label,row.period_end+" / "+row.basis,row.value?.text||"无法确认",row.yoy?.text||"不适用或暂未纳入",refs];
+ });
  const scroll=node("div",null,"history-scroll");scroll.append(reader5Table(["指标","实际期间 / 口径","本期","同比","依据"],body));const section=node("section",null,"reader5-metrics");section.append(node("h3","核心指标"),scroll);return section;
 }
 function reader5ChartTable(chart){
@@ -182,26 +206,130 @@ function reader5ChartTable(chart){
 
 const evidenceDrawerState={returnFocus:null};
 function closeEvidenceDrawer(){const drawer=$("evidence-drawer");if(!drawer||drawer.hidden)return;drawer.hidden=true;drawer.replaceChildren();document.body.classList.remove("evidence-open");if(evidenceDrawerState.returnFocus?.isConnected)evidenceDrawerState.returnFocus.focus();evidenceDrawerState.returnFocus=null;}
-function openEvidenceDrawer(anchors,evidence,trigger){
+function showEvidenceDrawer(title,cards,trigger){
  const drawer=$("evidence-drawer");if(!drawer)return;evidenceDrawerState.returnFocus=trigger;drawer.replaceChildren();
  const header=node("header",null,"evidence-drawer-header"),close=node("button","关闭","text-button");close.setAttribute("aria-label","关闭证据抽屉");close.addEventListener("click",closeEvidenceDrawer);
- header.append(node("h3","本段证据 · "+anchors.length+" 项"),close);drawer.append(header);
+ header.append(node("h3",title),close);drawer.append(header,...cards);
+ drawer.hidden=false;document.body.classList.add("evidence-open");drawer.scrollTop=0;close.focus({preventScroll:true});
+}
+function openEvidenceDrawer(anchors,evidence,trigger,sources=[]){
+ const cards=[];
  const statuses={complete:"完整",incomplete:"不完整",not_applicable:"无需回源（缺失项）"};
  for(const id of anchors){
   const e=evidence.get(id);if(!e)continue;const card=node("section",null,"evidence-card");card.append(node("h4",e.label+" · "+e.period));
   card.append(node("p",e.value+"；精确原值："+(e.raw_value===null?"无法确认":e.raw_value+" "+e.raw_unit)),node("p","币种："+e.currency+" · 范围："+e.scope,"muted"));
+  for(const s of sources.filter(s=>s.Anchor===id&&s.Source.startsWith("chart_"))){
+   card.append(node("p",s.Label+"原值（"+s.Currency+"）"+s.Raw+" "+s.Unit));
+  }
   if(e.source_status)card.append(node("p","来源状态："+statuses[e.source_status],"status-note"));
   card.append(node("p","出处："+e.source,"reading-evidence"));
   if(e.source_fields?.length){const fields=node("div");for(const field of e.source_fields)fields.append(node("p",(field.field||"原始字段")+" · "+(field.source_label||field.source_field||"未标注")+" · "+(field.source_field||"未标注"),"fine-print"));card.append(readingDetails("原始字段与引用",[fields]));}
   for(const record of e.source_records||[]){const request=record.request||{};card.append(node("p",(record.provider||"来源未标注")+" · "+(record.kind||"财务字段"),"fine-print"));if(typeof request.url==="string"&&request.url.startsWith("https://")){const link=node("a","打开公共来源请求");link.href=request.url;link.target="_blank";link.rel="noreferrer";card.append(link);}}
-  drawer.append(card);
+  cards.push(card);
  }
- drawer.hidden=false;document.body.classList.add("evidence-open");close.focus();
+ showEvidenceDrawer("本段证据 · "+cards.length+" 项",cards,trigger);
 }
 document.addEventListener("keydown",event=>{if(event.key==="Escape")closeEvidenceDrawer();});
 
-function renderReaderV3(report){
- const root=node("article",null,"reading-report reader-v3");root.append(node("p","正在核对阅读内容…"));
+function researchLimitations(report){
+ const missing=new Set((report.reading.reader?.evidence||[]).filter(e=>e.raw_value===null).map(e=>e.label).filter(Boolean));
+ if(!missing.size)return report.quality==="partial"?"部分数据或结论无法确认，请查看报告详情。":"";
+ const labels=[...missing];
+ const impacts=[];
+ if(missing.has("毛利率"))impacts.push("无法比较毛利率变化");
+ if(missing.has("货币资金"))impacts.push("无法核对现金对短期债务的覆盖");
+ if(missing.has("一年内到期的非流动负债"))impacts.push("无法完整核对一年内到期债务");
+ if(missing.has("长期借款")||missing.has("短期借款"))impacts.push("无法完整比较长短期借款");
+ return "未确认："+labels.join("、")+"。"+(impacts.length?impacts.join("，")+"。":"相关指标不能作为判断依据。");
+}
+function financialBriefView(brief,evidence,investigate){
+ const section=node("section",null,"financial-brief");
+ function proof(ids,label){
+  if(!ids.length||ids.some(id=>!evidence.has(id)))throw Error("missing evidence");
+  const button=node("button",label,"text-button brief-proof");
+  button.addEventListener("click",()=>openEvidenceDrawer(ids,evidence,button,brief.Sources||[]));
+  return button;
+ }
+ section.append(node("h2",brief.Title));
+ for(const [i,f] of (brief.Findings||[]).entries()){
+  if(i)section.append(node("h3",f.Title));
+  const para=node("p",f.Text);
+  para.append(" ",proof(f.Anchors,"查看依据"));
+  section.append(para);
+ }
+ if(investigate)section.append(investigate());
+ for(const text of brief.Notices||[]){
+  const para=node("p",text,"brief-notice");
+  const source=brief.Sources?.find(s=>text.startsWith(s.Anchor+" · "));
+  if(source){
+   const button=node("button","核对期间","text-button brief-proof");
+   button.addEventListener("click",()=>showEvidenceDrawer("累计同比",[
+    node("p",source.Period+" · "+source.Label+" · "+source.Value),
+    node("p",source.Source),node("p",source.Raw?"原始比例 "+source.Raw:"基期与本期利润符号不同")
+   ],button));
+   para.append(" ",button);
+  }
+  section.append(para);
+ }
+ if(brief.Disclosures){
+  const d=brief.Disclosures,box=node("section",null,"filing-notes");
+  box.append(node("h3","同期公司披露 · "+d.period),
+   node("small","公告日期 "+d.disclosed.slice(0,10)+" · 选取 "+d.pages.length+" / "+d.total+" 页"),
+   node("p",d.coverage,"reading-scope"));
+  for(const item of d.items){
+   const link=node("a","PDF 第 "+item.page+" 页");
+   link.href=d.url+"#page="+item.page;link.target="_blank";link.rel="noopener noreferrer";
+   const source=node("small",item.section+" · ");source.append(link);
+   const quote=node("blockquote",item.quote);
+   box.append(node("h4",item.label),source,item.topic==="bridge"?readingDetails("核对调节表原文",[quote]):quote,
+    node("small","程序核对 · "+item.note));
+  }
+  box.append(readingDetails("文件与选页",[node("p","PDF SHA-256 "+d.pdf),node("p","选页 "+d.pages.join("、"))]));
+  section.append(box);
+ }
+ if(brief.Trends?.length){
+  const trends=node("section");
+  for(const t of brief.Trends){
+   trends.append(proof(t.Points.map(v=>v.Anchor),t.Label));
+   const row=node("div",null,"brief-trend");
+   for(const v of t.Points){
+    const cell=node("div");
+    cell.append(node("small",v.Date),node("div",v.Value));
+    row.append(cell);
+   }
+   trends.append(row);
+  }
+  section.append(readingDetails("近三年同期对照 · 点击指标查看依据",[trends]));
+ }
+ if(brief.Questions?.length){
+  const box=node("aside"),list=node("ul");
+  for(const q of brief.Questions)list.append(node("li",q));
+  box.append(node("h3","下一步核查（原因待证实）"),list);
+  section.append(box);
+ }
+ let group,table;
+ for(const row of brief.Rows||[]){
+  if(row.Group!==group){
+   group=row.Group;
+   table=node("table",null,"brief-table");
+   const head=node("tr");
+   head.append(node("th",group),node("th","数值"));
+   if(group!=="报告日")head.append(node("th","同比"));
+   table.append(head);
+   section.append(table);
+  }
+  const tr=node("tr"),label=node("td");
+  label.append(proof(row.Anchors,row.Label));
+  tr.append(label,node("td",row.Value));
+  if(group!=="报告日")tr.append(node("td",row.Change));
+  table.append(tr);
+ }
+ section.append(node("p","速读由程序根据冻结数据整理，公司原文单独标注。点击指标名查看原值与来源。增速差按未舍入的同比值计算。","reading-scope"));
+ return section;
+}
+
+function renderReaderV3(report,cashflowInvestigation,brief){
+ const host=node("article",null,"reading-report reader-v3");let root=host;root.append(node("p","正在核对阅读内容…"));
  (async()=>{try{
   const reading=report.reading,p=reading.reader,review=report.research?.reviewer;
   const accepted=new Set((review?.decisions||[]).filter(d=>d.decision==="accept").map(d=>d.target_id));
@@ -210,10 +338,19 @@ function renderReaderV3(report){
   const hashes=await Promise.all([readerDigest(content),readerDigest(parent),readerDigest(report.research.analyst)]);
   const claims=new Map(p.claims.map(c=>[c.claim_id,c])),evidence=new Map(p.evidence.map(e=>[e.anchor,e]));
   if(hashes[0]!==reading.content_hash||hashes[1]!==reading.source_report_hash||hashes[2]!==reading.findings_hash||reading.snapshot_hash!==report.input_hash||review?.status!=="pass"||report.research.analyst.statements.some(s=>!accepted.has(s.statement_id)||!reading.coverage_map[s.statement_id])||report.research.analyst.question_results.some(q=>!accepted.has(q.question_id))||claims.size!==p.claims.length||p.claims.some(c=>c.source_statement_ids.some(id=>!accepted.has(id))||c.evidence_anchors.some(id=>!evidence.has(id)))||reading.blocks.some(b=>!claims.get(p.block_locations[b.block_id])?.block_ids.includes(b.block_id)))throw Error("mismatch");
+  if(brief){
+   if(brief.Version!=="finrun-brief.1"||brief.SourceHash!==reading.content_hash||brief.Period!==p.period||
+      await readerDigest({...brief,Digest:""})!==brief.Digest)throw Error("brief mismatch");
+   const archive=node("div");
+   host.replaceChildren(financialBriefView(brief,evidence,cashflowInvestigation),readingDetails("原报告、趋势图与完整证据",[archive]));
+   root=archive;
+   cashflowInvestigation=undefined;
+  }
   root.replaceChildren(node("h2",p.title),node("p","实际报告期："+p.period+"；来源保存于："+p.observed_at.slice(0,10),"reading-scope"),node("h3","关键发现"));
   if(p.headline)root.insertBefore(node("p",p.headline,"reader-opening"),root.querySelector("h3"));
   if(report.research?.interpreter?.schema_version==="research-interpret.1")root.insertBefore(node("p","历史 3.1 解读由模型自由书写，仅通过旧版结构/引用校验，未经过 3.2 程序数值关系校验；派生数值请对照原始证据复核。","status-note failure"),root.querySelector("h3"));
-  const evidenceElements=new Map();
+  const limitation=researchLimitations(report);
+  if(limitation)root.insertBefore(node("p",limitation,"reader-quality"),root.querySelector("h3"));
   function claim(c,target){let text=c.text;if(c.implication)text+=" 研究含义："+c.implication;if(c.limitations?.length)text+=" 判断边界："+c.limitations.join("；")+"。";if(c.hypothesis)text+=" 假设（待核实）："+c.hypothesis;const para=node("p",text);para.id=c.claim_id;
    if(c.evidence_anchors.length){const link=node("a","依据");link.href="#"+c.evidence_anchors[0];link.setAttribute("aria-label","查看本段 "+c.evidence_anchors.length+" 项证据");link.addEventListener("click",event=>{
     event.preventDefault();openEvidenceDrawer(c.evidence_anchors,evidence,link);
@@ -221,15 +358,16 @@ function renderReaderV3(report){
   }
   for(const c of p.summary)claim(c,root);
   if(!p.summary.length)root.append(node("p","本次未形成可列为关键发现的获准结论；请查看研究范围与数据局限。"));
-  if(p.metric_table)root.append(reader5MetricTable(p.metric_table));
+  if(p.metric_table)root.append(reader5MetricTable(p.metric_table,evidence));
   const charts=new Map(reading.charts.map(c=>[c.chart_id,c]));
   for(const s of p.sections){const section=node("section",null,"reader-section");section.append(node("h3",s.title));for(const c of s.claims)claim(c,section);
+   if(s.topic==="cashflow_quality"&&cashflowInvestigation)section.append(cashflowInvestigation());
    for(const id of s.chart_ids){const c=charts.get(id);if(!c)throw Error("chart");const desktop=safeReadingSVG(c.svg),mobile=safeReadingSVG(c.mobile_svg);if(!desktop||!mobile)throw Error("svg");desktop.classList.add("reader-desktop-chart");mobile.classList.add("reader-mobile-chart");const figure=node("figure",null,"reader-figure");figure.append(desktop,mobile,node("figcaption",c.note));section.append(figure);if(reading.schema_version==="research-reading.5.0")section.append(reader5ChartTable(c));}root.append(section);
   }
   root.append(node("p",p.notes,"muted"),node("h3","完整分析与证据附录"));
   const history=node("div");history.append(node("p",p.metric_table?"主章节以当前观察和趋势图为主；此处保留逐期比较，不将其冒称同比或单季金额。":"相邻报告日比较已在各主题列明。以下保留另外的获准比较，不将其冒称同比。"));for(const c of p.historical)claim(c,history);root.append(readingDetails(p.metric_table?"历史期间比较":"非相邻报告日比较",[history]));
   const scope=node("div");for(const q of p.questions)scope.append(node("p",q.text+" "+q.status+"。"));for(const v of p.verification)scope.append(node("p",v.text));root.append(readingDetails("研究范围与待核实项",[scope]));
   const appendix=node("div");appendix.append(node("p","仅列本次已选取的"+p.evidence.length+"项事实；未纳入的财务数据不等于已完成分析。精确原值用于核对，显示值有四舍五入。"),node("p","来源只沿用本报告已保存的字段与引用；未记录的供应商、公告链接或页码不补造。"));
-  for(const e of p.evidence){appendix.append(node("h4",e.label+" · "+e.period));const sourceStatus=e.source_status?"；来源状态："+({complete:"完整",incomplete:"不完整",not_applicable:"无需回源（缺失项）"}[e.source_status]||"未知")+"。":"";const row=node("p",e.value+"；精确原值："+(e.raw_value===null?"无法确认":e.raw_value+" "+e.raw_unit)+"；底层财务数据币种："+e.currency+"；范围："+e.scope+"。出处："+e.source+"。"+sourceStatus,"reading-evidence");row.id=e.anchor;row.dataset.label=e.label+" · "+e.period;evidenceElements.set(e.anchor,row);appendix.append(row);}root.append(readingDetails("证据附录 · "+p.evidence.length+"项事实",[appendix]));
- }catch(error){root.replaceChildren(node("p","阅读内容与获准报告不一致，未展示。","form-message error"));}})();return root;
+  for(const e of p.evidence){appendix.append(node("h4",e.label+" · "+e.period));const sourceStatus=e.source_status?"；来源状态："+({complete:"完整",incomplete:"不完整",not_applicable:"无需回源（缺失项）"}[e.source_status]||"未知")+"。":"";const row=node("p",e.value+"；精确原值："+(e.raw_value===null?"无法确认":e.raw_value+" "+e.raw_unit)+"；底层财务数据币种："+e.currency+"；范围："+e.scope+"。出处："+e.source+"。"+sourceStatus,"reading-evidence");row.id=e.anchor;row.dataset.label=e.label+" · "+e.period;appendix.append(row);}root.append(readingDetails("证据附录 · "+p.evidence.length+"项事实",[appendix]));
+ }catch(error){host.replaceChildren(node("p","阅读内容与获准报告不一致，未展示。","form-message error"));}})();return host;
 }

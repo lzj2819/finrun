@@ -1,5 +1,13 @@
 # FinRun 当前实施状态
 
+2026-12-15　[第五阶段部署与复核](implementation/phase5-acceptance-20261215.md)已更新本机 8080 和公告处理进程。隔离环境实测三市场 39 家，28 份速读、9 份仅展示、2 项来源失败。沪深 7 份 PDF 中 5 份有可定位引文，2 份保留证据不足。真实模型、跨期监测和人工阅读效果尚未验收。
+
+2026-12-14　[第一阶段](implementation/workspace-phase1-20261214.md)与[第二阶段](implementation/financial-brief-phase2-20261214.md)已通过。[第三阶段](implementation/company-phase3-20261214.md)完成公司页、直接关注、历史版本与监测变化摘要。前三阶段已通过。[第四阶段](implementation/quick-phase4-20261214.md)已实现独立的零模型基础速读，完成本地回放和临时数据库验证，已获准进入[第五阶段](implementation/disclosure-phase5-20261214.md)。本轮实现 A 股同期公告摘录、调节表复核、营运资金筛查及三年同期对照，当日仅完成本地验证。[验收记录](VALIDATION.md)
+
+2026-12-03 现金流原文核查加入了程序级原句校验、可比的合并现金流方向检查、脱敏故障跟踪和离线发布回放。报告分别显示公告可检索页、实读页和引用页。启用受信队列的 A 股报告可由宿主 Worker 准备对应巨潮原文，父报告可取回已有任务。中国建筑隔离真实任务以 3 次发送正式发布，实际报告因版式误拒未回答；最终 Worker 的断网回放恢复第 4 页部分回答。真实修正版、多案例语义及人工耗时仍待验证，现役功能默认关闭。详见[验证记录](VALIDATION.md)与[操作指南](implementation/cashflow-investigation-guide.md)。
+
+2026-12-02 报告内现金流原文核查已实现。正式 3.2 / reading5 报告中的 R-03 可发起独立调查，按公司、报告期和主快照哈希绑定已准备的公告。专项报告提供原文摘录、页码或章节、部分回答和来源覆盖，网页、JSON、Markdown 和 ZIP 使用同一冻结证据。沪深、港股、美股通过隔离 Docker/PostgreSQL 模拟运行。中国建筑 2026 年三季报的实际财务底座、官方公告及带页码的专项模拟报告已验证。真实模型重试发出 4 次请求，在修订未变化时停止，真实报告发布及语义验收尚未通过。功能默认关闭，现有部署未切换。详见[操作指南](implementation/cashflow-investigation-guide.md)及[验证记录](VALIDATION.md)。
+
 2026-11-16 P6-C冻结证据canary：独立 `finrun-investigation-agent.1.0` / `investigation-nodes.1.0` / `investigation-reading.1.0` / protocol15已实现，5发送/900秒，默认 `FINRUN_INVESTIGATION_ENABLED=0`，公共上传与监测接入均未开放。真实Docker/PostgreSQL Mock完成正常发布、暂停恢复、unknown新run重试、默认关闭0 operation及owner隔离；最终Worker `sha256:f49287c3…3e6d`，证据 `agent-a1-acceptance-20261116T121659Z-48628b`。现役2.8完成4发送/reading5真实兼容回归，证据 `agent-a1-acceptance-20261116T115343Z-6f1b9b`。最终Python865项中864通过、1既有依赖skip（483.282秒），Go test/build/vet与7个JS文件通过。未部署、未执行真实模型canary，P6-D未开始。详见[实施与验证](implementation/investigation-canary-results-20261116.md)与[ADR-0044](adr/0044-frozen-evidence-investigation-canary.md)。
 
 2026-11-16 最终人工与三市场门槛：达到 `candidate_for_production_review`，未部署。实质accepted支持率4/4=100%，false-pass 0/2，有效发现3、有效问题4，US正确拒答1/1；CN OCR质量说明在发布前program_reject，HK问题Claim revise/reject，保留原草案。三市场/人工标注/用户任务/三方对照均完成，未新增模型调用进行恢复或评分。最终Python852项中851通过、1既有依赖skip，Go test/build/vet通过。调查Agent只进入生产接入评审，不替换当前生产链。详见[对照](implementation/investigation-comparison-20261115.md)与[ADR-0043](adr/0043-human-and-market-gates-for-production-review.md)。

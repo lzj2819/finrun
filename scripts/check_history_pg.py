@@ -16,10 +16,38 @@ import uuid
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def verified_investigation(path: Path) -> str:
+    """Require a matching, successful separate run, never blanket-allow skipped tests."""
+    manifest = json.loads(path.read_bytes())
+    test = {'cashflow-pilot': 'TestReportBoundCashflowPilot',
+            'all': 'TestInvestigationRealContainerFlow'}.get(manifest.get('focus'))
+    log = 'go-worker-tool-postgres-e2e-stdout.log'
+    raw = (path.parent / log).read_bytes()
+    if (not test or manifest.get('workflow') != 'investigation' or manifest.get('result') != 'pass'
+            or manifest.get('cleanup_complete') is not True
+            or manifest['artifact_sha256'].get(log) != hashlib.sha256(raw).hexdigest()):
+        raise ValueError('incompatible investigation evidence')
+    tracked = manifest['source_sha256']
+    for key in ('internal/runtimeapp/investigation_e2e_test.go' if test == 'TestInvestigationRealContainerFlow'
+                else 'internal/runtimeapp/cashflow_pilot_e2e_test.go', 'internal/runtimeapp/investigation.go'):
+        if tracked.get(key) != hashlib.sha256((ROOT / key).read_bytes()).hexdigest():
+            raise ValueError('stale investigation evidence')
+    events = [json.loads(line) for line in raw.splitlines()]
+    if not any(e.get('Test') == test and e.get('Action') == 'pass'
+               and e.get('Package') == 'finrun/internal/runtimeapp' for e in events):
+        raise ValueError('missing passing investigation test')
+    return test
+
+
 def main() -> int:
     if hasattr(sys.stdout, 'reconfigure'):
         sys.stdout.reconfigure(encoding='utf-8')
-    parser=argparse.ArgumentParser();parser.add_argument('--reader-fixtures');args=parser.parse_args()
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--reader-fixtures')
+    parser.add_argument('--brief-fixture')
+    parser.add_argument('--investigation-manifest', type=Path, action='append', default=[],
+                        help='Separate isolated Docker acceptance evidence for investigation tests')
+    args = parser.parse_args()
     uid = dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%SZ') + '-' + uuid.uuid4().hex[:6]
     folder = ROOT / 'artifacts/validation' / ('i1-history-pg-' + uid)
     folder.mkdir(parents=True)
@@ -36,6 +64,8 @@ def main() -> int:
             raise RuntimeError('PostgreSQL image platform mismatch')
         record['postgres_image_id'] = image['Id']
         env = {k:v for k,v in os.environ.items() if not k.startswith(('FINRUN_','DEEPSEEK_'))}
+        if args.brief_fixture:
+            env['FINRUN_BRIEF_FIXTURE'] = str(Path(args.brief_fixture).resolve())
         if args.reader_fixtures:env['FINRUN_READER_FIXTURES']=str(Path(args.reader_fixtures).resolve())
         env['POSTGRES_PASSWORD'] = secrets.token_urlsafe(36)
         subprocess.run([*docker, 'run', '-d', '--pull=never', '--name', name, '--label', 'io.finrun.project=finrun', '--label', 'io.finrun.history-validation=' + uid,
@@ -71,6 +101,9 @@ def main() -> int:
         record['tests'] = actions
         record['source_unchanged_during_check'] = all(hashlib.sha256((ROOT / p).read_bytes()).hexdigest() == digest for p, digest in record['source_sha256'].items())
         opt_in = {'TestReader3PythonGeneratedExports','TestResearchV28RecoveryApprovedLive','TestResearchV28Reading3ApprovedLive','TestResearchV28LocalLiveContainerGate','TestResearchV28ApprovedLive','TestResearchV28RealContainerFlow','TestResearchV26ApprovedLive','TestResearchV27ApprovedLive','TestResearchV26RealContainerFlow','TestResearchV27RealContainerFlow','TestResearchV25ApprovedLive','TestResearchV25RealContainerFlow','TestResearchV24ApprovedLive','TestResearchV24RealContainerFlow','TestResearchV2RealContainerFlow', 'TestResearchV23RealContainerFlow', 'TestResearchV22RealContainerFlow','TestResearchV21RealContainerFlow', 'TestResearchV2ApprovedLive', 'TestResearchV21ApprovedLive', 'TestResearchV22ApprovedLive', 'TestResearchV23ApprovedLive'}
+        verified = {verified_investigation(path): str(path) for path in args.investigation_manifest}
+        record['separately_verified'] = verified
+        opt_in.update(verified)
         record['separate_opt_in_skips'] = [t for t in actions if t['Action']=='skip' and t['Test'] in opt_in]
         record['result'] = 'pass' if result.returncode == 0 and record['source_unchanged_during_check'] and not any(t['Action']=='fail' or t['Action']=='skip' and t['Test'] not in opt_in for t in actions) else 'fail'
     except subprocess.TimeoutExpired as exc:

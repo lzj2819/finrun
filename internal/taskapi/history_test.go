@@ -81,3 +81,33 @@ func TestHistoryRoutesRetainAuthenticationStrictBodyAndOwner(t *testing.T) {
 		t.Fatal(w.Code)
 	}
 }
+
+func (f *historyFake) PrepareDisclosures(ctx context.Context, owner, id string) (string, error) {
+	_, err := f.GetHistoryQuery(ctx, owner, id)
+	return "preparing", err
+}
+func TestDisclosureRoute(t *testing.T) {
+	f := fixture(t)
+	var err error
+	f.handler, err = New(f.cfg, &historyFake{fakeStore: f.store}, f.sessions)
+	if err != nil {
+		t.Fatal(err)
+	}
+	a, csrf := localSession(t, f)
+	path := "/v1/history/queries/h-one/disclosures"
+	if w := req(t, f.handler, "POST", path, "{}", nil, csrf, origin); w.Code != 401 {
+		t.Fatal(w.Code)
+	}
+	if w := req(t, f.handler, "POST", path, "{}", a, "", origin); w.Code != 403 {
+		t.Fatal(w.Code)
+	}
+	if w := req(t, f.handler, "POST", path, `{"url":"https://example.org"}`, a, csrf, origin); w.Code != 400 {
+		t.Fatal(w.Code)
+	}
+	if w := req(t, f.handler, "POST", "/v1/history/queries/other/disclosures", "{}", a, csrf, origin); w.Code != 404 {
+		t.Fatal(w.Code)
+	}
+	if w := req(t, f.handler, "POST", path, "{}", a, csrf, origin); w.Code != 200 {
+		t.Fatal(w.Code)
+	}
+}

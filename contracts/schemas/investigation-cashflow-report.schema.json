@@ -1,0 +1,296 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://finrun.local/schemas/investigation-cashflow-report.schema.json",
+  "title": "Report-anchored cash-flow investigation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "model_mode", "input_hash", "evidence_manifest_hash", "content_hash",
+    "status", "questions", "claims", "unresolved", "evidence_coverage", "evidence_index", "cashflow_facts", "source_scope",
+    "tool_ledger", "model_steps", "model_calls", "identity", "provenance", "workflow_version", "prompt_version",
+    "reading", "report_anchor", "node_refs", "retrieval_refs", "review_fallbacks", "program_rejections", "metadata"
+  ],
+  "properties": {
+    "schema_version": {"const": "investigation-report.2"},
+    "model_mode": {"enum": ["mock", "live"]},
+    "input_hash": {"$ref": "#/$defs/hash"},
+    "evidence_manifest_hash": {"$ref": "#/$defs/hash"},
+    "content_hash": {"$ref": "#/$defs/hash"},
+    "status": {"enum": ["succeeded", "unresolved"]},
+    "questions": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["question_id", "text", "status", "coverage"],
+        "properties": {
+          "question_id": {"const": "cashflow_r03"},
+          "text": {"type": "string", "minLength": 1, "maxLength": 300},
+          "status": {"enum": ["answered", "partially_answered", "unresolved"]},
+          "coverage": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["cashflow_change", "profit_divergence"],
+            "properties": {"cashflow_change": {"type": "boolean"}, "profit_divergence": {"type": "boolean"}}
+          },
+          "coverage_reasons": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["cashflow_change", "profit_divergence"],
+            "properties": {
+              "cashflow_change": {"$ref": "#/$defs/coverage_reason"},
+              "profit_divergence": {"$ref": "#/$defs/coverage_reason"}
+            }
+          }
+        }
+      }
+    },
+    "claims": {
+      "type": "array",
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "question_id", "claim_type", "statement", "evidence_refs", "limitations", "hypothesis",
+          "claim_id", "evidence_periods", "answered_aspect"
+        ],
+        "properties": {
+          "question_id": {"const": "cashflow_r03"},
+          "claim_type": {"enum": ["observation", "company_explanation"]},
+          "statement": {"type": "string", "minLength": 8, "maxLength": 300},
+          "evidence_refs": {"type": "array", "minItems": 1, "maxItems": 6, "items": {"type": "string"}},
+          "limitations": {"type": "array", "maxItems": 4, "items": {"type": "string"}},
+          "hypothesis": {"type": ["string", "null"], "maxLength": 300},
+          "claim_id": {"type": "string"},
+          "evidence_periods": {"type": "array", "minItems": 1, "maxItems": 1, "items": {"$ref": "#/$defs/date"}},
+          "answered_aspect": {"enum": ["cashflow_change", "profit_divergence"]},
+          "source_binding": {"$ref": "#/$defs/source_binding"}
+        }
+      }
+    },
+    "unresolved": {
+      "type": "array",
+      "maxItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["question_id", "text", "reason"],
+        "properties": {
+          "question_id": {"const": "cashflow_r03"},
+          "text": {"type": "string"},
+          "reason": {"const": "no_accepted_evidence_supported_answer"}
+        }
+      }
+    },
+    "cashflow_facts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["net_profit", "operating_cash_flow"],
+      "properties": {
+        "net_profit": {"$ref": "#/$defs/cashflow_fact"},
+        "operating_cash_flow": {"$ref": "#/$defs/cashflow_fact"}
+      }
+    },
+    "cashflow_comparison": {"$ref": "#/$defs/cashflow_comparison"},
+    "evidence_coverage": {"type": "object"},
+    "evidence_index": {
+      "type": "object",
+      "maxProperties": 12,
+      "propertyNames": {"pattern": "^[a-f0-9]{64}:.+$"},
+      "additionalProperties": {"$ref": "#/$defs/evidence_card"}
+    },
+    "source_scope": {
+      "type": "array", "minItems": 1, "maxItems": 1,
+      "items": {"$ref": "#/$defs/source_scope"}
+    },
+    "tool_ledger": {"type": "object"},
+    "model_steps": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["step", "request_hash", "response_hash"],
+        "properties": {
+          "step": {"type": "string"},
+          "request_hash": {"$ref": "#/$defs/hash"},
+          "response_hash": {"$ref": "#/$defs/hash"}
+        }
+      }
+    },
+    "model_calls": {"type": "integer", "minimum": 2, "maximum": 5},
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["market", "code", "company", "exchange", "source_company_id"],
+      "properties": {
+        "market": {"enum": ["CN", "HK", "US"]},
+        "code": {"type": "string", "minLength": 1, "maxLength": 160},
+        "company": {"type": "string", "minLength": 1, "maxLength": 160},
+        "exchange": {"type": "string", "maxLength": 32},
+        "source_company_id": {"type": "string", "minLength": 1, "maxLength": 160}
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_mode"],
+      "properties": {
+        "source_mode": {"enum": ["sample", "online"]},
+        "source_registry": {"type": "array", "maxItems": 16}
+      }
+    },
+    "workflow_version": {"const": "finrun-investigation-agent.1.0"},
+    "prompt_version": {"const": "investigation-nodes.1.0"},
+    "reading": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version"],
+      "properties": {"schema_version": {"const": "investigation-reading.2.0"}}
+    },
+    "report_anchor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["parent_run_id", "parent_report_hash", "parent_snapshot_hash", "question_id", "report_period"],
+      "properties": {
+        "parent_run_id": {"type": "string", "pattern": "^h_[a-f0-9]{32}$"},
+        "parent_report_hash": {"$ref": "#/$defs/hash"},
+        "parent_snapshot_hash": {"$ref": "#/$defs/hash"},
+        "question_id": {"const": "cashflow_r03"},
+        "report_period": {"$ref": "#/$defs/date"}
+      }
+    },
+    "node_refs": {"type": "object"},
+    "retrieval_refs": {"type": "object"},
+    "review_fallbacks": {"type": "array", "maxItems": 2},
+    "program_rejections": {"type": "array", "maxItems": 2},
+    "metadata": {"type": "object"}
+  },
+  "if": {"properties": {"model_mode": {"const": "live"}}},
+  "then": {"properties": {"provenance": {"properties": {"source_mode": {"const": "online"}}}}},
+  "$defs": {
+    "hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "date": {"type": "string", "format": "date", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+    "coverage_reason": {"enum": ["supported", "no_read_evidence", "insufficient_evidence", "claim_rejected"]},
+    "nullable_string": {"type": ["string", "null"]},
+    "cashflow_fact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["evidence_id", "period_start", "period_end", "value_decimal", "currency", "unit", "state", "reason"],
+      "properties": {
+        "evidence_id": {"type": "string", "minLength": 1},
+        "period_start": {"anyOf": [{"$ref": "#/$defs/date"}, {"type": "null"}]},
+        "period_end": {"$ref": "#/$defs/date"},
+        "value_decimal": {"type": ["string", "null"], "pattern": "^-?[0-9]+([.][0-9]+)?$"},
+        "currency": {"$ref": "#/$defs/nullable_string"},
+        "unit": {"$ref": "#/$defs/nullable_string"},
+        "state": {"enum": ["available", "unknown"]},
+        "reason": {"$ref": "#/$defs/nullable_string"}
+      }
+    },
+    "source_binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["span_id", "ref", "start", "end", "quote", "basis_quote", "report_period", "aspect", "basis", "scope", "direction", "bridge"],
+      "properties": {
+        "span_id": {"type": "string", "pattern": "^cfspan_[a-f0-9]{24}$"},
+        "ref": {"type": "string", "pattern": "^[a-f0-9]{64}:.+$"},
+        "start": {"type": "integer", "minimum": 0},
+        "end": {"type": "integer", "minimum": 1},
+        "quote": {"type": "string", "minLength": 8, "maxLength": 255},
+        "basis_quote": {"$ref": "#/$defs/nullable_string"},
+        "report_period": {"$ref": "#/$defs/date"},
+        "aspect": {"enum": ["cashflow_change", "profit_divergence"]},
+        "basis": {"enum": ["year_to_date_yoy", "same_period"]},
+        "scope": {"const": "consolidated"},
+        "direction": {"enum": ["increased", "decreased", "unchanged", "not_applicable"]},
+        "bridge": {"enum": ["none", "company_causal", "reconciliation"]}
+      }
+    },
+    "cashflow_comparison": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["current", "previous", "direction", "delta_decimal"],
+      "properties": {
+        "current": {"$ref": "#/$defs/comparable_fact"},
+        "previous": {"$ref": "#/$defs/comparable_fact"},
+        "direction": {"enum": ["increased", "decreased", "unchanged"]},
+        "delta_decimal": {"type": "string", "pattern": "^-?[0-9]+([.][0-9]+)?$"}
+      }
+    },
+    "comparable_fact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["evidence_id", "value_decimal", "period_start", "period_end", "currency", "unit", "basis", "scope"],
+      "properties": {
+        "evidence_id": {"type": "string", "minLength": 1},
+        "value_decimal": {"type": "string", "pattern": "^-?[0-9]+([.][0-9]+)?$"},
+        "period_start": {"$ref": "#/$defs/date"},
+        "period_end": {"$ref": "#/$defs/date"},
+        "currency": {"type": "string", "minLength": 1},
+        "unit": {"type": "string", "minLength": 1},
+        "basis": {"const": "year_to_date"},
+        "scope": {"const": "consolidated"}
+      }
+    },
+    "evidence_card": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label", "document_title", "locator", "report_period", "section_path", "page_number", "source_text",
+        "official_url", "extraction_method", "quality_status"
+      ],
+      "properties": {
+        "label": {"type": "string", "minLength": 1},
+        "document_title": {"type": "string", "minLength": 1},
+        "locator": {"type": "string", "minLength": 1},
+        "report_period": {"$ref": "#/$defs/date"},
+        "section_path": {"type": "array", "items": {"type": "string"}},
+        "page_number": {"type": ["integer", "null"], "minimum": 1},
+        "source_text": {"type": "string", "minLength": 1},
+        "official_url": {"type": ["string", "null"], "pattern": "^https://", "maxLength": 2048},
+        "extraction_method": {"$ref": "#/$defs/nullable_string"},
+        "quality_status": {"$ref": "#/$defs/nullable_string"}
+      }
+    },
+    "source_scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "document_sha256", "document_title", "report_period", "official_url", "sections",
+        "page_start", "page_end", "extraction_method", "excluded_low_confidence_blocks", "scope"
+      ],
+      "properties": {
+        "document_sha256": {"$ref": "#/$defs/hash"},
+        "document_title": {"type": "string", "minLength": 1},
+        "report_period": {"$ref": "#/$defs/date"},
+        "official_url": {"type": ["string", "null"], "pattern": "^https://", "maxLength": 2048},
+        "sections": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["locator", "label"],
+            "properties": {
+              "locator": {"type": "string", "minLength": 1},
+              "label": {"type": "string", "minLength": 1}
+            }
+          }
+        },
+        "page_start": {"type": ["integer", "null"], "minimum": 1},
+        "page_end": {"type": ["integer", "null"], "minimum": 1},
+        "prepared_pages": {"type": "array", "minItems": 1, "maxItems": 40, "uniqueItems": true, "items": {"type": "integer", "minimum": 1}},
+        "read_pages": {"type": "array", "uniqueItems": true, "items": {"type": "integer", "minimum": 1}},
+        "read_block_count": {"type": "integer", "minimum": 0},
+        "cited_pages": {"type": "array", "uniqueItems": true, "items": {"type": "integer", "minimum": 1}},
+        "extraction_method": {"$ref": "#/$defs/nullable_string"},
+        "excluded_low_confidence_blocks": {"type": "integer", "minimum": 0},
+        "scope": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}

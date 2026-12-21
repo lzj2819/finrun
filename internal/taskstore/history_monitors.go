@@ -173,8 +173,37 @@ func (s *Store) CreateHistoryMonitor(ctx context.Context, owner, key, queryID st
 	if err != nil {
 		return HistoryMonitor{}, false, err
 	}
+	return s.createMonitor(ctx, owner, key, queryID, in, "query_id")
+}
+
+// The caller checks the published report and eligibility. Reload the owner-scoped
+// input here so no user-supplied identity or financial baseline can be stored.
+func (s *Store) CreateReportMonitor(ctx context.Context, owner, key, id, hash string) (HistoryMonitor, bool, error) {
+	in, err := s.HistoryInput(ctx, owner, id)
+	if err != nil {
+		return HistoryMonitor{}, false, err
+	}
+	if in.InputHash != hash || !idPattern.MatchString(owner) || !idPattern.MatchString(key) {
+		return HistoryMonitor{}, false, ErrInvalid
+	}
+	var published bool
+	err = s.pool.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM app.runs r JOIN app.reports p ON p.run_id=r.id AND p.json_ref=r.report_ref AND p.snapshot_ref=r.snapshot_ref
+ WHERE r.deployment=$1 AND r.owner_id=$2 AND r.id=$3 AND r.status='succeeded' AND r.pipeline_kind='history_research' AND r.source_mode='online' AND r.security_id=$4)`, s.deployment, owner, id, in.SecurityID).Scan(&published)
+	if err != nil {
+		return HistoryMonitor{}, false, err
+	}
+	if !published {
+		return HistoryMonitor{}, false, ErrConflict
+	}
+	return s.createMonitor(ctx, owner, key, id, in, "report_run_id")
+}
+func (s *Store) createMonitor(ctx context.Context, owner, key, source string, in HistoryInput, field string) (HistoryMonitor, bool, error) {
 	cfg, configHash := HistoryMonitorConfig()
-	inputHash := digest(queryID + "\x00" + in.SecurityID + "\x00" + configHash)
+	binding := source
+	if field == "report_run_id" {
+		binding = "report\x00" + source
+	}
+	inputHash := digest(binding + "\x00" + in.SecurityID + "\x00" + configHash)
 	tx, err := s.pool.Begin(ctx)
 	if err != nil {
 		return HistoryMonitor{}, false, err
@@ -225,7 +254,7 @@ func (s *Store) CreateHistoryMonitor(ctx context.Context, owner, key, queryID st
 			return m, false, err
 		}
 		created = true
-		if err = historyMonitorEvent(ctx, tx, id, "created", "created", "", "", "", map[string]any{"query_id": queryID, "market": in.Market, "security_id": in.SecurityID}); err != nil {
+		if err = historyMonitorEvent(ctx, tx, id, "created", "created", "", "", "", map[string]any{field: source, "market": in.Market, "security_id": in.SecurityID}); err != nil {
 			return m, false, err
 		}
 	} else if err != nil {

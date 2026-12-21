@@ -21,6 +21,7 @@ from html.parser import HTMLParser
 import httpx
 
 from .errors import DataError
+from .history_model import CN_INDUSTRY_POLICY
 from .normalization import comparison_period, normalize_financials
 from .selection import SHANGHAI, normalize_code, select_latest_announcement
 
@@ -219,7 +220,7 @@ class _Session:
             raise DataError("DATA_SCOPE_UNCONFIRMED", "来源公司类型不是已验证的非金融合并报表类型")
         return {"code": code, "exchange": exchange, "name": name, "directory_name": entry.get("zwjc"),
                 "security_category": "A股", "org_id": entry["orgId"], "industry": industry, "company_type": ctype,
-                "industry_raw": industry_raw, "industry_mapping_version": "cn-industry-policy.2" if allow_unknown_industry else "eastmoney-em2016-leaf-nonfinancial.1",
+                "industry_raw": industry_raw, "industry_mapping_version": CN_INDUSTRY_POLICY if allow_unknown_industry else "eastmoney-em2016-leaf-nonfinancial.1",
                 "source_security_type": security_type, "source_trade_market": trade_market, "board": board,
                 "identity_mapping_version": "cninfo-companysurvey-finance-index.3", "verified_at": type_record["finished_at"],
                 "source_security_code": parser.security_codes[0], "source_market_code": parser.market_codes[0],

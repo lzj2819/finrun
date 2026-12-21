@@ -23,7 +23,55 @@ func traceItem(op taskstore.Operation) map[string]any {
 	if op.CompletedAt != nil && !op.CompletedAt.Before(op.CreatedAt) {
 		item["duration_ms"] = op.CompletedAt.Sub(op.CreatedAt).Milliseconds()
 	}
+	if op.Kind == "model" {
+		item["model_result_state"] = traceModelResult(op)
+	}
 	return item
+}
+
+func traceModelResult(op taskstore.Operation) string {
+	// Reconciliation proves execution ended, not that the model result was
+	// known. The durable recovery marker survives the operation's status change.
+	if op.Status == "unknown" || op.RecoveryBlockReason == "MODEL_RESULT_UNRECORDED" {
+		return "unknown"
+	}
+	if op.ExecutionExited && (op.Status == "completed" || op.Status == "failed") {
+		return op.Status
+	}
+	return "pending"
+}
+
+type traceModelOperations struct {
+	Recorded  int  `json:"recorded"`
+	Settled   int  `json:"settled"`
+	Completed int  `json:"completed"`
+	Failed    int  `json:"failed"`
+	Unknown   int  `json:"unknown"`
+	Pending   int  `json:"pending"`
+	Complete  bool `json:"complete"`
+}
+
+func summarizeTraceModelOperations(ops []taskstore.Operation, reserved int, truncated bool) traceModelOperations {
+	out := traceModelOperations{}
+	for _, op := range ops {
+		if op.Kind != "model" {
+			continue
+		}
+		out.Recorded++
+		switch traceModelResult(op) {
+		case "completed":
+			out.Completed++
+		case "failed":
+			out.Failed++
+		case "unknown":
+			out.Unknown++
+		case "pending":
+			out.Pending++
+		}
+	}
+	out.Settled = out.Completed + out.Failed
+	out.Complete = !truncated && out.Recorded == reserved
+	return out
 }
 
 func traceDetails(item map[string]any, kind string, value map[string]any) {
@@ -66,6 +114,7 @@ func traceDetails(item map[string]any, kind string, value map[string]any) {
 			return
 		}
 		doc, _ := value["document"].(map[string]any)
+		traceInvestigationDecision(item, doc)
 		switch doc["schema_version"] {
 		case "research-plan.2.0", "research-plan-compiled.2.1", "research-plan-compiled.2.2", "research-plan-compiled.2.3", "research-plan-compiled.2.4", "research-plan-compiled.2.5", "research-plan-compiled.2.6", "research-plan-compiled.2.7", "research-plan-compiled.2.8":
 			if intents, ok := doc["tool_intents"].([]any); ok {
@@ -107,10 +156,114 @@ func traceDetails(item map[string]any, kind string, value map[string]any) {
 	}
 }
 
+type traceInvestigationReview struct {
+	Accept int `json:"accept"`
+	Revise int `json:"revise"`
+	Reject int `json:"reject"`
+}
+
+func traceInvestigationDecision(item map[string]any, doc map[string]any) {
+	switch str(item, "step") {
+	case "i_accept_analyst_1", "i_accept_analyst_2":
+		response, _ := doc["response"].(map[string]any)
+		if action := str(response, "action"); action == "final" || action == "search_more" {
+			item["investigation_action"] = action
+		}
+	case "i_accept_reviewer_1", "i_accept_reviewer_2":
+		decisions, _ := doc["decisions"].([]any)
+		if len(decisions) == 0 || len(decisions) > 4 {
+			return
+		}
+		counts := traceInvestigationReview{}
+		for _, raw := range decisions {
+			decision, _ := raw.(map[string]any)
+			switch str(decision, "decision") {
+			case "accept":
+				counts.Accept++
+			case "revise":
+				counts.Revise++
+			case "reject":
+				counts.Reject++
+			default:
+				return
+			}
+		}
+		item["investigation_review"] = counts
+	}
+}
+
+type traceInvestigationCorrections struct {
+	SearchMoreRequested       bool   `json:"search_more_requested"`
+	SearchMoreRetrievalStatus string `json:"search_more_retrieval_status"`
+	SearchMoreSendsReserved   int    `json:"search_more_sends_reserved"`
+	RevisionRequested         bool   `json:"revision_requested"`
+	RevisionSendsReserved     int    `json:"revision_sends_reserved"`
+	UnclassifiedSendsReserved int    `json:"unclassified_sends_reserved"`
+}
+
+func projectTraceInvestigationCorrections(ops []taskstore.Operation, items []any) traceInvestigationCorrections {
+	out := traceInvestigationCorrections{SearchMoreRetrievalStatus: "not_started"}
+	var retrieval, reviewer *taskstore.Operation
+	analystCorrection := ""
+	for index := range ops {
+		op := &ops[index]
+		item := items[index].(map[string]any)
+		if op.Kind == "tool" {
+			switch op.LogicalKey {
+			case "i_accept_analyst_1":
+				out.SearchMoreRequested = out.SearchMoreRequested || str(item, "investigation_action") == "search_more"
+			case "i_retrieval_2":
+				out.SearchMoreRequested = true
+				out.SearchMoreRetrievalStatus = op.Status
+				retrieval = op
+				item["investigation_correction"] = "search_more"
+			case "i_accept_reviewer_1", "i_accept_reviewer_2":
+				if review, ok := item["investigation_review"].(traceInvestigationReview); ok && review.Revise > 0 {
+					out.RevisionRequested = true
+					if op.LogicalKey == "i_accept_reviewer_1" {
+						reviewer = op
+					}
+				}
+			}
+		}
+		if op.Kind != "model" {
+			continue
+		}
+		if op.LogicalKey == "i_analyst_2" {
+			switch {
+			case traceCompletedBefore(retrieval, op) && !traceCompletedBefore(reviewer, op):
+				analystCorrection = "search_more"
+				out.SearchMoreSendsReserved++
+			case traceCompletedBefore(reviewer, op) && retrieval == nil:
+				analystCorrection = "revision"
+				out.RevisionSendsReserved++
+			default:
+				analystCorrection = "unclassified"
+				out.UnclassifiedSendsReserved++
+			}
+			item["investigation_correction"] = analystCorrection
+		} else if op.LogicalKey == "i_reviewer_2" {
+			if analystCorrection == "revision" {
+				item["investigation_correction"] = "revision"
+				out.RevisionSendsReserved++
+			} else {
+				item["investigation_correction"] = "unclassified"
+				out.UnclassifiedSendsReserved++
+			}
+		}
+	}
+	return out
+}
+
+func traceCompletedBefore(prerequisite, subsequent *taskstore.Operation) bool {
+	return prerequisite != nil && prerequisite.Status == "completed" && prerequisite.ExecutionExited &&
+		prerequisite.CompletedAt != nil && !prerequisite.CompletedAt.After(subsequent.CreatedAt)
+}
+
 func (s controlStore) researchTrace(ctx context.Context, run taskstore.Run) (map[string]any, error) {
 	// Caller must first use researchRun(owner,id). Keep both run and deployment
 	// predicates here; historical retries remain separate entries.
-	rows, err := s.runtime.pool.Query(ctx, `SELECT id,attempt_id,logical_key,kind,input_hash,status,result_ref,execution_exited,created_at,completed_at FROM (
+	rows, err := s.runtime.pool.Query(ctx, `SELECT id,attempt_id,logical_key,kind,input_hash,status,result_ref,execution_exited,created_at,completed_at,coalesce(recovery_block_reason,'') FROM (
  SELECT o.* FROM app.operations o JOIN app.runs r ON r.id=o.run_id WHERE r.id=$1 AND r.owner_id=$2 AND r.deployment=$3
  UNION ALL SELECT (jsonb_populate_record(NULL::app.operations,h.execution)).* FROM app.operation_history h JOIN app.runs r ON r.id=h.run_id WHERE r.id=$1 AND r.owner_id=$2 AND r.deployment=$3
  ) ledger ORDER BY created_at,id LIMIT 129`, run.ID, run.OwnerID, s.runtime.cfg.Deployment)
@@ -120,7 +273,7 @@ func (s controlStore) researchTrace(ctx context.Context, run taskstore.Run) (map
 	ops := []taskstore.Operation{}
 	for rows.Next() {
 		var op taskstore.Operation
-		if err = rows.Scan(&op.ID, &op.AttemptID, &op.LogicalKey, &op.Kind, &op.InputHash, &op.Status, &op.ResultRef, &op.ExecutionExited, &op.CreatedAt, &op.CompletedAt); err != nil {
+		if err = rows.Scan(&op.ID, &op.AttemptID, &op.LogicalKey, &op.Kind, &op.InputHash, &op.Status, &op.ResultRef, &op.ExecutionExited, &op.CreatedAt, &op.CompletedAt, &op.RecoveryBlockReason); err != nil {
 			rows.Close()
 			return nil, err
 		}
@@ -160,8 +313,13 @@ func (s controlStore) researchTrace(ctx context.Context, run taskstore.Run) (map
 		}
 		items = append(items, item)
 	}
-	return map[string]any{"schema_version": "research-trace.1.0", "run_id": run.ID, "versions": run.VersionPins,
+	out := map[string]any{"schema_version": "research-trace.1.0", "run_id": run.ID, "versions": run.VersionPins,
 		"snapshot_hash": run.SnapshotRef, "model_sends_reserved": run.ModelBudgetUsed, "max_model_sends": run.ModelBudgetLimit,
+		"model_operations":  summarizeTraceModelOperations(ops, run.ModelBudgetUsed, truncated),
 		"active_elapsed_us": run.ActiveElapsedUS, "max_active_seconds": run.ActiveBudgetUS / 1000000, "repair_sends_reserved": repairs,
-		"steps": items, "truncated": truncated}, nil
+		"steps": items, "truncated": truncated}
+	if investigationRun(run) {
+		out["investigation_corrections"] = projectTraceInvestigationCorrections(ops, items)
+	}
+	return out, nil
 }

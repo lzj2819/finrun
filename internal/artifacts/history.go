@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"time"
 
 	"finrun/internal/history"
 	"finrun/internal/snapshot"
@@ -65,7 +66,17 @@ func (s *HistoryStore) Put(raw []byte) (Ref, error) {
 		return Ref{}, err
 	}
 	// The main-store Put would re-lock its own quota; write admitted directly.
-	return s.store.putAdmitted(path, digest, raw)
+	ref, err := s.store.putAdmitted(path, digest, raw)
+	if err != nil {
+		return Ref{}, err
+	}
+	// A reused orphan can be promoted to a registered artifact immediately
+	// after this Put. Renew the GC grace while still holding the quota lock.
+	now := time.Now()
+	if err = os.Chtimes(path, now, now); err != nil {
+		return Ref{}, err
+	}
+	return ref, nil
 }
 
 type FrozenHistory struct {

@@ -1,0 +1,5 @@
+{
+  "version": "cn-industry-policy.3",
+  "extends": "cn-industry-policy.2",
+  "nonfinancial_additions": ["房屋建筑"]
+}

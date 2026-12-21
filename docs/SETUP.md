@@ -90,6 +90,19 @@ python scripts/history_services.py status
 python scripts/history_services.py start --data-image <data-image-id> --worker-image <agent-image-id> --runtime-image <runtime-image-id> --model-mode mock
 ```
 
+已有配置时，`status` 用 2 秒连接超时检查配置中的本机 `/healthz`，不启动或重启容器。只有运行时已就绪且执行后端可用时才返回 `ready: true`。脚本正常结束表示完成检查，自动化应读取 JSON 的 `state` 和 `ready`。
+
+| state | 含义 |
+| --- | --- |
+| ready | 本机运行时和执行后端都可用，未检查外部数据源或模型账户 |
+| degraded | 网页运行时已就绪，执行后端不可用，可尝试回看已有报告 |
+| not_ready | 运行时尚未完成恢复或返回 503 |
+| unreachable | 健康检查连接失败或超时，先检查 Docker Desktop 和容器是否运行 |
+| invalid_health | 状态码或响应内容不符合健康检查约定 |
+| cleaned | 已清理的部署，不再探测 |
+
+首次使用还没有配置时会返回 `HISTORY_CONFIG_MISSING`。已有配置但服务不可达时，请先排查原部署，避免直接新建服务覆盖配置。
+
 `start` 会创建项目网络、3 个命名卷、PostgreSQL、finance-data 与 Runtime 容器，并轮询 PG 与 `/healthz`；只有 Runtime 把 `127.0.0.1:8080` 暴露到宿主。启动后验证：
 
 ```powershell
@@ -109,7 +122,7 @@ curl http://127.0.0.1:8080/healthz
 python -m unittest discover -s tests/python -p 'test_*.py'
 ```
 
-- 本仓库**不含 `artifacts/` 测试夹具**。`go test ./...` 中 `internal/runtimeapp/investigation_test.go:27-29` 与 `research28_reader3_test.go:20` 会因缺少对应 JSON/预览文件失败；部分 Python 测试会 `skipTest` 或报错。若需完整回归，需自备相同相对路径的夹具。
+- 本仓库不含本机 `artifacts/`。缺少历史文件时，完整 Go 回归有 8 项因找不到文件失败，部分 Python 测试也依赖本机归档。当前 Go 回归涉及 `artifacts/validation/` 下的 `canary-input-adaptation-20261116`、`report-b28-offline-20261025T104531Z/reports-final` 和 `agent-a28-reading3-live-20261026T083756Z-132e59/reader-preview`。无归档时可执行下面的核心测试。
 - 需要真实 PostgreSQL 的 Go 测试用 `FINRUN_TEST_DSN` 门控，未配置时 **skip 不等于通过**；需要真实 Docker / 真实模型的测试另有显式批准环境变量与不可变 approval 文件。
 - 主机侧缺少 `jsonschema`、`httpx`、`pydantic` 等开发依赖时会产生导入错误；请用已安装这些依赖的 Python 环境运行单测。
 - 项目验证环境为 Windows + Docker Desktop Linux containers；Linux/macOS 主机、Kubernetes / MicroVM 执行后端未在代码中提供实现。
@@ -117,3 +130,19 @@ python -m unittest discover -s tests/python -p 'test_*.py'
 ## 9. 运行边界
 
 产品只输出已获准的财务事实、有限组合关系和待核实项，不生成投资建议、估值预测或未经证实的经营原因（`README.md`、`docs/PRD.md`）。数值保留原币、实际财期与累计/TTM/期末存量区分，缺失输出 `unknown` 并保留原因，不补零、不猜财年。
+
+## 公开样本复验
+
+以下检查使用仓库内的受控样本。先按前文配置 Go、Python 依赖。浏览器检查需安装 Node.js、Playwright 与 Chromium，可用 FINRUN_PLAYWRIGHT_MODULE 和 FINRUN_CHROMIUM_EXECUTABLE 指定路径。浏览器脚本拦截接口，使用本地模拟响应，不需要启动 8080，不发送真实研究请求。
+
+```powershell
+./scripts/go.ps1 build ./...
+./scripts/go.ps1 vet ./...
+./scripts/go.ps1 test -count=1 -run '^(TestCompany|TestBriefReader5|TestBriefComparison|TestBriefCashflow|TestQuick|TestDisclosureOverlay|TestSameStage|TestHistoryFailure|TestResearchSummary)' ./internal/runtimeapp
+python -B -m unittest discover -s tests/python -p 'test_disclosure_notes.py'
+node scripts/check_research_workspace.cjs
+node scripts/check_company_workspace.cjs
+node scripts/check_cashflow_investigation_browser.cjs
+```
+
+公告测试中的本地冻结快照回放在缺少快照时跳过。浏览器输出保存在本机 artifacts/validation 目录。以上检查不覆盖真实模型、联网取数和长期订阅调度。

@@ -47,7 +47,7 @@ func (r *Runtime) monitorLoop(ctx context.Context) {
 	}
 	if r.cfg.HistoryEnabled {
 		_ = r.tasks.ScheduleHistoryMonitors(ctx, "startup")
-		r.collectHistoryGarbage()
+		r.collectHistoryGarbage(ctx)
 		_ = r.tasks.ReconcileHistoryMonitorStaleness(ctx)
 		_, _ = r.tasks.ReconcileUsageLedgers(ctx)
 	}
@@ -89,7 +89,7 @@ func (r *Runtime) monitorLoop(ctx context.Context) {
 			}
 			if r.cfg.HistoryEnabled {
 				_ = r.tasks.ScheduleHistoryMonitors(ctx, "scheduled")
-				r.collectHistoryGarbage()
+				r.collectHistoryGarbage(ctx)
 				_ = r.tasks.ReconcileHistoryMonitorStaleness(ctx)
 				_, _ = r.tasks.ReconcileUsageLedgers(ctx)
 			}

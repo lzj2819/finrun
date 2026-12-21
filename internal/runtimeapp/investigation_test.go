@@ -96,6 +96,74 @@ func TestInvestigationReportCannotPretendToBeReading5(t *testing.T) {
 	}
 }
 
+func TestAnchoredInvestigationReportBindingAndQuality(t *testing.T) {
+	run := canaryRunFixture()
+	anchor := map[string]any{"parent_run_id": "h_parent", "parent_report_hash": strings.Repeat("b", 64),
+		"parent_snapshot_hash": strings.Repeat("c", 64), "question_id": "cashflow_r03", "report_period": "2026-06-30"}
+	question := map[string]any{"question_id": "cashflow_r03", "status": "partially_answered"}
+	body := map[string]any{"schema_version": "investigation-report.2", "input_hash": run.SnapshotRef,
+		"reading": map[string]any{"schema_version": anchoredInvestigationReading}, "model_mode": "live",
+		"metadata": map[string]any{"run_id": run.ID, "workflow_version": investigationWorkflow, "prompt_version": investigationPrompt},
+		"status":   "succeeded", "report_anchor": anchor, "questions": []any{question}, "evidence_index": map[string]any{}}
+	input := map[string]any{"report_anchor": anchor}
+	if !boundInvestigationReport(body, run) || !investigationReportMatchesInput(body, input) || investigationReportQuality(body) != "partial" {
+		t.Fatal("a partially answered real-mode report lost its anchor or advertised full coverage")
+	}
+	question["status"] = "answered"
+	if investigationReportQuality(body) != "complete" {
+		t.Fatal("a fully answered result was not complete")
+	}
+	otherInput := map[string]any{"report_anchor": map[string]any{"parent_run_id": "h_other"}}
+	if investigationReportMatchesInput(body, otherInput) || investigationReportMatchesInput(body, nil) {
+		t.Fatal("version 2 report could be published without its matching frozen anchor")
+	}
+	body["schema_version"] = "investigation-report.1"
+	body["reading"] = map[string]any{"schema_version": investigationReading}
+	delete(body, "report_anchor")
+	if investigationReportMatchesInput(body, input) || !investigationReportMatchesInput(body, nil) {
+		t.Fatal("anchored input fell back to standalone publication, or standalone compatibility broke")
+	}
+}
+
+func TestSameInvestigationRevisionBindsExactClaimsAndReview(t *testing.T) {
+	for _, name := range []string{"unchanged", "changed", "other plan", "other retrieval", "other reviewer retrieval", "other reviewer hash", "no revise", "nonfinal"} {
+		t.Run(name, func(t *testing.T) {
+			analyst := func(statement string) map[string]any {
+				return map[string]any{"provenance": map[string]any{"plan_ref": "plan", "retrieval_ref": "retrieval"},
+					"document": map[string]any{"response": map[string]any{"action": "final"},
+						"claims": []any{map[string]any{"claim_id": "one", "statement": statement}}}}
+			}
+			prior, latest := analyst("Frozen claim."), analyst("Frozen claim.")
+			claimsHash, err := agentHash(prior["document"].(map[string]any)["claims"])
+			if err != nil {
+				t.Fatal(err)
+			}
+			review := map[string]any{"provenance": map[string]any{"retrieval_ref": "retrieval"},
+				"document": map[string]any{"claims_hash": claimsHash,
+					"decisions": []any{map[string]any{"claim_id": "one", "decision": "revise"}}}}
+			switch name {
+			case "changed":
+				latest = analyst("Modified claim.")
+			case "other plan":
+				latest["provenance"].(map[string]any)["plan_ref"] = "another"
+			case "other retrieval":
+				latest["provenance"].(map[string]any)["retrieval_ref"] = "another"
+			case "other reviewer retrieval":
+				review["provenance"].(map[string]any)["retrieval_ref"] = "another"
+			case "other reviewer hash":
+				review["document"].(map[string]any)["claims_hash"] = "another"
+			case "no revise":
+				review["document"].(map[string]any)["decisions"] = []any{map[string]any{"claim_id": "one", "decision": "accept"}}
+			case "nonfinal":
+				latest["document"].(map[string]any)["response"] = map[string]any{"action": "search_more"}
+			}
+			if got := sameInvestigationRevision(prior, latest, review, "plan", "retrieval"); got != (name == "unchanged") {
+				t.Fatal("unexpected same-revision decision", got)
+			}
+		})
+	}
+}
+
 func TestPGInvestigationDisabledFailsBeforeWorkerOrModel(t *testing.T) {
 	ctx, r, old := regressionRuntime(t)
 	if err := r.tasks.FinishAttempt(ctx, old.ID, old.Token, taskstore.ExitProof{ContainerID: "regression-worker-no-container", WorkerExited: true, WorkerRemoved: true, ExitedAt: time.Now().UTC(), ExitCode: 1}, "failed"); err != nil {

@@ -22,11 +22,17 @@ func historyMonitorAPIError(err error) error {
 }
 func publicHistoryMonitor(m taskstore.HistoryMonitor) map[string]any {
 	_, policy := taskstore.HistoryMonitorConfig()
-	return map[string]any{"id": m.ID, "market": m.Market, "code": m.Code, "exchange": m.Exchange, "enabled": m.Enabled, "removed_at": m.RemovedAt, "pending_trigger": m.PendingTrigger, "latest_discovered_version_id": m.LatestDiscovered, "latest_successful_version_id": m.LatestSuccessful, "last_checked_at": m.LastChecked, "last_success_at": m.LastSuccess, "last_error_code": m.LastError, "created_at": m.CreatedAt, "updated_at": m.UpdatedAt, "compatible": m.ConfigHash == policy}
+	return map[string]any{"id": m.ID, "market": m.Market, "code": m.Code, "exchange": m.Exchange, "security_id": m.SecurityID, "enabled": m.Enabled, "removed_at": m.RemovedAt, "pending_trigger": m.PendingTrigger, "latest_discovered_version_id": m.LatestDiscovered, "latest_successful_version_id": m.LatestSuccessful, "last_checked_at": m.LastChecked, "last_success_at": m.LastSuccess, "last_error_code": m.LastError, "created_at": m.CreatedAt, "updated_at": m.UpdatedAt, "compatible": m.ConfigHash == policy}
 }
 func (s controlStore) CreateHistoryMonitor(ctx context.Context, owner string, in taskapi.HistoryMonitorSubmit) (any, bool, error) {
 	if !s.runtime.cfg.HistoryEnabled || !s.runtime.cfg.MonitorEnabled {
 		return nil, false, taskapi.ErrNotFound
+	}
+	if in.ReportRunID != "" {
+		if in.QueryID != "" {
+			return nil, false, taskapi.ErrInvalidInput
+		}
+		return s.followReport(ctx, owner, in.ReportRunID, in.RequestKey)
 	}
 	run, err := s.historyRun(ctx, owner, in.QueryID)
 	if err != nil {
@@ -51,8 +57,14 @@ func (s controlStore) ListHistoryMonitors(ctx context.Context, owner string, rem
 		return nil, err
 	}
 	out := []map[string]any{}
+	names, err := s.monitorNames(ctx, owner, rows)
+	if err != nil {
+		return nil, err
+	}
 	for _, m := range rows {
-		out = append(out, publicHistoryMonitor(m))
+		item := publicHistoryMonitor(m)
+		item["company_name"] = names[m.SecurityID]
+		out = append(out, item)
 	}
 	migrations, err := s.tasks.HistoryMonitorMigrations(ctx, owner)
 	if err != nil {
@@ -72,15 +84,42 @@ func (s controlStore) GetHistoryMonitor(ctx context.Context, owner, id string) (
 	if err != nil {
 		return nil, apiError(err)
 	}
+	// Active attempts may change after publication. Link successful reports by
+	// their immutable reference within this monitor, version and owner.
+	ids := []string{m.LatestSuccessful}
+	for _, v := range versions {
+		ids = append(ids, v.ID)
+	}
+	slots, err := s.runtime.pool.Query(ctx, `SELECT a.version_id,coalesce(r.id,''),coalesce(r.status,''),a.successful_report_id,
+ coalesce(p.id,''),v.period_end::text
+ FROM app.history_monitor_analysis_slots a JOIN app.history_monitor_versions v ON v.monitor_id=a.monitor_id AND v.id=a.version_id
+ LEFT JOIN app.runs r ON r.id=a.active_run_id AND r.monitor_id=a.monitor_id AND r.monitor_version_id=a.version_id AND r.owner_id=$4 AND r.deployment=$5
+ LEFT JOIN app.runs p ON p.monitor_id=a.monitor_id AND p.monitor_version_id=a.version_id AND p.owner_id=$4 AND p.deployment=$5
+ AND p.status='succeeded' AND p.report_ref=a.successful_report_id AND a.successful_report_id<>''
+ WHERE a.monitor_id=$1 AND a.version_id=ANY($2) AND a.config_hash=$3`, id, ids, m.ConfigHash, owner, s.runtime.cfg.Deployment)
+	if err != nil {
+		return nil, err
+	}
+	type link struct{ active, status, ref, published, period string }
+	links := map[string]link{}
+	for slots.Next() {
+		var vid string
+		var l link
+		if err = slots.Scan(&vid, &l.active, &l.status, &l.ref, &l.published, &l.period); err != nil {
+			slots.Close()
+			return nil, err
+		}
+		links[vid] = l
+	}
+	slots.Close()
+	if err = slots.Err(); err != nil {
+		return nil, err
+	}
+	last := links[m.LatestSuccessful]
 	out := []map[string]any{}
 	for _, v := range versions {
-		row := map[string]any{"id": v.ID, "period_end": v.PeriodEnd, "period_seq": v.Sequence, "effective_hash": v.EffectiveHash, "state": v.State, "discovered_at": v.DiscoveredAt}
-		var runID, reportID, status string
-		_ = s.runtime.pool.QueryRow(ctx, `SELECT s.active_run_id,s.successful_report_id,coalesce(r.status,'') FROM app.history_monitor_analysis_slots s LEFT JOIN app.runs r ON r.id=s.active_run_id WHERE s.monitor_id=$1 AND s.version_id=$2 AND s.config_hash=$3`, id, v.ID, m.ConfigHash).Scan(&runID, &reportID, &status)
-		row["run_id"] = runID
-		row["report_ref"] = reportID
-		row["analysis_status"] = status
-		out = append(out, row)
+		l := links[v.ID]
+		out = append(out, map[string]any{"id": v.ID, "period_end": v.PeriodEnd, "period_seq": v.Sequence, "effective_hash": v.EffectiveHash, "state": v.State, "discovered_at": v.DiscoveredAt, "run_id": l.active, "report_run_id": l.published, "report_ref": l.ref, "analysis_status": l.status})
 	}
 	baselineRows, err := s.runtime.pool.Query(ctx, `SELECT to_jsonb(b)||jsonb_build_object('comparison_details',(SELECT x->'domain' FROM jsonb_array_elements(p.history_rule_projection->'rules') x WHERE x->>'rule_id'=b.rule_id AND x->>'comparison_domain'=b.comparison_scope LIMIT 1)) FROM app.history_rule_baselines b LEFT JOIN app.reports p ON p.run_id=b.run_id WHERE b.monitor_id=$1 ORDER BY b.rule_id,b.comparison_scope,b.rules_version`, id)
 	if err != nil {
@@ -101,6 +140,9 @@ func (s controlStore) GetHistoryMonitor(ctx context.Context, owner, id string) (
 		baselines = append(baselines, v)
 	}
 	baselineRows.Close()
+	if err = baselineRows.Err(); err != nil {
+		return nil, err
+	}
 	checks, err := s.runtime.pool.Query(ctx, `SELECT id,trigger,status,started_at,finished_at,version_id,error_code FROM app.history_monitor_checks WHERE monitor_id=$1 ORDER BY started_at DESC,id DESC LIMIT 20`, id)
 	if err != nil {
 		return nil, err
@@ -115,6 +157,9 @@ func (s controlStore) GetHistoryMonitor(ctx context.Context, owner, id string) (
 		recent = append(recent, map[string]any{"id": values[0], "trigger": values[1], "status": values[2], "started_at": values[3], "finished_at": values[4], "version_id": values[5], "error_code": values[6]})
 	}
 	checks.Close()
+	if err = checks.Err(); err != nil {
+		return nil, err
+	}
 	migrations, err := s.tasks.HistoryMonitorMigrations(ctx, owner)
 	if err != nil {
 		return nil, apiError(err)
@@ -125,7 +170,7 @@ func (s controlStore) GetHistoryMonitor(ctx context.Context, owner, id string) (
 			linked = append(linked, j)
 		}
 	}
-	return map[string]any{"monitor": publicHistoryMonitor(m), "versions": out, "rule_baselines": baselines, "checks": recent, "migrations": linked}, nil
+	return map[string]any{"monitor": publicHistoryMonitor(m), "published_run_id": last.published, "published_period": last.period, "versions": out, "rule_baselines": baselines, "checks": recent, "migrations": linked}, nil
 }
 func (s controlStore) MutateHistoryMonitor(ctx context.Context, owner, id, action string) (any, error) {
 	if !s.runtime.cfg.HistoryEnabled {

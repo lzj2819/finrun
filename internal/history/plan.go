@@ -86,6 +86,14 @@ func stringPtr(p *string) string {
 // metadata. It deliberately copies no response bodies or request headers.
 func sourceRegistry(a *AnalysisEnvelope) (map[string]SourceRecord, error) {
 	out := map[string]SourceRecord{}
+	cited := map[string]bool{stringPtr(a.Metadata.Eligibility.SourceRef): true, stringPtr(a.Metadata.Fiscal.SourceRef): true}
+	for _, period := range a.History.Dataset.Periods {
+		for _, fact := range period.Fields {
+			if fact.SourceRef != nil {
+				cited[*fact.SourceRef] = true
+			}
+		}
+	}
 	for _, object := range []map[string]any{a.History.Object, a.Object} {
 		for _, item := range list(object["raw_responses"]) {
 			raw := dict(item)
@@ -127,6 +135,14 @@ func sourceRegistry(a *AnalysisEnvelope) (map[string]SourceRecord, error) {
 				}
 				if previous.Kind == "sdk_metadata" && kind != "sdk_metadata" {
 					out[sha] = record
+					continue
+				}
+				// An SDK can retrieve the same date list from different
+				// endpoints. Both requests remain in the frozen envelope.
+				// The content-keyed projection can use the first occurrence
+				// only when nothing cites this otherwise ambiguous source.
+				if kind == "sdk_metadata" && previous.Kind == "sdk_metadata" &&
+					provider == previous.Provider && bytes == previous.Bytes && !cited[sha] {
 					continue
 				}
 				return nil, errors.New("conflicting source registry metadata")

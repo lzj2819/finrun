@@ -90,6 +90,8 @@ func run() error {
 	cfg.ResearchV2Enabled = os.Getenv("FINRUN_RESEARCH_V2_ENABLED") == "1"
 	cfg.ResearchV28Enabled = os.Getenv("FINRUN_RESEARCH_V28_ENABLED") == "1"
 	cfg.InvestigationEnabled = os.Getenv("FINRUN_INVESTIGATION_ENABLED") == "1"
+	cfg.InvestigationEvidenceDir = os.Getenv("FINRUN_INVESTIGATION_EVIDENCE_DIR")
+	cfg.InvestigationPreparationDir = os.Getenv("FINRUN_INVESTIGATION_PREPARATION_DIR")
 	cfg.ResearchV28ProductionApproved = os.Getenv("FINRUN_RESEARCH_V28_PRODUCTION_APPROVED") == "1"
 	cfg.ResearchV27Enabled = os.Getenv("FINRUN_RESEARCH_V27_ENABLED") == "1"
 	cfg.ResearchV27ProductionApproved = os.Getenv("FINRUN_RESEARCH_V27_PRODUCTION_APPROVED") == "1"

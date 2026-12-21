@@ -8,7 +8,7 @@ import sys
 
 from ..__main__ import checkpoint_dsn, read_frame, validate_agent_bootstrap
 from ..history import ControlClient, checkpoint_command as old_checkpoint_command
-from ..model import AgentError, ModelConfig, canonical
+from ..model import AgentError, MAX_MODEL_REQUEST_BYTES, MAX_MODEL_RESPONSE_BYTES, ModelConfig, canonical
 from ..model_gateway import build_model
 from . import PROTOCOL_VERSION
 from finrun_tools.history import strict_json
@@ -28,6 +28,7 @@ class MockModel:
         text = request['messages'][1]['content']
         data = strict_json(text.split('INPUT_DATA\n', 1)[1].split('\nOUTPUT_SCHEMA\n', 1)[0].encode('utf-8'))
         node = data['node']
+        bound = data.get('bound_question')
         if node == 'planner':
             document = data['documents'][0]
             sections = document.get('sections') or []
@@ -38,9 +39,16 @@ class MockModel:
                          'metric_refs': data['metric_refs'][:1], 'document_sha256': document['document_sha256'],
                          'section': section, 'query': 'revenue demand management 收入 管理层',
                          'stop_condition': 'answer_only_from_read_evidence'}]}
+            if bound:
+                value['questions'][0].update(question_id=bound['question_id'], text=bound['text'],
+                                             metric_refs=data['metric_refs'],
+                                             query='operating cash flow change 经营活动现金流量 变动原因 净利润 經營活動現金流量 變動 淨利潤')
         elif node == 'analyst':
-            if data['evidence']:
-                row = data['evidence'][0]
+            evidence = data['evidence']
+            if bound:
+                evidence = [row for row in data['candidate_spans'] if row['aspect'] == 'cashflow_change']
+            if evidence:
+                row = evidence[0]
                 claims = [{'question_id': data['questions'][0]['question_id'],
                            'claim_type': 'company_explanation',
                            'statement': '公司或管理层在冻结公告中披露了相关经营变化，具体语义以所引原文为边界。',
@@ -51,12 +59,24 @@ class MockModel:
                            'evidence_refs': [], 'limitations': ['未实读到相关原文'], 'hypothesis': None}]
             value = {'schema_version': 'investigation-analysis.1', 'input_hash': data['input_hash'],
                      'action': 'final', 'claims': claims, 'search': None}
+            if bound:
+                value['schema_version'] = 'investigation-analysis.3'
+                claims[0]['answered_aspect'] = 'cashflow_change'
+                claims[0]['source_selection'] = None
+                if evidence:
+                    claims[0]['statement'] = row['quote']
+                    claims[0]['source_selection'] = {key: row[key] for key in ('span_id', 'basis', 'scope', 'direction', 'bridge')}
         else:
             value = {'schema_version': 'investigation-review.1', 'claims_hash': data['claims_hash'],
                      'decisions': [{'claim_id': claim['claim_id'], 'decision': 'accept',
                                     'reason_code': 'evidence_supported'} for claim in data['claims']]}
         return {'model': self.model, 'message': {'role': 'assistant', 'content': canonical(value).decode('utf-8')},
                 'finish_reason': 'stop', 'usage': None}
+
+
+def build_live_model(api_key, model):
+    return build_model(ModelConfig(api_key, model, request_bytes=MAX_MODEL_REQUEST_BYTES,
+                                   response_bytes=MAX_MODEL_RESPONSE_BYTES, timeout_seconds=180))
 
 
 async def run(value):
@@ -73,8 +93,7 @@ async def run(value):
     if boot.model_proxy and mode == 'live':
         os.environ.update(HTTP_PROXY=boot.model_proxy, HTTPS_PROXY=boot.model_proxy)
     os.environ['LANGSMITH_TRACING'] = 'false'
-    model = MockModel(boot.model_name) if mode == 'mock' else build_model(ModelConfig(
-        boot.model_key, boot.model_name, request_bytes=12 << 20, response_bytes=2 << 20, timeout_seconds=180))
+    model = MockModel(boot.model_name) if mode == 'mock' else build_live_model(boot.model_key, boot.model_name)
     try:
         async with AsyncPostgresSaver.from_conn_string(boot.checkpoint_dsn) as saver:
             context = AttemptContext(ControlClient(boot.control, reply_bytes=32 << 20), model)

@@ -15,6 +15,8 @@ from .normalization import FIELD_MAP, decimal_value
 VERSION = 'financial-history.1.0'
 MAPPING_VERSION = 'sdk-native-seventeen.1'
 HK_MAPPING_VERSION = 'hk-total-revenue.2'
+CN_INDUSTRY_POLICY_V2 = 'cn-industry-policy.2'
+CN_INDUSTRY_POLICY = 'cn-industry-policy.3'
 
 def mapping_version(market: str) -> str:
     return HK_MAPPING_VERSION if market == 'HK' else MAPPING_VERSION

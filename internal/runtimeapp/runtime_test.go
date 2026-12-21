@@ -31,11 +31,16 @@ import (
 // These tests never invoke Docker, source websites, models, or user .env files.
 func regressionRuntime(t *testing.T) (context.Context, *Runtime, taskstore.Attempt) {
 	t.Helper()
+	return regressionRuntimeWithin(t, 60*time.Second)
+}
+
+func regressionRuntimeWithin(t *testing.T, timeout time.Duration) (context.Context, *Runtime, taskstore.Attempt) {
+	t.Helper()
 	dsn := os.Getenv("FINRUN_TEST_DSN")
 	if dsn == "" {
 		t.Skip("FINRUN_TEST_DSN is not configured; real PostgreSQL runtime regression not run")
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), timeout)
 	t.Cleanup(cancel)
 	pool, err := pgxpool.New(ctx, dsn)
 	if err != nil {

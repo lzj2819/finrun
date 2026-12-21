@@ -40,6 +40,32 @@ func TestCNIndustryPolicyCases(t *testing.T) {
 	}
 }
 
+func TestCNHouseConstructionRequiresPolicyV3(t *testing.T) {
+	body, _ := json.Marshal(map[string]any{"jbzl": []any{map[string]any{
+		"SECURITY_CODE": "601668", "SECUCODE": "601668.SH", "EM2016": "建筑-建筑施工-房屋建筑",
+	}}})
+	sha := snapshot.Digest(body)
+	for _, tc := range []struct{ version, policy, state string }{
+		{"cn-industry-policy.2", CNMetadataPolicy, "unconfirmed"},
+		{"cn-industry-policy.3", CNMetadataPolicyV3, "nonfinancial"},
+	} {
+		t.Run(tc.version, func(t *testing.T) {
+			company := Security{Market: "CN", Code: "601668", Exchange: "SH", SectorTemplate: "4",
+				Industry: "房屋建筑", IndustryPolicy: tc.version}
+			policy, err := metadataPolicy(company)
+			if err != nil || policy != tc.policy {
+				t.Fatalf("metadata policy = %q, %v", policy, err)
+			}
+			envelope := &Envelope{Dataset: Dataset{Company: company},
+				RawResponses: []RawResponse{{Kind: "company_info", SHA256: sha}}, RawBodies: map[string][]byte{sha: body}}
+			state, err := cnEligibility(envelope)
+			if err != nil || state != tc.state {
+				t.Fatalf("eligibility = %q, %v", state, err)
+			}
+		})
+	}
+}
+
 func TestSecurityReceiptEncodingPreservesOriginalShape(t *testing.T) {
 	s := Security{Market: "CN", Code: "600036", Exchange: "SH", Name: "A", SourceID: "company", SectorTemplate: "4", Industry: "未知", IndustryPolicy: "cn-industry-policy.2"}
 	raw, err := json.Marshal(s)

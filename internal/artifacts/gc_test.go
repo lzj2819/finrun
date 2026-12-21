@@ -205,3 +205,44 @@ func TestGCFreesQuotaForNewFreezes(t *testing.T) {
 		t.Fatal("gc did not refund orphaned quota", err)
 	}
 }
+
+func TestGCProtectsRegisteredAndRecentlyReusedObjects(t *testing.T) {
+	store, err := newHistoryStore(t.TempDir(), HistoryQuotaBytes)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err = store.FreezeHistory("owner-a", "run-a", historyFixture(t)); err != nil {
+		t.Fatal(err)
+	}
+	old := func(raw string) Ref {
+		t.Helper()
+		ref, err := store.Put([]byte(raw))
+		if err != nil {
+			t.Fatal(err)
+		}
+		path, err := store.store.objectPath(ref.SHA256)
+		if err != nil {
+			t.Fatal(err)
+		}
+		touchAge(t, path, 48*time.Hour)
+		return ref
+	}
+	registered := old("database artifact")
+	reused := old("admission completed after roots were read")
+	unregistered := old("true orphan")
+	if ref, err := store.Put([]byte("admission completed after roots were read")); err != nil || ref != reused {
+		t.Fatal(ref, err)
+	}
+	out, err := store.CollectGarbage(24*time.Hour, false, registered.SHA256)
+	if err != nil || out.OrphanObjects != 1 {
+		t.Fatalf("GC: %+v, %v", out, err)
+	}
+	for _, ref := range []Ref{registered, reused} {
+		if _, err := store.Get(ref); err != nil {
+			t.Fatal("referenced or newly reused object lost", err)
+		}
+	}
+	if _, err := store.Get(unregistered); !errors.Is(err, os.ErrNotExist) {
+		t.Fatal("unregistered orphan survived", err)
+	}
+}

@@ -29,6 +29,8 @@ import (
 type Config struct {
 	ResearchV28Enabled            bool
 	InvestigationEnabled          bool
+	InvestigationEvidenceDir      string
+	InvestigationPreparationDir   string
 	ResearchV28LiveApproval       string
 	ResearchV28ProductionApproved bool
 	ResearchV27LiveApproval       string
@@ -73,25 +75,26 @@ type activeAttempt struct {
 	stepID, stepToken string
 }
 type Runtime struct {
-	historyFiles   *artifacts.HistoryStore
-	historyWorkers *worker.Manager
-	cfg            Config
-	pool           *pgxpool.Pool
-	tasks          *taskstore.Store
-	files          *artifacts.Store
-	workers        *worker.Manager
-	tools          *sandbox.Manager
-	mu             sync.Mutex
-	controlCheckMu sync.Mutex
-	lastGC         atomic.Pointer[artifacts.GCReport]
-	lastGCError    atomic.Pointer[string]
-	execAvailable  bool
-	execError      string
-	modelTokens    map[string]modelGatewaySession
-	active         *activeAttempt
-	ready          bool
-	wg             sync.WaitGroup
-	fatal          chan error
+	researchSummaries researchSummaryCache
+	historyFiles      *artifacts.HistoryStore
+	historyWorkers    *worker.Manager
+	cfg               Config
+	pool              *pgxpool.Pool
+	tasks             *taskstore.Store
+	files             *artifacts.Store
+	workers           *worker.Manager
+	tools             *sandbox.Manager
+	mu                sync.Mutex
+	controlCheckMu    sync.Mutex
+	lastGC            atomic.Pointer[artifacts.GCReport]
+	lastGCError       atomic.Pointer[string]
+	execAvailable     bool
+	execError         string
+	modelTokens       map[string]modelGatewaySession
+	active            *activeAttempt
+	ready             bool
+	wg                sync.WaitGroup
+	fatal             chan error
 }
 
 func (r *Runtime) setExecutionState(available bool, message string) {
@@ -348,6 +351,9 @@ func intent(a taskstore.Attempt) worker.Intent {
 	i := worker.Intent{RunID: a.RunID, AttemptID: a.ID, Epoch: a.Epoch}
 	if a.Run.InputContract == taskstore.HistoryContract {
 		i.PipelineKind = a.Run.PipelineKind
+		if a.Run.Quick() {
+			i.PipelineKind = "history_check"
+		}
 	}
 	return i
 }
@@ -455,7 +461,7 @@ func (r *Runtime) execute(x *activeAttempt) {
 	boot := worker.Bootstrap{ProtocolVersion: 1, RunID: a.RunID, AttemptID: a.ID, Epoch: a.Epoch, AttemptToken: a.Token, GoURL: r.cfg.WorkerURL}
 	if a.Run.PipelineKind == "history_view" || a.Run.PipelineKind == "history_check" {
 		boot.ProtocolVersion = 3
-		if a.Run.PipelineKind == "history_check" {
+		if a.Run.Observation() {
 			boot.ProtocolVersion = 5
 		}
 	} else if r.cfg.AgentEnabled {
@@ -628,7 +634,7 @@ func (r *Runtime) step(w http.ResponseWriter, q *http.Request) {
 	// Authorize reads only a hash from PostgreSQL. Reattach the validated
 	// credential solely to this in-memory callback execution context.
 	a.Token = token
-	if (r.cfg.AgentEnabled && a.Run.PipelineKind != "history_view" && a.Run.PipelineKind != "history_check") || (a.Run.PipelineKind == "history_view" && q.PathValue("step") != "fetch") || (a.Run.PipelineKind == "history_check" && q.PathValue("step") != "fetch" && q.PathValue("step") != "metrics") {
+	if (r.cfg.AgentEnabled && a.Run.PipelineKind != "history_view" && a.Run.PipelineKind != "history_check") || (a.Run.PipelineKind == "history_view" && !a.Run.Quick() && q.PathValue("step") != "fetch") || (a.Run.Observation() && q.PathValue("step") != "fetch" && q.PathValue("step") != "metrics") {
 		x.stepError = true
 		http.Error(w, "DRIVER_PIPELINE_MISMATCH", http.StatusForbidden)
 		return
@@ -657,7 +663,7 @@ func (r *Runtime) step(w http.ResponseWriter, q *http.Request) {
 		if len(obj) != 0 {
 			e = errors.New("unexpected tool arguments")
 		} else {
-			if a.Run.PipelineKind == "history_check" {
+			if a.Run.Observation() {
 				var ref string
 				ref, _, e = r.runAgentTool(x, a, "history_observation", "history_observation", nil)
 				result = map[string]string{"metrics_ref": ref}

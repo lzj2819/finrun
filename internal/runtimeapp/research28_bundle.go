@@ -19,37 +19,8 @@ func research28Bundle(body map[string]any, rawJSON, markdown []byte) ([]byte, er
 	if !ok || str(body, "schema_version") != "history-report.2.8" || (!readerV2 && str(reading, "schema_version") != "research-reading.1.0") || str(reading, "snapshot_hash") != str(body, "input_hash") {
 		return nil, errors.New("invalid bound reading")
 	}
-	projection := map[string]any{}
-	for k, v := range reading {
-		if k != "content_hash" {
-			projection[k] = v
-		}
-	}
-	hash, err := agentHash(projection)
-	if err != nil || hash != str(reading, "content_hash") {
-		return nil, errors.New("reading content mismatch")
-	}
-	core := map[string]any{}
-	for k, v := range body {
-		// markdown_sha256 is written after the reading tree is built, so it
-		// never participated in the frozen source_report_hash; exclude it
-		// exactly like published_at (附I #1 hash binding).
-		if k != "reading" && k != "published_at" && k != "markdown_sha256" {
-			core[k] = v
-		}
-	}
-	core["formal_report"], core["status"] = false, "validated_candidate"
-	hash, err = agentHash(core)
-	if err != nil || hash != str(reading, "source_report_hash") {
-		return nil, errors.New("reading parent mismatch")
-	}
-	research, ok := body["research"].(map[string]any)
-	if !ok {
-		return nil, errors.New("missing research")
-	}
-	hash, err = agentHash(research["analyst"])
-	if err != nil || hash != str(reading, "findings_hash") {
-		return nil, errors.New("reading findings mismatch")
+	if err := verifyReadingHashes(body, reading); err != nil {
+		return nil, err
 	}
 	charts, ok := reading["charts"].([]any)
 	if !ok || len(charts) > 6 {
@@ -98,6 +69,46 @@ func research28Bundle(body map[string]any, rawJSON, markdown []byte) ([]byte, er
 		}
 		entries[name] = []byte(svg)
 	}
+	return readingArchive(entries)
+}
+
+func verifyReadingHashes(body, reading map[string]any) error {
+	projection := map[string]any{}
+	for k, v := range reading {
+		if k != "content_hash" {
+			projection[k] = v
+		}
+	}
+	hash, err := agentHash(projection)
+	if err != nil || hash != str(reading, "content_hash") {
+		return errors.New("reading content mismatch")
+	}
+	core := map[string]any{}
+	for k, v := range body {
+		// markdown_sha256 is written after the reading tree is built, so it
+		// never participated in the frozen source_report_hash; exclude it
+		// exactly like published_at (附I #1 hash binding).
+		if k != "reading" && k != "published_at" && k != "markdown_sha256" {
+			core[k] = v
+		}
+	}
+	core["formal_report"], core["status"] = false, "validated_candidate"
+	hash, err = agentHash(core)
+	if err != nil || hash != str(reading, "source_report_hash") {
+		return errors.New("reading parent mismatch")
+	}
+	research, ok := body["research"].(map[string]any)
+	if !ok {
+		return errors.New("missing research")
+	}
+	hash, err = agentHash(research["analyst"])
+	if err != nil || hash != str(reading, "findings_hash") {
+		return errors.New("reading findings mismatch")
+	}
+	return nil
+}
+
+func readingArchive(entries map[string][]byte) ([]byte, error) {
 	var out bytes.Buffer
 	writer := zip.NewWriter(&out)
 	names := make([]string, 0, len(entries))
@@ -116,7 +127,7 @@ func research28Bundle(body map[string]any, rawJSON, markdown []byte) ([]byte, er
 			return nil, err
 		}
 	}
-	if err = writer.Close(); err != nil {
+	if err := writer.Close(); err != nil {
 		return nil, err
 	}
 	if out.Len() > 4<<20 {

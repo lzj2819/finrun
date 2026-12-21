@@ -29,3 +29,9 @@ M4/M5 已证明调查 Agent 在受控样本上具有候选价值，但独立原�
 - 真实 Docker/PostgreSQL Mock 完成正常发布、暂停恢复、unknown 新 run 重试和默认关闭 0 operation；外部模型/来源调用均为 0。
 - 现役 2.8 在隔离验证 Worker 镜像上完成 4 发送/reading5 的真实兼容回归。
 - 默认配置与现有生产没有变化。真实模型、真实市场 canary、新报告浏览器视觉验收和 P6-D 灰度决策仍需另行批准与记录。
+
+## 2026-12-02 报告内现金流核查
+
+新增 owner 范围内的 `GET/POST /v1/runs/{id}/investigations`。用户选择既有正式报告中的 R-03 问题，服务端从已发布报告取得财务事实，并按市场、证券、实际财期和主报告快照哈希查找已登记公告。派生任务继续使用 protocol 15、独立预算、既有运行与发布事务。公开请求只接受问题标识与幂等键。
+
+冻结输入以 `report_anchor` 记录主报告与快照。新增 `investigation-report.2` 和 `investigation-reading.2.0` 表达问题覆盖、原文证据与核查范围，保留旧独立调查工件的读取和发布兼容。默认关闭，独立的证据目录以只读方式挂载。准备与启动流程见[报告内原文核查指南](../implementation/cashflow-investigation-guide.md)。

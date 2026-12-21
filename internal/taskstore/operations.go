@@ -41,7 +41,7 @@ func (s *Store) beginOperation(ctx context.Context, id, token, key, physicalID, 
 	if a.Status != "running" {
 		return Operation{}, false, ErrConflict
 	}
-	if a.Run.PipelineKind == "history_view" && kind != "data" {
+	if a.Run.PipelineKind == "history_view" && kind != "data" && !(a.Run.Quick() && kind == "tool" && key == "history_observation") {
 		return Operation{}, false, ErrInvalid
 	}
 	if a.Run.PipelineKind == "history_check" && kind == "model" {

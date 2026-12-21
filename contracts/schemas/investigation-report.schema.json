@@ -1,13 +1,13 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://finrun.local/schemas/investigation-report.schema.json",
-  "title": "Offline investigation Agent report",
+  "title": "Standalone investigation Agent report",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema_version", "model_mode", "input_hash", "evidence_manifest_hash", "status", "questions", "claims", "unresolved", "evidence_coverage", "tool_ledger", "model_steps", "model_calls", "content_hash"],
   "properties": {
     "schema_version": {"const": "investigation-report.1"},
-    "model_mode": {"const": "mock"},
+    "model_mode": {"enum": ["mock", "live"]},
     "input_hash": {"$ref": "#/$defs/hash"},
     "evidence_manifest_hash": {"$ref": "#/$defs/hash"},
     "content_hash": {"$ref": "#/$defs/hash"},
@@ -111,6 +111,11 @@
     "review_fallbacks": {"type": "array", "maxItems": 4},
     "program_rejections": {"type": "array", "maxItems": 4},
     "metadata": {"type": "object"}
+  },
+  "if": {"properties": {"model_mode": {"const": "live"}}},
+  "then": {
+    "required": ["identity", "provenance", "workflow_version", "prompt_version", "reading", "metadata"],
+    "properties": {"provenance": {"properties": {"source_mode": {"const": "online"}}}}
   },
   "$defs": {
     "hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"}

@@ -16,6 +16,23 @@ import (
 
 const MetadataPolicy = "history-identity-fiscal.1"
 const CNMetadataPolicy = "history-identity-fiscal.2"
+const CNMetadataPolicyV3 = "history-identity-fiscal.3"
+
+func metadataPolicy(company Security) (string, error) {
+	if company.Market != "CN" {
+		return MetadataPolicy, nil
+	}
+	switch company.IndustryPolicy {
+	case "":
+		return MetadataPolicy, nil
+	case "cn-industry-policy.2":
+		return CNMetadataPolicy, nil
+	case "cn-industry-policy.3":
+		return CNMetadataPolicyV3, nil
+	default:
+		return "", errors.New("unsupported CN industry policy")
+	}
+}
 
 func cnEligibility(e *Envelope) (string, error) {
 	c := e.Dataset.Company
@@ -65,8 +82,21 @@ func cnEligibility(e *Envelope) (string, error) {
 			return "financial", nil
 		}
 	}
-	if c.SectorTemplate == "4" && contains(catalog.Nonfinancial, leaf) {
-		return "nonfinancial", nil
+	if c.SectorTemplate == "4" {
+		if contains(catalog.Nonfinancial, leaf) {
+			return "nonfinancial", nil
+		}
+		if c.IndustryPolicy == "cn-industry-policy.3" {
+			var extension struct {
+				Additions []string `json:"nonfinancial_additions"`
+			}
+			if json.Unmarshal(reference.CNIndustryPolicyV3, &extension) != nil {
+				return "", errors.New("invalid CN industry policy extension")
+			}
+			if contains(extension.Additions, leaf) {
+				return "nonfinancial", nil
+			}
+		}
 	}
 	return "unconfirmed", nil
 }
@@ -214,7 +244,8 @@ func ValidateAnalysis(raw []byte) (*AnalysisEnvelope, error) {
 	if err = json.Unmarshal(raw, &result); err != nil {
 		return nil, err
 	}
-	if result.Version != "history-analysis-envelope.1.0" || result.Metadata.Version != "history-metadata.1.0" || (result.Metadata.Policy != MetadataPolicy && result.Metadata.Policy != CNMetadataPolicy) {
+	if result.Version != "history-analysis-envelope.1.0" || result.Metadata.Version != "history-metadata.1.0" ||
+		!contains([]string{MetadataPolicy, CNMetadataPolicy, CNMetadataPolicyV3}, result.Metadata.Policy) {
 		return nil, errors.New("unsupported history analysis contract")
 	}
 	result.History, err = Validate(result.HistoryRaw)
@@ -284,9 +315,9 @@ func ValidateAnalysis(raw []byte) (*AnalysisEnvelope, error) {
 func (e *AnalysisEnvelope) verifyMetadata() error {
 	c := e.History.Dataset.Company
 	m := e.Metadata
-	expectedPolicy := MetadataPolicy
-	if c.Market == "CN" && c.IndustryPolicy == "cn-industry-policy.2" {
-		expectedPolicy = CNMetadataPolicy
+	expectedPolicy, err := metadataPolicy(c)
+	if err != nil {
+		return err
 	}
 	if m.Policy != expectedPolicy {
 		return errors.New("metadata policy does not match frozen history")
@@ -324,7 +355,7 @@ func (e *AnalysisEnvelope) verifyMetadata() error {
 		} else if contains([]string{"1", "2", "3"}, types[0]) {
 			state = "financial"
 		}
-		if m.Policy == CNMetadataPolicy {
+		if m.Policy != MetadataPolicy {
 			var err error
 			state, err = cnEligibility(e.History)
 			if err != nil {

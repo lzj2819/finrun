@@ -77,7 +77,7 @@ def main() -> int:
         go_env = env.copy()
         go_env.update({"CGO_ENABLED": "0", "GOOS": "linux", "GOARCH": "amd64", "GOTOOLCHAIN": "local",
                        "GOPROXY": "off", "GOFLAGS": "", "GOCACHE": str(ROOT / ".cache/go-build"),
-                       "GOMODCACHE": str(ROOT / ".cache/go-mod")})
+                       "GOMODCACHE": env.get("GOMODCACHE", str(ROOT / ".cache/go-mod"))})
         compiled = subprocess.run([str(go_binary), "build", "-trimpath", "-buildvcs=false", "-ldflags=-buildid=",
                                    "-o", str(output), "./cmd/runtime"], cwd=ROOT, env=go_env, capture_output=True, timeout=180)
         record["compile"] = {"exit_code": compiled.returncode, "GOOS": "linux", "GOARCH": "amd64", "CGO_ENABLED": "0",

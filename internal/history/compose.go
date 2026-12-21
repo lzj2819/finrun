@@ -17,9 +17,9 @@ func ComposeAnalysis(e *Envelope, identity []byte) ([]byte, error) {
 		return nil, err
 	}
 	c := e.Dataset.Company
-	policy := MetadataPolicy
-	if c.Market == "CN" && c.IndustryPolicy == "cn-industry-policy.2" {
-		policy = CNMetadataPolicy
+	policy, err := metadataPolicy(c)
+	if err != nil {
+		return nil, err
 	}
 	elig := Eligibility{State: "unconfirmed"}
 	fiscal := FiscalProfile{Policy: "current_profile_not_historical_proof"}
@@ -50,7 +50,7 @@ func ComposeAnalysis(e *Envelope, identity []byte) ([]byte, error) {
 		} else if contains([]string{"1", "2", "3"}, label) {
 			elig.State = "financial"
 		}
-		if policy == CNMetadataPolicy {
+		if policy != MetadataPolicy {
 			elig.State, err = cnEligibility(e)
 			if err != nil {
 				return nil, err

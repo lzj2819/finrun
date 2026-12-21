@@ -1,5 +1,109 @@
 # FinRun 验证与未决项
 
+## 五阶段核心功能发布复核
+
+本轮按工作台、报告与导出、公司与关注、基础速读、同期公告五项核心范围检查。后续增强和真实付费模型效果对比另行评估。
+
+- 在仅含待提交文件的目录使用本机工具链和模块缓存，Go build、vet、[公开样本复验](SETUP.md#公开样本复验)的 10 项 Go 测试通过。三组离线浏览器检查通过，含 1240 和 390 像素视口。公司页测试改为检查可见的公司、财期与正文，兼容仅有原报告的公司。带速读的报告及原文展开另以本机快照回放。
+- 公开文件目录中完整 Go 回归有 8 项受历史归档缺失影响，补入三组本机归档后重新运行通过。代码未放宽断言。相关 Python 专项 75 项，本机通过 75 项，公开目录通过 74 项，缺本机冻结输入跳过 1 项。未重跑全量 Python，旧版 ZIP 字节差异仍记录在下文。
+- 本次临时 PostgreSQL 验收通过，325 条记录含 302 条通过和 23 条跳过。两项独立调查沿用上次单独验证凭据。复核未向 8080 提交任务，未再次进行实时市场查询或调用真实模型。下文的在线数字和服务状态描述对应当时的本机验证，原始工件保留在本机。
+
+## 2026-12-15　第五阶段部署与复验
+
+[验收范围、实测结果和使用方法](implementation/phase5-acceptance-20261215.md)
+
+- Go 包装脚本 build、vet、test ./cmd/... ./internal/... 通过。真实 PostgreSQL 记录 artifacts/validation/i1-history-pg-20261215T040019Z-5a57b8/manifest.json，含子测试 325 项，302 通过，23 跳过，0 失败。两项调查测试另用隔离容器验收，不计入 302。check_history_pg.py 支持传入阅读夹具和单独验收证明，校验关键代码摘要及实际成功事件。
+- 单独验收见 artifacts/validation 下的 agent-a1-acceptance-20261215T035205Z-1632ad 和 agent-a1-acceptance-20261215T035249Z-b2f1d0。模拟模型，真实容器。运行时镜像记录 history-runtime-image-20261215T035935Z.json，数据镜像 i1-history-image-01731e715658.json，研究镜像 history-agent-image-20261215T035120Z.json。
+- 宿主 test_disclosure_notes.py 9 项通过。真实 PDF 复验 7 家，核对 7 条逐字引文，2 家无匹配。详见 artifacts/phase5-online/filings-replay.json 和 filings-final.json。真实来源 41 次查询含失败重试，明细 market-checks.csv。截图 8080 和 8185 各两张。
+- 宿主 Python 全量发现时 915 项，903 通过、11 失败、1 跳过，原日志 .cache/phase5-final-tests.log。测试启动后增加一条公告反例，已单独跑完该模块。宿主 LangGraph 1.0.1、Pydantic 2.9.2、OpenAI 1.30.0 与镜像版本 1.2.15、2.14.1、3.31.0 不同。断网研究镜像只读加载当前代码与测试专用 jsonschema，图、容量、协议、信封和规划五个模块 68 项通过，另测阅读器 4、5 及两项协议共 4 项通过，覆盖上述 11 项失败中的 10 项。见 .cache/p5-pinned.log 与 .cache/p5-pinned2.log。宿主缺少检查点依赖跳过的测试，补齐模拟 reviewer_model，改为拦截实际 build_model 入口，容器 test_agent_controls 7 项通过。
+- 剩余 test_evidence_reading_acceptance_v3 的旧 ZIP 逐字节重建断言在两种环境均失败。AAPL-B_current_MDA 归档与重建包 CRC 检查均通过，6 个成员名称、顺序及解压后字节相同，压缩大小不同。未替换历史样本或放宽断言。未在单一锁定环境跑完整套件。
+- 8185 验收结束后按脚本清理 3 个临时容器，保留测试卷。8080 状态 ready，宿主公告进程在运行。未在 8080 创建任务。
+
+## 2026-12-14　第五阶段原文与同期分析
+
+[实施说明、运行前提及未验收范围](implementation/disclosure-phase5-20261214.md)
+
+- Go 包装脚本 build、vet、test ./... 通过。首次全仓发现时 Python 同时清理临时目录造成一次 setup failed，串行复跑通过。最后一次更新三期对照后再次 build、vet、test ./cmd/... ./internal/... 通过，含缓存及依赖跳过。本轮未运行真实 PostgreSQL。TestDisclosureRoute 核查登录、CSRF、额外字段和跨对象拒绝。TestDisclosureOverlay 校验来源、摘要、公司、财期、选页与 sample 隔离。TestSameStageBoundaries 覆盖由盈转亏、币种和应收增速比较。
+- Python 的 test_investigation*.py 共 70 项通过，含模拟模型及固定证据。现金流专项 14 项为其中子集。新增 test_disclosure_notes.py 6 项、test_cninfo_filing_preparation.py 8 项和 test_prepare_report_investigation_evidence.py 3 项通过。沙箱拒绝临时目录的硬链接，相关专项在沙箱外复跑。其中一项使用本机中国建筑冻结数据、禁止网络、运行真实队列消费函数和重复请求，缺少该工件时跳过。未运行全量 Python。
+- scripts/evaluate_cashflow_investigation.py 固定输入六例，完整回答 1、部分回答 3、未解决 1、输入拒绝 1。零网络和外部模型请求。不能据此估计真实回答正确率。结果见 artifacts/phase5/eval.log。
+- TestQuickReplay 按第四阶段说明设置两个样本变量，另设 FINRUN_DISCLOSURES 为 artifacts/phase5 绝对路径，并将 FINRUN_QUICK_OUTPUT 指向同目录。两个已有快照及四个受控样本通过。中国建筑 PDF 引用第 4 页。铁建重工第 6、21、147 页为独立 PDF 样稿，不是已注册财务分析。四个 ZIP 均已验证 CRC 和包内 HTML、Markdown、JSON 一致性。
+- Chromium 本地拦截所有接口。1240 和 390 像素通过，含速读后显式请求公告、原句数量、PDF 页码链接、展开三年同期并查看三张证据卡。截图在 artifacts/validation/company-workspace-1797249823389。第四阶段速读回归见 company-workspace-1797249826941，原公司与监测见 company-workspace-1797249517887，现金流专题见 cashflow-investigation-browser-20261214T120032891Z。
+- 本机历史服务不可达，Docker Desktop 启动时意外退出。未重建或替换现役服务，未连接生产模型。完整线上取数、容器、订阅与发布链路和三市场真实样本量仍未验收。
+
+## 2026-12-14　第四阶段基础速读
+
+[操作、样本和复验](implementation/quick-phase4-20261214.md)
+
+- Go build、vet、test ./... 通过。临时 PostgreSQL 16.6 回环实例执行 go test -p 1 -count=1 -json ./...，含 Test 的记录 444 通过、35 跳过、0 失败，见本机 .cache/phase4-pg-tests.jsonl。跳过包括缺少历史输入、真实容器和专项模型环境的用例。首轮新增测试在启动后才固定版本被拒，调整为启动前固定后通过。数据库验证了零发送上限、拒绝模型和无关工具、允许 history_observation。测试库已停机。
+- 独立执行 TestQuickReplay，两个本地历史快照和四个受控样本均通过。使用 Python 协议 5 工作进程逻辑、模拟步骤通信、实际 observation 计算和 Go 速读渲染。检查哈希错配、币种冲突及行业资格边界。无真实模型发送，没有在线调用账单或真实服务耗时数据。
+- Python 全量发现长时间未返回，已中止，未计为通过。历史专项 test_history*.py 在沙箱内有 13 个临时缓存重命名权限错误，在沙箱外复跑 68 项全部通过。含负基数、盈亏转换、52/53 周财年、币种与口径不一致的计算层测试。
+- Chromium 离线拦截，1240 与 390 像素宽度通过。验证仅提交一次基础查询、首屏展示标题、查看依据、导出链接和无页面横溢。最终一轮从点击到正文可见两端均为 138 毫秒，各测一次，接口使用预设回包，不能推算实际取数速度。截图位于 artifacts/validation/company-workspace-1797239817455。原公司与关注回归通过，见 company-workspace-1797239558566。
+- 本地 Docker Desktop 不可用，未执行真实容器闭环、线上发布或模型调用。三市场独立测试集、读者盲测与真实成本比较尚缺。
+
+## 2026-12-14　第三阶段公司工作台
+
+- [操作与接口](implementation/company-phase3-20261214.md)。全仓 Go build、vet、test 通过，主机常规测试含缓存与依赖跳过。独立 PostgreSQL 16.6 使用随机凭据和本机回环地址，另运行 go test -p 1 -count=1 -json ./...，按含 Test 的记录统计 437 项通过、35 项跳过、0 失败。包括新增公司接口与数据库测试及原有名额、暂停、迟到版本、规则发布回滚检查。跳过项包括历史 D1 输入、可选速读回放、真实容器、专项和受控模型环境测试。日志保存在本机 .cache/phase3-pg-tests.jsonl。临时集群已停止并清理。
+- Playwright 使用拦截请求模拟公司、历史和监测接口。1240 和 390 像素宽度均通过。覆盖已存报告只读打开、满额、重试请求键、报告直接关注、暂停恢复、监测关联报告、历史版本哈希，以及修订、无变化、失败及暂不可比摘要。公司页截图在 artifacts/validation/company-workspace-1797231003003，监测事件为合成输入。原研究页与现金流专项浏览器回放均通过。
+- 独立预览 artifacts/phase3/index.html 经本机浏览器直接打开，在两个宽度下切换腾讯控股和中国建筑、查看速读、模拟关注与暂停恢复，无对外请求。腾讯为冻结真实模型样本，中国建筑为冻结模拟模型样本。未运行实时数据源、真实模型或 Docker 全链路。未改 Python，未运行 Python 全套。127.0.0.1:8080 不可达，Docker Desktop Linux 引擎不可用，未部署。
+
+
+## 2026-12-14　财报生成与阅读第二阶段
+
+[实现、复验与盲测任务](implementation/financial-brief-phase2-20261214.md)。Go 包装脚本 build、vet、test ./... 通过，部分包使用缓存。Python 仅运行 test_research_reader_v5.py 的 9 个测试，全部通过。常规 Go 测试跳过依赖 PostgreSQL、真实容器及专项环境的用例。TestBriefReplay 默认跳过，另传入以下五份冻结工件逐一运行通过。
+
+- 腾讯控股取 tencent-live-acceptance-20261115 的既有真实模型报告，中国建筑取 agent-a1-acceptance-20261203T014754Z-d23262 的在线数据与模拟模型父报告。另回放 agent-a1-acceptance-20261116T115343Z-6f1b9b 的 CN-pause、HK、US 合成样本。五份速读均通过 JSON Schema、Digest 独立复算、ZIP 三个成员逐字节对照。结果在本机 artifacts/phase2 下。
+- Playwright 以拦截请求回放 1240 和 390 像素视口。腾讯、中国建筑、无速读字段的受控样本均通过。验证首屏、证据、累计期间、原版展开、摘要篡改拒绝、离线 HTML 与窄屏宽度。截图目录依次为 artifacts/validation/research-workspace-1797218739220、research-workspace-1797218741848、research-workspace-1797218744447。现金流专项模拟流程另通过 check_cashflow_investigation_browser.cjs。
+- 未连接真实数据库、未重启服务、未发起实时取数或模型请求。浏览器使用固定响应，不能替代真实服务的端到端验收。未开展真人理解速度盲测。
+
+
+## 2026-12-14　工作台第一阶段
+
+- 当前工作树的 Go build、vet、test 全仓通过。未指定集成 DSN 时 317 项通过、148 项跳过。另以独立临时 PostgreSQL 16.6、仅本机监听和随机凭据运行 `./scripts/go.ps1 test -p 1 -count=1 -json ./...`，按含 Test 的事件计 431 项通过、34 项跳过、0 项失败（含子测试）。其中 taskstore 87 项全通过，含新增的正式发布、候选隔离和不同 owner 的批量引用回归。两轮结果不可相加。跳过项为 8 个 D1 历史输入、旧 reader2 输出目录、单独要求 FINRUN_S3_TEST_DSN 的会话重启测试，以及容器、专项和受控真实模型检查。未连接现役数据库。测试集群已停止，项目内临时 PostgreSQL 包已清理。
+- `python -B -X utf8 -m unittest discover -s tests/python -p 'test_history_services_status.py'` 4 项全过，含本地回环 HTTP 和模拟异常。未跑全量 Python。主机实际 `status` 返回 `unreachable`、`ready=false`，Docker Desktop Linux 引擎未运行，未重启、切换或清理现役服务。
+- 7 个网页 JS 通过 node --check。Playwright 用实际前端和拦截响应验证 1240、390 两种宽度，分别使用阅读 5 固定夹具和腾讯既有正式任务详情，覆盖列表与详情独立请求、浏览器前后退、失败重读、表格与正文证据、键盘焦点与滚动恢复、导出链接、缺失说明、篡改拒显。专项模拟 6 场景全过。另以本机文件形式打开第一阶段只读预览并验证报告、证据、JSON 下载。本轮未新增财务来源或模型请求。
+- 本机证据在 `artifacts/validation/` 的 `research-workspace-1797217046390`、`research-workspace-1797217049710` 和 `cashflow-investigation-browser-20261214T025732947Z`，这些目录默认忽略。详见[变更及复核](implementation/workspace-phase1-20261214.md)。
+
+## 2026-12-03 现金流核查整改
+
+新版报告内核查先生成可定位的候选原句，再校验模型选择的原文、问题、口径、期间、变化方向和解释类型。中国建筑冻结样本离线复放仍引用第 4 页并保留部分回答。父报告的同口径数值复算同比增加 24,198,335,000 元。六种由脚本化审查放行的错误草案均被程序拦截，详见 `artifacts/validation/cashflow-real-cn-601668-20261202/semantic-source-span-preflight.json`。最终宿主 Python Investigation 70 项、六项固定案例通过。旧版已发布报告可读，按旧版合同中断的任务恢复应继续使用原固定镜像。
+
+试点在失败断言或回收资源前，保留脱敏运行状态、预算消耗、外发尝试和补查/返修类型。对实际到达发布校验的公开样本，另行保留校验输入及摘要，可用 `scripts/replay_cashflow_candidate.py` 零模型、零来源请求重放。宿主 Go 检查输入归属、固定校验工具及敏感字段过滤，离线 Python 回放 3 项通过。网页区分可检索原文、实际读取和正式引用页，展示未答原因。最终六项 Chromium 模拟检查通过，工件 `cashflow-investigation-browser-20261203T014345965Z/manifest.json`。
+
+A 股公告准备通过待办队列使用父报告已冻结的巨潮公告版本。首次应用验收 `agent-a1-acceptance-20261203T013134Z-087968` 保留了数据库原始候选状态与签收后正式视图不一致，以及外层执行器超时。修正为绑定正式发布时间且保留原始 JSON 字节。用同批保留工件重放，正确取得公告 `1225650391` 的既有缓存，生成登记文件，外部来源与模型请求 0。铁建重工 190 页公开半年报另外验证了发行人封面与长报告选页，只准备 40 页，保留原件第 147 页调节表；这项是原件选页验证。相关本地定向 31 项通过。工件分别见 `queue-publication-projection-20261203.json` 和 `artifacts/validation/cashflow-real-cn-688425-20261203/long-report-selection.json`。
+
+中国建筑正式隔离 Mock 验收通过，实际走通应用公告队列、第 4 页部分回答与三种导出，发布离线重放摘要一致，见 `agent-a1-acceptance-20261203T014536Z-f697c2/manifest.json`。另一次隔离回归的 42 个 Linux 用例、三市场、旧流程、PostgreSQL 并发提交和默认关闭均通过，见 `agent-a1-acceptance-20261203T014622Z-ebbd00/manifest.json`。宿主 Go 源码包 test、build、vet 全部通过。保留两个未通过的中间运行 `agent-a1-acceptance-20261203T014222Z-b3c1de` 和 `agent-a1-acceptance-20261203T014349Z-df9af3`。两次均由 Go 可比金额投影构造了冻结格式未支持的映射类型导致，已改为同一规范 JSON 对象并补冻结测试。
+
+用户单独授权后，真实验收 `agent-a1-acceptance-20261203T014754Z-d23262` 完成 3/5 次模型操作，网关记录 3 次实际 HTTPS 请求，全部完成，无未知项。正式 JSON、Markdown、ZIP 发布通过。审查接受第 4 页的正确解释，发布器因 PDF 断行空白与表头省略误拒，正式报告整体未回答，利润背离拒答符合人工基线。下一修订允许确定的版式差异，仍使用冻存原句发布。最终 Worker `sha256:2e8a698337c879f879c257d46391d3e3cfa469614acd086f49b58b17fcf49800` 断网重放同一原始候选，恢复第 4 页的部分回答。真实报告保留原样，修复的语义结果来自离线回放。见 `pilot-evaluation-20261203.md` 与 `post-fix-container-replay-20261203.json`。
+
+新增零发送的同样本检索对照。中国建筑固定检索和真实任务均读取第 4、7、22 页的 5 个原文块。真实正式报告引用为空，现有样本未显示检索增量或人工耗时收益。离线对照见 `comparison-20261203T014754Z-d23262.json`。扩样候选清单含季报、半年报、未触发和更正场景。候选的结构化数据、公告版本和完整人工标签仍需逐例冻结，见 `artifacts/validation/cashflow-real-cn-601668-20261202/benchmark-candidates-20261203.md`。
+
+## 2026-12-02 中国建筑 R-03 真实披露首例
+
+巨潮资讯披露的 2026 年三季报与实际供应商数据逐项核对。2026 年 1–9 月合并净利润为 37,789,317,000 元，合并经营活动现金流量净额为 −45,393,152,000 元，分别对应公告第 14、16 页。程序判定 R-03 触发。第 4 页支持前三季度经营现金流同比变化的公司说明，预先标注的预期为部分回答，保留合并净利润与现金流背离一问。样本、人工标注、PDF 和源数据的哈希保存于 `artifacts/validation/cashflow-real-cn-601668-20261202/sample-manifest-v3.json`。[巨潮资讯公告原文](https://static.cninfo.com.cn/finalpage/2026-10-31/1225650391.PDF)
+
+初次隔离验收在启动 Worker 前发现 SDK 两个日期入口返回同一清单，触发来源登记冲突。`agent-a1-acceptance-20261202T125407Z-a18866/manifest.json` 保留原记录。补充未被引用 SDK 元数据的去重，以及行业规则 `.3` 对供应商叶标签「房屋建筑」的识别。实际旧版 `.2` 数据包摘要保持一致，Go 和 Python 复放仍为行业未确认。公告准备命令兼容主报告使用证券代码和单列交易所的形式。
+
+首个完整 Mock 运行生成了 JSON、Markdown 和 ZIP，实际读到了第 4 页，但把第 22 页母公司现金流量表列为现金流解释。`agent-a1-acceptance-20261202T125953Z-4f6b6f/manifest.json` 保留工程通过和语义问题。程序增加针对现金流核查的叙述和报表范围检查，试点派发前额外验证 Mock 正式结论引用了第 4 页实际读取的原生原文。本地全量 Go test、build、vet 已重跑通过。
+
+修正后完整 Mock 复验通过，正确引用第 4 页，外部模型发送为 0，隔离资源已清理。见 `agent-a1-acceptance-20261202T130620Z-6e9b7a/manifest.json`。首个真实任务在初始化时报 `MODEL_CAPACITY_INVALID`，模型发送预留和 HTTPS 发送均为 0，未生成正式专项报告。失败回执与清理结果保存在 `agent-a1-acceptance-20261202T130729Z-d796a1/manifest.json`。修正调查 Worker 的 12 MiB 请求容量，统一使用共享网关的 512 KiB 请求上限，并在创建真实任务前使用同一镜像在断网容器内检查客户端初始化。
+
+经用户单独确认的同样本重试通过离线初始化和 Mock 证据门槛。真实任务预留 4/5、记录 4 次 DeepSeek HTTPS 请求，第二次分析的编译后结论与原结论相同，报 `REVISION_NO_CHANGE`，未生成正式专项报告。此次调用数在批准的五次内，真实回答未形成可评分报告，隔离清理完成。工件见 `agent-a1-acceptance-20261202T131150Z-783378/manifest.json`。
+
+已补充报告内核查的无变化修订处理。发布器逐项核对两次分析的已校验结论、原审查与同一检索范围，保留原先通过的结论并剔除仍需修订的结论。宿主 Investigation 62 项、Gateway 6 项和固定工具案例 5 项通过。最终镜像上的中国建筑 Mock 复验再次发布第 4 页和三种导出，无外部模型发送。证据见 `agent-a1-acceptance-20261202T131633Z-801d9d/manifest.json`。
+
+最终隔离回归的 Linux 用例 39 项通过。Go、Docker Worker 和真实 PostgreSQL 一起验证了旧流程、三市场绑定及无变化修订路径。脚本化修订在 4 次模拟发送后发布部分回答，保留一条经过审查的结论和另一条结论的拒绝原因，校验 JSON、Markdown、ZIP、最终状态和资源清理。第一次隔离回归在成功取回报告后，因测试先断言后解码而失败，记录保存在 `agent-a1-acceptance-20261202T131703Z-eafbf8`。修正测试后全组通过，外部模型和来源请求均为 0，证据见 `agent-a1-acceptance-20261202T131943Z-fa20b3/manifest.json`。无变化修订修补后的真实模型报告及其语义仍待验证。
+
+## 2026-12-02 报告内现金流原文核查
+
+| 验证范围 | 结果 |
+| --- | --- |
+| 宿主 | Go 全量 test、build、vet 通过。Python 全量 870 项，869 通过，1 项因宿主缺少 `langgraph-checkpoint-postgres` 跳过。最终繁体修正后调查定向 57/57；另有稍后加入的本地公告准备测试 3/3。仓内 JavaScript 语法检查通过。 |
+| 固定案例 | 5/5，涵盖三市场定位、部分回答、OCR 排除、反证后的未解决和错期拒绝。`artifacts/validation/cashflow-investigation-fixed-20261202.json`。 |
+| Chromium | 4/4，验证桌面和窄屏、提交、原文抽屉与页码跳转、焦点、缺证和未触发。使用真实页面资源和模拟 API。`cashflow-investigation-browser-20261202T121020256Z/manifest.json`。 |
+| Docker/PostgreSQL | 34 项 Linux Python 测试通过。三市场各完成 3 次模拟发送、正式发布独立报告、同源下载和退出清理。旧独立调查的正常、暂停恢复、未知结果重试通过。真实 PG 的归属、幂等、快照保护及默认关闭均通过。`agent-a1-acceptance-20261202T121542Z-bbc464/manifest.json`。 |
+
+前两轮隔离测试中，港股合成正例进入证据不足分支。禁网复现说明检索读到了繁体段落，模拟 Analyst 的关键词筛选漏掉繁体。修正并新增纯繁体回归后，三市场通过。保留首次和第二次失败记录 `agent-a1-acceptance-20261202T120857Z-b84d8c`、`agent-a1-acceptance-20261202T121132Z-d2a8b2`。最终隔离资源清理完成，外部模型与来源请求均为 0。新 Runtime 和 Worker 镜像已在本机构建，核查开关默认关闭。本轮验证覆盖工程行为，真实公告的模型回答质量与人工核对耗时尚待评估。复现见[操作指南](implementation/cashflow-investigation-guide.md)。
+
 2026-11-16 P6-C冻结证据canary验证：新workflow/prompt/reading/protocol15、5发送/900秒、schema14与默认关闭已实现。Python新合同13项、调查新旧定向33项通过；Linux镜像内30项通过，3项Schema因镜像无jsonschema仅在宿主执行。真实Docker/PostgreSQL Mock完成正常发布、真实PG暂停恢复、unknown禁止原run重发及新run重试、默认关闭0 operation、foreign owner拒绝和资源清理；最终Worker `sha256:f49287c3…3e6d`，manifest `agent-a1-acceptance-20261116T121659Z-48628b`，外部模型/来源0。现役2.8真实兼容manifest `agent-a1-acceptance-20261116T115343Z-6f1b9b`通过。最终Python865项中864通过、1既有依赖skip（483.282秒，exit0），Go test/build/vet通过，7个JS文件通过。未部署、未执行真实模型canary或新报告浏览器视觉验收，P6-D=not_run。详见[结果](implementation/investigation-canary-results-20261116.md)与[ADR-0044](adr/0044-frozen-evidence-investigation-canary.md)。
 
 2026-11-16 最终门槛：用户完成15目标评价，实质accepted支持率4/4=100%，false-pass 0/2，有效发现3、有效问题4、US正确拒答1/1。CN OCR说明program_reject、HK问题Claim revise/reject，保留审计草案；三市场/用户任务/对照completed，release_decision=candidate_for_production_review，production_dispatch=false。最终Python852项1006.331秒，851通过、1既有依赖skip、exit0；Go test/build/vet通过。候选不等于部署，生产workflow/checkpoint/权限/回滚仍需另行评审。详见[对照](implementation/investigation-comparison-20261115.md)与[ADR-0043](adr/0043-human-and-market-gates-for-production-review.md)。

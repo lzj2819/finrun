@@ -12,6 +12,7 @@ import httpx
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "python"))
 from finrun_data.errors import DataError
+from finrun_data.history_model import CN_INDUSTRY_POLICY
 from finrun_data.sources import (ANNOUNCEMENT_URL, CATEGORIES, COMPANY_URL, DIRECTORY_URL,
                                  FINANCE_BASE, MAX_RESPONSE_BYTES, FinanceProvider)
 from test_data_selection import announcement
@@ -107,7 +108,7 @@ class SourceTests(unittest.IsolatedAsyncioTestCase):
             async with httpx.AsyncClient(transport=httpx.MockTransport(upstream.handle)) as client:
                 session = HistorySession(client, dt.date(2026, 10, 15))
                 company = await session.company('600519', allow_financial=True, allow_unknown_industry=True)
-                self.assertEqual(company['industry_mapping_version'], 'cn-industry-policy.2')
+                self.assertEqual(company['industry_mapping_version'], CN_INDUSTRY_POLICY)
         upstream = Upstream()
         upstream.industry, upstream.company_type = None, '3'
         async with httpx.AsyncClient(transport=httpx.MockTransport(upstream.handle)) as client:

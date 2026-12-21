@@ -18,11 +18,19 @@ const gcGrace = 24 * time.Hour
 // collectHistoryGarbage reclaims interrupted-freeze leftovers. It runs at
 // monitor-loop startup and on the daily schedule; failures are telemetry, not
 // fatal, because the store remains readable either way.
-func (r *Runtime) collectHistoryGarbage() {
+func (r *Runtime) collectHistoryGarbage(ctx context.Context) {
 	if r.historyFiles == nil {
 		return
 	}
-	report, err := r.historyFiles.CollectGarbage(gcGrace, false)
+	lookup, cancel := context.WithTimeout(ctx, 15*time.Second)
+	registered, err := r.tasks.HistoryArtifactRoots(lookup)
+	cancel()
+	if err != nil {
+		code := "HISTORY_GC_FAILED"
+		r.lastGCError.Store(&code)
+		return
+	}
+	report, err := r.historyFiles.CollectGarbage(gcGrace, false, registered...)
 	if err != nil {
 		code := "HISTORY_GC_FAILED"
 		if errors.Is(err, artifacts.ErrCorrupt) {

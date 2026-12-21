@@ -13,7 +13,7 @@ import time
 import httpx
 
 from .errors import DataError
-from .history_model import (CURRENCIES, FETCH_COUNT, FIELD_MAP, empty_fields, fact,
+from .history_model import (CN_INDUSTRY_POLICY, CN_INDUSTRY_POLICY_V2, CURRENCIES, FETCH_COUNT, FIELD_MAP, empty_fields, fact,
                             finish, iso_date, symbol, HK_MAPPING_VERSION, MAPPING_VERSION)
 from .sources import _Session, FINANCE_BASE, parse_source_json, utc_now
 from .normalization import TYPE_NAMES
@@ -155,8 +155,9 @@ def normalize_cn(company: dict, ends: list[str], responses: list[dict], context:
                         'accounting_standard': 'source_consolidated_cn', 'fields': fields})
     company_data = {'market': 'CN', 'code': company['code'], 'exchange': company['exchange'], 'name': company['name'],
                    'source_company_id': company['org_id'], 'sector_template': company['company_type'], 'industry': company['industry']}
-    if company.get('industry_mapping_version') == 'cn-industry-policy.2':
-        company_data['industry_policy'] = 'cn-industry-policy.2'
+    industry_policy = company.get('industry_mapping_version')
+    if industry_policy in (CN_INDUSTRY_POLICY_V2, CN_INDUSTRY_POLICY):
+        company_data['industry_policy'] = industry_policy
     return finish(company_data,
                   periods, responses, context['observed_at'], context, len(responses))
 

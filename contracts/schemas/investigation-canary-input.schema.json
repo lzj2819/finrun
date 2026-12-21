@@ -28,6 +28,7 @@
       }
     },
     "identity": {"$ref": "#/$defs/identity"},
+    "report_anchor": {"$ref": "#/$defs/report_anchor"},
     "provenance": {
       "type": "object",
       "additionalProperties": false,
@@ -40,6 +41,18 @@
   },
   "$defs": {
     "hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "report_anchor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["parent_run_id", "parent_report_hash", "parent_snapshot_hash", "question_id", "report_period"],
+      "properties": {
+        "parent_run_id": {"type": "string", "pattern": "^h_[a-f0-9]{32}$"},
+        "parent_report_hash": {"$ref": "#/$defs/hash"},
+        "parent_snapshot_hash": {"$ref": "#/$defs/hash"},
+        "question_id": {"const": "cashflow_r03"},
+        "report_period": {"type": "string", "format": "date", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"}
+      }
+    },
     "identity": {
       "type": "object",
       "additionalProperties": false,

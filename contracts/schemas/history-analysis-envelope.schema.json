@@ -261,6 +261,10 @@
           "type": "string",
           "pattern": "^[a-f0-9]{64}$"
         },
+        "signal_hash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
         "quality": {
           "enum": [
             "complete",
@@ -393,7 +397,7 @@
           "const": "history-metadata.1.0"
         },
         "policy_version": {
-          "enum": ["history-identity-fiscal.1", "history-identity-fiscal.2"]
+          "enum": ["history-identity-fiscal.1", "history-identity-fiscal.2", "history-identity-fiscal.3"]
         },
         "history_input_hash": {
           "type": "string",

@@ -1,0 +1,180 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "FinRun 速读导出与详情 data.brief",
+  "type": "object",
+  "properties": {
+    "Version": {
+      "const": "finrun-brief.1"
+    },
+    "SourceHash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "Title": {
+      "type": "string"
+    },
+    "Company": {
+      "type": "string"
+    },
+    "Period": {
+      "type": "string",
+      "format": "date"
+    },
+    "Provenance": {
+      "type": "string"
+    },
+    "Findings": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "object",
+        "properties": {
+          "Title": {
+            "type": "string"
+          },
+          "Text": {
+            "type": "string"
+          },
+          "Anchors": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "Title",
+          "Text",
+          "Anchors"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "Notices": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      }
+    },
+    "Questions": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      }
+    },
+    "Rows": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "object",
+        "properties": {
+          "Group": {
+            "type": "string"
+          },
+          "Label": {
+            "type": "string"
+          },
+          "Value": {
+            "type": "string"
+          },
+          "Change": {
+            "type": "string"
+          },
+          "Anchors": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "Group",
+          "Label",
+          "Value",
+          "Change",
+          "Anchors"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "Sources": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "object",
+        "properties": {
+          "Anchor": {
+            "type": "string"
+          },
+          "Label": {
+            "type": "string"
+          },
+          "Period": {
+            "type": "string"
+          },
+          "Value": {
+            "type": "string"
+          },
+          "Raw": {
+            "type": "string"
+          },
+          "Unit": {
+            "type": "string"
+          },
+          "Currency": {
+            "type": "string"
+          },
+          "Source": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "Anchor",
+          "Label",
+          "Period",
+          "Value",
+          "Raw",
+          "Unit",
+          "Currency",
+          "Source"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "Digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "required": [
+    "Version",
+    "SourceHash",
+    "Title",
+    "Company",
+    "Period",
+    "Provenance",
+    "Findings",
+    "Notices",
+    "Questions",
+    "Rows",
+    "Sources",
+    "Digest"
+  ],
+  "additionalProperties": false
+}

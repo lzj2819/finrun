@@ -7,6 +7,8 @@ from typing import Any
 
 MODEL_TIMEOUT_SECONDS = 45
 MAX_MODEL_JSON_BYTES = 128 * 1024
+MAX_MODEL_REQUEST_BYTES = 512 * 1024
+MAX_MODEL_RESPONSE_BYTES = 2 * 1024 * 1024
 DEFAULT_MODEL = "deepseek-flash"
 DEEPSEEK_URL = "https://api.deepseek.com"
 
@@ -72,8 +74,8 @@ class DeepSeekModel:
             raise AgentError("MODEL_ENDPOINT_UNSUPPORTED")
         from openai import AsyncOpenAI
         self.model = config.model
-        if (type(config.request_bytes) is not int or not 1 <= config.request_bytes <= 512 * 1024
-                or type(config.response_bytes) is not int or not 1 <= config.response_bytes <= 2 * 1024 * 1024
+        if (type(config.request_bytes) is not int or not 1 <= config.request_bytes <= MAX_MODEL_REQUEST_BYTES
+                or type(config.response_bytes) is not int or not 1 <= config.response_bytes <= MAX_MODEL_RESPONSE_BYTES
                 or type(config.timeout_seconds) is not int or not 1 <= config.timeout_seconds <= 180):
             raise AgentError('MODEL_CAPACITY_INVALID')
         self._request_bytes, self._response_bytes = config.request_bytes, config.response_bytes

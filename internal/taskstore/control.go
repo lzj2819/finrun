@@ -34,7 +34,10 @@ func (s *Store) PinVersions(ctx context.Context, id, token string, pins VersionP
 		if (a.Run.InputContract == HistoryContract) != (pins.InputContract == HistoryContract) {
 			return ErrIncompatible
 		}
-		if a.Run.PipelineKind == "history_view" && pins.WorkflowVersion != "history-view.1.0" {
+		if a.Run.Observation() && pins.WorkflowVersion != "history-check.1.0" {
+			return ErrIncompatible
+		}
+		if a.Run.PipelineKind == "history_view" && !a.Run.Quick() && pins.WorkflowVersion != "history-view.1.0" {
 			return ErrIncompatible
 		}
 		if a.Run.VersionPins != (VersionPins{}) {

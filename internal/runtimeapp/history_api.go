@@ -15,15 +15,19 @@ import (
 
 // PublicHistory deliberately excludes Base64 bodies and dependency-only periods.
 type publicHistory struct {
-	Company        history.Security      `json:"company"`
-	ObservedAt     string                `json:"observed_at"`
-	InputHash      string                `json:"input_hash"`
-	MappingVersion string                `json:"mapping_version"`
-	CacheState     string                `json:"cache_state"`
-	Quality        string                `json:"quality"`
-	QualityChecks  history.QualityChecks `json:"quality_checks"`
-	Periods        []history.Period      `json:"periods"`
-	Sources        []publicHistorySource `json:"sources"`
+	QuickEligibility string                `json:"quick_eligibility,omitempty"`
+	DisclosureStatus string                `json:"disclosure_status,omitempty"`
+	Quick            *financialBrief       `json:"quick,omitempty"`
+	QuickStatus      string                `json:"quick_status,omitempty"`
+	Company          history.Security      `json:"company"`
+	ObservedAt       string                `json:"observed_at"`
+	InputHash        string                `json:"input_hash"`
+	MappingVersion   string                `json:"mapping_version"`
+	CacheState       string                `json:"cache_state"`
+	Quality          string                `json:"quality"`
+	QualityChecks    history.QualityChecks `json:"quality_checks"`
+	Periods          []history.Period      `json:"periods"`
+	Sources          []publicHistorySource `json:"sources"`
 }
 type publicHistorySource struct {
 	ID     string `json:"id"`
@@ -80,7 +84,7 @@ func (s controlStore) SubmitHistoryQuery(ctx context.Context, owner string, in t
 			return taskapi.HistoryQuery{}, false, apiError(err)
 		}
 	}
-	run, created, err := s.tasks.SubmitHistory(ctx, owner, in.RequestKey, "history_view", taskstore.HistoryRequest{Market: in.Market, Code: in.Code, Refresh: in.Refresh, Version: in.Version})
+	run, created, err := s.tasks.SubmitHistory(ctx, owner, in.RequestKey, "history_view", taskstore.HistoryRequest{Quick: in.Quick, Market: in.Market, Code: in.Code, Refresh: in.Refresh, Version: in.Version})
 	return taskapi.HistoryQuery{Run: apiRun(run), Market: run.Market, Pipeline: run.PipelineKind}, !created, apiError(err)
 }
 func (s controlStore) ListHistoryQueries(ctx context.Context, owner string, limit int) ([]taskapi.HistoryQuery, error) {
@@ -100,12 +104,28 @@ func (s controlStore) GetHistoryQuery(ctx context.Context, owner, id string) (ta
 		return taskapi.HistoryQuery{}, err
 	}
 	out := taskapi.HistoryQuery{Run: apiRun(run), Market: run.Market, Pipeline: run.PipelineKind}
+	if run.Status == "failed" {
+		var code string
+		if err := s.runtime.pool.QueryRow(ctx, `SELECT coalesce(exit_proof->>'error_code','') FROM app.attempts WHERE run_id=$1 ORDER BY epoch DESC LIMIT 1`, run.ID).Scan(&code); err == nil {
+			out.ErrorCode = publicHistoryFailure(code)
+		}
+	}
 	if run.Status == "succeeded" {
 		env, in, err := s.runtime.historyEnvelope(ctx, owner, id)
 		if err != nil {
 			return out, apiError(err)
 		}
-		out.Data = projectHistory(env, in)
+		data := projectHistory(env, in)
+		if run.Quick() {
+			data.QuickStatus = "unverified"
+			if in.InputHash == env.InputHash && run.ModelBudgetUsed == 0 && run.ModelBudgetLimit == 0 {
+				data.Quick, data.QuickStatus, data.QuickEligibility = s.runtime.quickResult(ctx, run, in)
+				if data.Quick != nil {
+					data.DisclosureStatus = s.disclosureStatus(run, data.Quick)
+				}
+			}
+		}
+		out.Data = data
 	}
 	return out, nil
 }
@@ -145,6 +165,12 @@ func (s controlStore) ExportHistoryQuery(ctx context.Context, owner, id, format 
 		return taskapi.Artifact{}, taskapi.ErrConflict
 	}
 	data := query.Data.(publicHistory)
+	if format == "html" || format == "brief" || format == "brief_bundle" {
+		if data.Quick == nil {
+			return taskapi.Artifact{}, taskapi.ErrConflict
+		}
+		return data.Quick.export(format)
+	}
 	if format == "json" {
 		raw, err := json.Marshal(data)
 		return taskapi.Artifact{ContentType: "application/json", Data: raw}, err
@@ -177,4 +203,13 @@ func (s controlStore) ExportHistoryQuery(ctx context.Context, owner, id, format 
 	}
 	w.Flush()
 	return taskapi.Artifact{ContentType: "text/csv; charset=utf-8", Data: buf.Bytes()}, w.Error()
+}
+
+// Never send raw provider errors, URLs, credentials or worker stderr to the browser.
+func publicHistoryFailure(code string) string {
+	switch code {
+	case "DATA_PERIOD_MISMATCH", "SOURCE_RESPONSE_TOO_LARGE", "DATA_SCOPE_UNCONFIRMED", "DATA_IDENTITY_MISMATCH", "HISTORY_STORAGE_FULL", "SOURCE_FORMAT_CHANGED":
+		return code
+	}
+	return ""
 }

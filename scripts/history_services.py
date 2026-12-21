@@ -5,6 +5,7 @@ The S7 service script/configuration/images are left intact.
 """
 from __future__ import annotations
 import argparse
+import http.client
 import json
 import os
 from pathlib import Path
@@ -13,11 +14,41 @@ import socket
 import sys
 import time
 import urllib.request
+from urllib.parse import urlsplit
 
 import stage7_services as base
 
 ROOT=Path(__file__).resolve().parents[1]
 base.CACHE=ROOT/'.cache/history-services.json'
+INVESTIGATION_EVIDENCE_TARGET = '/run/finrun/investigation-evidence'
+INVESTIGATION_PREPARATION_TARGET = '/run/finrun/investigation-preparation'
+
+
+def investigation_evidence_path(value):
+    path = Path(value).resolve(strict=True)
+    if not path.is_dir() or ',' in str(path):
+        raise base.ServiceError('INVESTIGATION_EVIDENCE_DIR_INVALID')
+    return str(path)
+
+
+def configure_investigation(cfg, args):
+    if args.investigation_evidence_dir:
+        cfg['investigation_evidence_dir'] = investigation_evidence_path(args.investigation_evidence_dir)
+        cfg['investigation_enabled'] = True
+    elif args.disable_investigation:
+        cfg.pop('investigation_evidence_dir', None)
+        cfg.pop('investigation_preparation_dir', None)
+        cfg['investigation_enabled'] = False
+    elif cfg.get('investigation_enabled') and cfg.get('investigation_evidence_dir'):
+        cfg['investigation_evidence_dir'] = investigation_evidence_path(cfg['investigation_evidence_dir'])
+    if args.investigation_preparation_dir or cfg.get('investigation_preparation_dir'):
+        if not cfg.get('investigation_enabled') or not cfg.get('investigation_evidence_dir'):
+            raise base.ServiceError('INVESTIGATION_PREPARATION_REQUIRES_EVIDENCE_DIR')
+        preparation = Path(investigation_evidence_path(args.investigation_preparation_dir or cfg['investigation_preparation_dir']))
+        evidence = Path(cfg['investigation_evidence_dir'])
+        if preparation.is_relative_to(evidence) or evidence.is_relative_to(preparation):
+            raise base.ServiceError('INVESTIGATION_PREPARATION_REQUIRES_SEPARATE_DIR')
+        cfg['investigation_preparation_dir'] = str(preparation)
 
 def load_config():
     path=base.CACHE
@@ -66,6 +97,14 @@ def runtime(cfg):
           '--mount','type=bind,source=/var/run/docker.sock,target=/var/run/docker.sock',
           '--mount','type=volume,source='+cfg['artifacts_volume']+',target=/var/lib/finrun/artifacts',
           '--read-only','--cap-drop=ALL','--security-opt=no-new-privileges=true','--memory=512m','--pids-limit=128','--cpus=1','--tmpfs','/tmp:rw,size=32m,mode=1777']
+    if cfg.get('investigation_enabled') and cfg.get('investigation_evidence_dir'):
+        source = investigation_evidence_path(cfg['investigation_evidence_dir'])
+        env['FINRUN_INVESTIGATION_EVIDENCE_DIR'] = INVESTIGATION_EVIDENCE_TARGET
+        args += ['--mount', f'type=bind,source={source},target={INVESTIGATION_EVIDENCE_TARGET},readonly']
+        if cfg.get('investigation_preparation_dir'):
+            queue = investigation_evidence_path(cfg['investigation_preparation_dir'])
+            env['FINRUN_INVESTIGATION_PREPARATION_DIR'] = INVESTIGATION_PREPARATION_TARGET
+            args += ['--mount', f'type=bind,source={queue},target={INVESTIGATION_PREPARATION_TARGET}']
     for key in env:args+=['--env',key]
     ident=base._text(*args,cfg['runtime_image_id'],env=env);cfg['containers'].append(ident);cfg['runtime_container_id']=ident;base._save(cfg)
     opener=urllib.request.build_opener(urllib.request.ProxyHandler({}))
@@ -92,6 +131,7 @@ def start(args):
              'runtime_url':f'http://127.0.0.1:{args.port}','containers':[],'created_at':base._now(),'cleaned':True,
              'data_token':secrets.token_urlsafe(36)}
         password=secrets.token_urlsafe(36);cfg['pg_password']=password;cfg['internal_dsn']=base._dsn('finrun',password,'postgres')
+    configure_investigation(cfg, args)
     for key,ref in {'postgres_image_id':'postgres:16-alpine','data_image_id':args.data_image,'runtime_image_id':args.runtime_image,
                     'agent_image_id':args.worker_image,'legacy_agent_image_id':'finrun-agent:s6','tool_image_id':'finrun-tools:s6'}.items():cfg[key]=base._image(ref)
     if args.model_mode:cfg['model_mode']=args.model_mode
@@ -135,15 +175,64 @@ def start(args):
     finally:
         evidence['images']={k:v for k,v in cfg.items() if k.endswith('_image_id')};cfg['services_evidence']=record('services',evidence);base._save(cfg)
 
+def service_status(cfg: dict) -> dict:
+    """Probe only the locally configured runtime, without proxies or redirects."""
+    url = cfg['runtime_url']
+    address = urlsplit(url)
+    if (address.scheme != 'http' or address.hostname != '127.0.0.1'
+            or not address.port or url != f'http://127.0.0.1:{address.port}'):
+        raise base.ServiceError('HISTORY_CONFIG_INVALID')
+    result = dict(ready=False, url=url, config='.cache/history-services.json',
+                  http_reachable=False, execution_backend='unknown')
+    if cfg.get('cleaned'):
+        return dict(result, state='cleaned')
+    connection = http.client.HTTPConnection(address.hostname, address.port, timeout=2)
+    try:
+        connection.request('GET', '/healthz')
+        response = connection.getresponse()
+        result['http_reachable'] = True
+        if response.status not in (200, 503):
+            return dict(result, state='invalid_health')
+        payload = response.read(8193)
+        if len(payload) > 8192:
+            return dict(result, state='invalid_health')
+        health = json.loads(payload)
+        if (not isinstance(health, dict) or type(health.get('ready')) is not bool
+                or health.get('execution_backend') not in ('available', 'unavailable')):
+            return dict(result, state='invalid_health')
+        result['execution_backend'] = health['execution_backend']
+        if response.status == 503 or not health['ready']:
+            return dict(result, state='not_ready')
+        if health['execution_backend'] == 'unavailable':
+            return dict(result, state='degraded')
+        return dict(result, state='ready', ready=True)
+    except (OSError, http.client.HTTPException):
+        return dict(result, state='unreachable')
+    except (ValueError, RecursionError):
+        return dict(result, state='invalid_health')
+    finally:
+        connection.close()
+
+
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('action',choices=['start','restart','cleanup','status']);parser.add_argument('--port',type=int,default=8080)
-    parser.add_argument('--data-image');parser.add_argument('--worker-image');parser.add_argument('--runtime-image');parser.add_argument('--model-mode',choices=['mock','live']);parser.add_argument('--live-validation',action='store_true');args=parser.parse_args()
+    parser.add_argument('--data-image');parser.add_argument('--worker-image');parser.add_argument('--runtime-image');parser.add_argument('--model-mode',choices=['mock','live']);parser.add_argument('--live-validation',action='store_true')
+    investigation = parser.add_mutually_exclusive_group()
+    investigation.add_argument('--investigation-evidence-dir', help='enable report investigation using a trusted, read-only evidence directory')
+    investigation.add_argument('--disable-investigation', action='store_true', help='disable report investigation and remove the evidence mount')
+    parser.add_argument('--investigation-preparation-dir', help='enable the separate trusted CN filing preparation queue')
+    args=parser.parse_args()
+    if args.investigation_preparation_dir and args.disable_investigation:
+        parser.error('cannot configure preparation when investigation is disabled')
+    if args.action not in ('start', 'restart') and (args.investigation_evidence_dir or args.disable_investigation or args.investigation_preparation_dir):
+        parser.error('investigation options require start or restart')
     try:
         if args.action=='start':
             if not all((args.data_image,args.worker_image,args.runtime_image)):raise base.ServiceError('HISTORY_IMAGES_REQUIRED')
             cfg=start(args);out={'ready':True,'url':cfg['runtime_url'],'evidence':cfg['services_evidence']}
         elif args.action=='restart':
             cfg=load_config();base._idle(cfg)
+            configure_investigation(cfg, args)
             if args.model_mode=='live':base.model_settings.load()
             if args.model_mode:cfg['model_mode']=args.model_mode
             if args.model_mode or args.live_validation:cfg['live_validation']=bool(args.live_validation)
@@ -156,7 +245,7 @@ def main():
         elif args.action=='cleanup':
             cfg=load_config();out=base.cleanup();out['retained_volumes'].append(cfg['cache_volume']);record('cleanup',out)
         else:
-            cfg=load_config();out={'ready':not cfg.get('cleaned'),'url':cfg['runtime_url'],'config':'.cache/history-services.json'}
+            out = service_status(load_config())
         print(json.dumps(out,ensure_ascii=True));return 0
     except (base.ServiceError,base.model_settings.ConfigurationError,OSError,ValueError,KeyError) as exc:
         print(json.dumps({'result':'fail','error':str(exc) if isinstance(exc,base.ServiceError) else type(exc).__name__}));return 1

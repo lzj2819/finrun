@@ -7,8 +7,9 @@ import (
 )
 
 type HistoryMonitorSubmit struct {
-	RequestKey string `json:"request_key"`
-	QueryID    string `json:"query_id"`
+	RequestKey  string `json:"request_key"`
+	QueryID     string `json:"query_id,omitempty"`
+	ReportRunID string `json:"report_run_id,omitempty"`
 }
 type HistoryMonitorStore interface {
 	CreateHistoryMonitor(context.Context, string, HistoryMonitorSubmit) (any, bool, error)
@@ -20,6 +21,7 @@ type HistoryMonitorStore interface {
 
 func (s *server) historyMonitorRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /v1/history/monitors", s.auth(s.historyMonitorCreate, true))
+	mux.HandleFunc("GET /v1/history/company", s.auth(s.historyCompany, false))
 	mux.HandleFunc("GET /v1/history/monitors", s.auth(s.historyMonitorList, false))
 	mux.HandleFunc("GET /v1/history/monitors/{id}", s.auth(s.historyMonitorGet, false))
 	mux.HandleFunc("GET /v1/history/monitors/{id}/events", s.auth(s.historyMonitorEvents, false))
@@ -40,7 +42,7 @@ func (s *server) historyMonitorCreate(w http.ResponseWriter, r *http.Request, se
 		return
 	}
 	var in HistoryMonitorSubmit
-	if decode(r, &in) != nil || !idPattern.MatchString(in.RequestKey) || !idPattern.MatchString(in.QueryID) {
+	if decode(r, &in) != nil || !idPattern.MatchString(in.RequestKey) || (in.QueryID == "") == (in.ReportRunID == "") || !idPattern.MatchString(in.QueryID+in.ReportRunID) {
 		fail(w, 400, "invalid_input")
 		return
 	}
@@ -150,4 +152,25 @@ func (s *server) historyMonitorEvents(w http.ResponseWriter, r *http.Request, se
 		return
 	}
 	writeHistoryJSON(w, map[string]any{"events": out})
+}
+
+func (s *server) historyCompany(w http.ResponseWriter, r *http.Request, sess Session) {
+	store, ok := s.store.(interface {
+		HistoryCompany(context.Context, string, string, string) (any, error)
+	})
+	if !ok {
+		fail(w, 404, "not_found")
+		return
+	}
+	q := r.URL.Query()
+	if _, err := pagination(r, "market", "code"); err != nil || q.Get("market") == "" || q.Get("code") == "" {
+		fail(w, 400, "invalid_input")
+		return
+	}
+	result, err := store.HistoryCompany(r.Context(), sess.OwnerID, q.Get("market"), q.Get("code"))
+	if err != nil {
+		storeError(w, err)
+		return
+	}
+	writeJSON(w, 200, result)
 }

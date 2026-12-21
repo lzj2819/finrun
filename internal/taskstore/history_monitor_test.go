@@ -206,6 +206,27 @@ func TestPostgresHistoryB1PartialResolvesOneRuleUnknownPreservesAndLateIsHistori
 		t.Fatal("A-B-A transition incorrectly reused the original analysis slot")
 	}
 }
+func TestPostgresHistoryReportRefsOnlyPublishedForOwner(t *testing.T) {
+	ctx, s := dbStore(t)
+	m := controlledHistoryMonitor(t, ctx, s)
+	v := observeControlled(t, ctx, s, m, digest("first"), "2026-06-30", "same", map[string]string{"R-04": "triggered"})
+	a, proof := publishControlled(t, ctx, s, m, v, false)
+	ids := []string{a.RunID}
+	if refs, err := s.HistoryReportRefs(ctx, "alice", ids); err != nil || len(refs) != 0 {
+		t.Fatal("unpublished candidate", refs, err)
+	}
+	if err := s.CompleteReportAttempt(ctx, a.ID, a.Token, proof); err != nil {
+		t.Fatal(err)
+	}
+	if refs, err := s.HistoryReportRefs(ctx, "bob", ids); err != nil || len(refs) != 0 {
+		t.Fatal("unexpected cross-owner result", refs, err)
+	}
+	refs, err := s.HistoryReportRefs(ctx, "alice", ids)
+	if err != nil || len(refs) != 1 || refs[a.RunID].SHA256 != digest("json"+a.RunID) || refs[a.RunID].Size != 100 {
+		t.Fatal("missing published reference", refs, err)
+	}
+}
+
 func TestPostgresHistoryPublicationRollsBackAllRuleAndReportWrites(t *testing.T) {
 	ctx, s := dbStore(t)
 	m := controlledHistoryMonitor(t, ctx, s)

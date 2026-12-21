@@ -15,21 +15,37 @@ import (
 const HistoryContract = "history.1"
 
 type HistoryRequest struct {
+	Quick   bool   `json:"quick,omitempty"`
 	Market  string `json:"market"`
 	Code    string `json:"code"`
 	Refresh bool   `json:"refresh,omitempty"`
 	Version string `json:"version,omitempty"`
 	QueryID string `json:"query_id,omitempty"`
 	// InvestigationInputRef 只能由受控 Runtime 入口设置；公共提交结构没有此字段。
-	InvestigationInputRef   *artifacts.Ref `json:"investigation_input_ref,omitempty"`
-	InvestigationSourceMode string         `json:"-"`
+	InvestigationInputRef   *artifacts.Ref       `json:"investigation_input_ref,omitempty"`
+	InvestigationParent     *InvestigationParent `json:"investigation_parent,omitempty"`
+	InvestigationSourceMode string               `json:"-"`
+}
+
+type InvestigationParent struct {
+	RunID        string `json:"run_id"`
+	ReportHash   string `json:"report_hash"`
+	SnapshotHash string `json:"snapshot_hash"`
+	QuestionID   string `json:"question_id"`
+	ModelMode    string `json:"model_mode"`
+}
+
+func (p InvestigationParent) valid() bool {
+	return idPattern.MatchString(p.RunID) && hashPattern.MatchString(p.ReportHash) &&
+		hashPattern.MatchString(p.SnapshotHash) && idPattern.MatchString(p.QuestionID) &&
+		(p.ModelMode == "live" || p.ModelMode == "mock")
 }
 
 // SubmitHistory shares the admission lock/FIFO budget with legacy tasks but
 // uses a distinct request-key namespace. QueryID access is checked by runtime
 // against owner-scoped frozen inputs before this call, and retained here.
 func (s *Store) SubmitHistory(ctx context.Context, owner, key, kind string, request HistoryRequest) (Run, bool, error) {
-	if !idPattern.MatchString(owner) || !idPattern.MatchString(key) || (kind != "history_view" && kind != "history_research") {
+	if request.Quick && kind != "history_view" || !idPattern.MatchString(owner) || !idPattern.MatchString(key) || (kind != "history_view" && kind != "history_research") {
 		return Run{}, false, ErrInvalid
 	}
 	code, err := history.Normalize(request.Market, request.Code)
@@ -48,7 +64,10 @@ func (s *Store) SubmitHistory(ctx context.Context, owner, key, kind string, requ
 			!hashPattern.MatchString(ref.SHA256) || ref.Size <= 0 || (request.InvestigationSourceMode != "online" && request.InvestigationSourceMode != "sample") {
 			return Run{}, false, ErrInvalid
 		}
-	} else if request.InvestigationSourceMode != "" {
+	} else if request.InvestigationSourceMode != "" || request.InvestigationParent != nil {
+		return Run{}, false, ErrInvalid
+	}
+	if request.InvestigationParent != nil && !request.InvestigationParent.valid() {
 		return Run{}, false, ErrInvalid
 	}
 	request.Code = code
@@ -87,6 +106,16 @@ func (s *Store) SubmitHistory(ctx context.Context, owner, key, kind string, requ
 	if !errors.Is(err, ErrNotFound) {
 		return Run{}, false, err
 	}
+	if request.InvestigationParent != nil {
+		existing, err = s.latestInvestigation(ctx, tx, owner, *request.InvestigationParent,
+			request.InvestigationInputRef.SHA256, false)
+		if err == nil {
+			return existing, false, nil
+		}
+		if !errors.Is(err, ErrNotFound) {
+			return Run{}, false, err
+		}
+	}
 	var count int
 	if err = tx.QueryRow(ctx, `SELECT count(*) FROM app.runs WHERE deployment=$1 AND status='queued'`, s.deployment).Scan(&count); err != nil {
 		return Run{}, false, err
@@ -99,6 +128,9 @@ func (s *Store) SubmitHistory(ctx context.Context, owner, key, kind string, requ
 		return Run{}, false, err
 	}
 	budget := BudgetFor(kind)
+	if request.Quick {
+		budget.ActiveUS = BudgetFor("history_check").ActiveUS
+	}
 	sourceMode := "online"
 	if request.InvestigationInputRef != nil {
 		budget = BudgetFor("history_investigation")
@@ -124,6 +156,61 @@ func (s *Store) SubmitHistory(ctx context.Context, owner, key, kind string, requ
 func (s *Store) GetHistory(ctx context.Context, owner, id string) (Run, error) {
 	return scanRun(s.pool.QueryRow(ctx, `SELECT `+runCols+` FROM app.runs WHERE deployment=$1 AND owner_id=$2 AND id=$3 AND input_contract=$4`, s.deployment, owner, id, HistoryContract))
 }
+func (s *Store) HistoryByRequestKey(ctx context.Context, owner, key string) (Run, error) {
+	return scanRun(s.pool.QueryRow(ctx, `SELECT `+runCols+` FROM app.runs WHERE deployment=$1 AND owner_id=$2 AND request_key=$3 AND input_contract=$4`, s.deployment, owner, key, HistoryContract))
+}
+
+func (s *Store) LatestReportInvestigation(ctx context.Context, owner string, parent InvestigationParent, inputRef string) (Run, error) {
+	if !parent.valid() || inputRef != "" && !hashPattern.MatchString(inputRef) {
+		return Run{}, ErrInvalid
+	}
+	return s.latestInvestigation(ctx, s.pool, owner, parent, inputRef, false)
+}
+
+func (s *Store) latestInvestigation(ctx context.Context, db interface {
+	QueryRow(context.Context, string, ...any) pgx.Row
+}, owner string, parent InvestigationParent, inputRef string, activeOnly bool) (Run, error) {
+	parentJSON, err := json.Marshal(parent)
+	if err != nil {
+		return Run{}, err
+	}
+	return scanRun(db.QueryRow(ctx, `SELECT `+runCols+` FROM app.runs
+		WHERE deployment=$1 AND owner_id=$2 AND input_contract=$3 AND pipeline_kind='history_research'
+		AND history_request->'investigation_parent'=$4::jsonb
+		AND ($5='' OR history_request->'investigation_input_ref'->>'sha256'=$5)
+		AND (NOT $6 OR (status NOT IN ('failed','cancelled','succeeded')
+		     AND (status<>'interrupted' OR recovery_block_reason='')))
+		ORDER BY CASE WHEN status IN ('failed','cancelled','succeeded') OR recovery_block_reason<>'' THEN 1 ELSE 0 END,
+		         created_at DESC,id DESC LIMIT 1`, s.deployment, owner, HistoryContract, parentJSON, inputRef, activeOnly))
+}
+
+// HistoryArtifactRoots keeps direct reports, operations and frozen
+// investigation inputs reachable alongside the immutable filesystem receipts.
+func (s *Store) HistoryArtifactRoots(ctx context.Context) ([]string, error) {
+	rows, err := s.pool.Query(ctx, `
+		SELECT a.sha256
+		  FROM app.artifacts a JOIN app.runs r ON r.id=a.run_id
+		 WHERE r.deployment=$1 AND r.input_contract=$2
+		 UNION
+		SELECT r.history_request->'investigation_input_ref'->>'sha256'
+		  FROM app.runs r
+		 WHERE r.deployment=$1 AND r.input_contract=$2
+		   AND r.history_request->'investigation_input_ref'->>'sha256' IS NOT NULL
+	`, s.deployment, HistoryContract)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var refs []string
+	for rows.Next() {
+		var ref string
+		if err := rows.Scan(&ref); err != nil {
+			return nil, err
+		}
+		refs = append(refs, ref)
+	}
+	return refs, rows.Err()
+}
 func (s *Store) ListHistory(ctx context.Context, owner, kind string, limit int) ([]Run, error) {
 	if kind != "history_view" && kind != "history_research" {
 		return nil, ErrInvalid
@@ -145,6 +232,30 @@ func (s *Store) ListHistory(ctx context.Context, owner, kind string, limit int) 
 		out = append(out, run)
 	}
 	return out, rows.Err()
+}
+
+// HistoryReportRefs batches the owner and publication checks for the research list.
+func (s *Store) HistoryReportRefs(ctx context.Context, owner string, ids []string) (map[string]artifacts.Ref, error) {
+	rows, err := s.pool.Query(ctx, `SELECT r.id,a.sha256,a.size_bytes
+		FROM app.runs r JOIN app.reports p ON p.run_id=r.id AND p.json_ref=r.report_ref
+		JOIN app.artifacts a ON a.run_id=r.id AND a.sha256=p.json_ref
+		WHERE r.deployment=$1 AND r.owner_id=$2 AND r.input_contract=$3
+		AND r.pipeline_kind='history_research' AND r.status='succeeded' AND r.id=ANY($4)`,
+		s.deployment, owner, HistoryContract, ids)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	refs := make(map[string]artifacts.Ref, len(ids))
+	for rows.Next() {
+		var id string
+		var ref artifacts.Ref
+		if err := rows.Scan(&id, &ref.SHA256, &ref.Size); err != nil {
+			return nil, err
+		}
+		refs[id] = ref
+	}
+	return refs, rows.Err()
 }
 
 type HistoryInput struct {
@@ -274,3 +385,13 @@ func (s *Store) HistoryVersions(ctx context.Context, owner, market, code string)
 	}
 	return out, rows.Err()
 }
+
+// Quick uses the data-only observation worker and retains the zero-send view budget.
+func (run Run) Quick() bool {
+	if run.PipelineKind != "history_view" || run.InputContract != HistoryContract {
+		return false
+	}
+	var req HistoryRequest
+	return json.Unmarshal(run.HistoryRequest, &req) == nil && req.Quick
+}
+func (run Run) Observation() bool { return run.PipelineKind == "history_check" || run.Quick() }

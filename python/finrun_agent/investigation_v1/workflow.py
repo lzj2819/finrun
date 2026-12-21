@@ -156,7 +156,12 @@ async def effect(state, runtime: Runtime[AttemptContext]):
         else:
             claims = document['claims']
             if state.get('revision_used') and claims == state.get('claims'):
-                raise AgentError('REVISION_NO_CHANGE')
+                if not state['input_projection'].get('report_anchor'):
+                    raise AgentError('REVISION_NO_CHANGE')
+                # Publish the latest validated Analyst artifact with the
+                # unchanged claim set and the original Reviewer decisions.
+                updates.update(phase='publisher', revision_feedback=[], revision_budget_exhausted=True)
+                return updates
             updates['claims'] = claims
             updates['phase'] = 'publisher' if not claims or all(c['claim_type'] == 'unresolved' for c in claims) else 'reviewer'
             updates['revision_feedback'] = []
