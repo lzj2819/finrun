@@ -18,23 +18,23 @@ class BoundaryTests(unittest.TestCase):
         w.counter_obj=None;w.projector=lambda x:(x,{})
         return w
     def test_missing_corpus_before_send(self):
-        with tempfile.TemporaryDirectory(dir='artifacts') as d:
+        with tempfile.TemporaryDirectory() as d:
             w=self.make(d,prepared=False)
             with self.assertRaisesRegex(ResearchError,'COMPLETE_MDA_NOT_PREPARED'):w.call_model('planner',{})
     def test_redundant_analyst_recovery(self):
-        with tempfile.TemporaryDirectory(dir='artifacts') as d:
+        with tempfile.TemporaryDirectory() as d:
             w=self.make(d);w.state['reply_ready']={'role':'analyst','reply':{'action':'request_evidence','operations':[{}]}}
             with patch('finrun_agent.evidence_bc_candidate_workflow_v2.numeric_claim_templates', return_value=[]):
                 with self.assertRaisesRegex(ResearchError,'COMPLETE_MDA_REDUNDANT_REQUEST'):w.call_model('analyst',{})
             with self.assertRaisesRegex(ResearchError,'COMPLETE_MDA_REDUNDANT_REQUEST'):w.execute([{}])
     def test_c_operations_remain_allowed(self):
-        with tempfile.TemporaryDirectory(dir='artifacts') as d:
+        with tempfile.TemporaryDirectory() as d:
             w=self.make(d,arm='C')
             with patch('finrun_agent.evidence_workflow_v4.EvidenceWorkflow.execute', return_value='executed') as execute:
                 self.assertEqual(w.execute([{'operation':'search'}]),'executed')
                 execute.assert_called_once()
     def test_capacity_before_reservation_archived(self):
-        with tempfile.TemporaryDirectory(dir='artifacts') as d:
+        with tempfile.TemporaryDirectory() as d:
             w=self.make(d)
             with patch('finrun_agent.evidence_bc_candidate_workflow_v2.capture',return_value=(b'wire',{'offline_tokens':23900,'safety_headroom_tokens':128,'capacity_passed_locally':False})):
                 with self.assertRaisesRegex(ResearchError,'EXACT_WIRE_OR_TOKEN_CAPACITY_EXCEEDED'):w.call_model('reviewer',{})

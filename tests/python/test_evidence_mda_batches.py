@@ -1,3 +1,4 @@
+from archive_support import require_archive
 import json,sys,unittest
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT/'python'),str(ROOT/'scripts')]
@@ -5,6 +6,7 @@ from compact_evidence_stage5 import unpack
 from finrun_agent.evidence_semantic_projection import project_evidence
 class BatchTest(unittest.TestCase):
  def test_full_coverage_and_independent_reconstruction(self):
+  require_archive(ROOT / 'artifacts/validation/financial-evidence-b-admission-20261102-r6')
   for ticker in ('AAPL','MSFT'):
    dest=ROOT/'artifacts/validation/financial-evidence-b-admission-20261102-r6'/ticker
    read=lambda p:json.loads(p.read_text(encoding='utf8'))

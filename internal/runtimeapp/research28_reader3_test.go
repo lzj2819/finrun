@@ -88,10 +88,17 @@ func TestReader3PythonGeneratedExports(t *testing.T) {
 }
 
 func TestReader3RejectAttributeAndLinkInjection(t *testing.T) {
-	body, _ := reader2Fixture(t)
+	sample := exportVectors(t).Reader3
+	body, _, _ := decodeExport(t, sample.Report, []byte(sample.Markdown))
 	r := body["reading"].(map[string]any)
+	reader := r["reader"].(map[string]any)
+	claim := reader["summary"].([]any)[0].(map[string]any)
+	claim["evidence_anchors"] = []any{"evidence-1"}
+	if _, err := researchReader3Markdown(r); err != nil {
+		t.Fatal("valid anchor rejected", err)
+	}
 	for _, anchor := range []string{`evidence-1" onclick="alert(1)`, "../foreign", "evidence-0"} {
-		r["reader"] = map[string]any{"title": "safe", "observed_at": "2026", "period": "2026-06-30", "summary": []any{map[string]any{"text": "safe", "evidence_anchors": []any{anchor}}}}
+		claim["evidence_anchors"] = []any{anchor}
 		if _, err := researchReader3Markdown(r); err == nil {
 			t.Fatal("unsafe anchor accepted", anchor)
 		}

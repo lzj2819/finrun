@@ -1,4 +1,5 @@
 """Offline synthetic-journal tests: never evidence of real provider success."""
+from archive_support import require_archive
 import copy
 import hashlib
 import io
@@ -30,6 +31,8 @@ class AcceptanceReadingTests(unittest.TestCase):
     def setUp(self):
         # Windows antivirus/indexer can hold a transient handle on the freshly
         # written artifact tree; a cleanup failure is not a test failure.
+        require_archive(MOCK)
+        (ROOT / '.cache').mkdir(exist_ok=True)
         self.temp = tempfile.TemporaryDirectory(dir=ROOT / '.cache', ignore_cleanup_errors=True)
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name).resolve()

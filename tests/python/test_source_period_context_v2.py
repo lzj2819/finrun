@@ -1,3 +1,4 @@
+from archive_support import require_archive
 import hashlib
 import json
 import pathlib
@@ -37,6 +38,7 @@ class ContextV2Tests(unittest.TestCase):
             self.assertEqual(result['period_candidates'],periods)
         self.assertEqual(check([block(root+'/p[1]','A tax law enacted in 2025 affects future policy.')])['period_candidates'],[])
     def test_real_seven_gaps(self):
+        require_archive(ROOT / 'artifacts/validation/evidence-draft-v2-offline-20261103')
         source=ROOT/'artifacts/validation/evidence-draft-v2-offline-20261103/blocked-source-context.json'
         for row in json.loads(source.read_bytes()):
             company=row['case'].split('-')[0];case=ROOT/'artifacts/acceptance/evidence-current-mda-bc-corrected-20261103-r3'/row['case'];req=json.loads((case/'frozen-requests/2-original.json').read_bytes());raw=(ROOT/f'artifacts/validation/financial-evidence-stages234-20261101-r4/{company}-run/assets/index-1.json').read_bytes()

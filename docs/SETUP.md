@@ -1,6 +1,6 @@
 # 从零配置与运行 FinRun
 
-本文面向首次 clone 本仓库的使用者。目标是说明**仓库里有什么、还缺什么、按什么顺序补齐才能把 8080 应用跑起来**。
+只想跑测试时，先执行 [README 的公开测试命令](../README.md#开发与运行)。以下部署命令在 Windows x64、PowerShell 7 下从仓库根目录执行。请先创建并安装项目虚拟环境，随后在当前 PowerShell 窗口执行 `./.venv/Scripts/Activate.ps1`，或把后续命令中的 `python` 换成 `./.venv/Scripts/python.exe`。
 
 ## 1. 仓库包含与不包含的内容
 
@@ -16,7 +16,8 @@
 | 离线 Python wheel 缓存 | **否** | 首次构建需联网 |
 | Go 工具链 `.tools/` | **否** | 由 `bootstrap-go.ps1` 下载；见第 3 节 |
 | 私有配置 `.env`、`.env.sec.local`、`.cache/history-services.json` | **否** | 需自行生成，绝不提交 |
-| 验证工件与测试夹具 `artifacts/` | **否** | 运行时会自动创建输出目录；全量回归需另备夹具 |
+| 公开测试数据 | 是 | `contracts/fixtures/` 和 `internal/runtimeapp/testdata/` 支持默认回归 |
+| 本机验证工件 `artifacts/` | 否 | 部署和实验按需创建，历史实验另需对应归档 |
 
 **已有部署**可以直接双击根目录的 FinRun.cmd 或运行 `python scripts/history_services.py start --pretty`。已有配置会被复用，真实模型和已启用的订阅设置保持不变。详见[服务管理及公司搜索](implementation/local-services-and-search.md)。
 
@@ -47,57 +48,65 @@ docker pull postgres:16-alpine
 
 基础镜像 digest 记录在 `deploy/base-image.json`，构建脚本会用 `docker image inspect` 校验其 ID 与平台（`linux/amd64`）。若该 digest 已不可拉取，需要更新 `base-image.json` 与两个 Dockerfile 的 `FROM`，否则校验会拒绝构建。
 
-Agent 镜像的构建脚本要求 `.cache/s4-agent-wheels/` 内是**固定版本的 Linux CPython 3.12 wheel 全集**（`deploy/requirements-agent.txt`）。仓库不含该缓存，可联网生成：
+下载三组 Linux CPython 3.12 依赖。命令使用当前 Python 环境中的 pip 获取 Linux 安装包，存放在项目缓存中。
 
 ```powershell
-python -m pip download --only-binary=:all: --platform manylinux2014_x86_64 --implementation cp --python-version 312 --abi cp312 --dest .cache/s4-agent-wheels -r deploy/requirements-agent.txt
+python -X utf8 -B scripts/prepare_history_wheels.py
 ```
 
-> 此命令为环境准备建议，本项目未在当前环境验证其与构建脚本的逐包一致性；脚本会校验每个 wheel 的 name/version 与 `requirements-agent.txt` 精确匹配，不一致会报 `Main dependencies differ from the selected versions`。
+| 缓存目录 | 用途 | 版本锁 |
+| --- | --- | --- |
+| `.cache/s2-wheels` | 数据服务进程 | `requirements-data.lock` |
+| `.cache/s4-agent-wheels` | 研究进程 | `requirements-history-agent.lock` |
+| `.cache/history-linux-wheels` | 数据源 SDK 的独立环境 | `requirements-history-sdk-linux-py312.lock` |
+
+脚本只补齐缺失依赖。对仅提供源码的 jsonpath 0.82.2，脚本校验源码和构建工具的哈希，在本机禁网的临时 Linux 容器内构建，再核对产物。已使用的旧包与可重复构建的新包均有明确的哈希。若出现重复或不匹配的 wheel，先把对应目录移到项目外保留，再重新执行准备命令。
 
 ## 5. 构建镜像
 
-按依赖顺序执行（每条成功后用 `docker images` 记下完整镜像 ID）：
+依次执行以下命令，每步确认成功后再继续。前三条命令会在本机写入构建记录，服务管理器可以自动查找与本地源码一致的镜像。
 
 ```powershell
-python scripts/build_history_data_image.py --prepare    # 联网下载 SDK wheels 并构建 finrun-data:history-<uid>
-python scripts/build_agent_image.py --stage HISTORY      # finrun-agent:history-<uid>
-python scripts/build_runtime_image.py --stage HISTORY    # finrun-runtime:history-<uid>
+python -X utf8 -B scripts/build_history_data_image.py
+python -X utf8 -B scripts/build_agent_image.py --stage HISTORY
+python -X utf8 -B scripts/build_runtime_image.py --stage HISTORY
 docker build -f deploy/Dockerfile.tools -t finrun-tools:s6 .
-docker build -f deploy/Dockerfile.data  -t finrun-data:s6 .
-docker tag <上面构建出的 agent 镜像> finrun-agent:s6
 ```
 
-`deploy/Dockerfile.tools` 与 `Dockerfile.data` 是可直接联网构建的常规路径（前者只复制 Python 源码，后者用带 hash 的 `requirements-data.lock` 安装依赖），不依赖本地 wheel 缓存。`finrun-tools:s6` 与 `finrun-agent:s6` 是 `history_services.py:95-96` 启动前会 `image inspect` 的固定标签；后者不会被实际启动，打标签即可满足校验。
+首次安装还需要兼容标签 `finrun-agent:s6`。在尚未设置该标签的新环境中，将第二条命令返回的完整 `image_id` 粘贴到下面的提示中。已有部署保留原标签。
 
-> `build_runtime_image.py` 用 `GOPROXY=off` 交叉编译 Linux ELF，因此第 3 节的 `go.ps1 mod download` 必须先成功。
+```powershell
+$agentImage = Read-Host '输入刚构建的 Agent 镜像 ID，含 sha256 前缀'
+docker tag $agentImage finrun-agent:s6
+```
+
+`build_runtime_image.py` 使用本地 Go 工具链离线交叉编译 Linux 程序。第 3 节的模块下载需要成功。单独构建数据镜像时可以用 `python scripts/build_history_data_image.py --prepare` 补齐数据进程和 SDK 两组依赖。
 
 ## 6. 生成本机私有配置
 
 ```powershell
-Copy-Item .env.example .env
-Copy-Item .env.sec.local.example .env.sec.local
+if (-not (Test-Path .env.sec.local)) { Copy-Item .env.sec.local.example .env.sec.local }
 ```
 
-- `.env`：`DEEPSEEK_API_KEY` 等密钥字段保持为空即可跑 `mock` 模式；`live` 模式需填入有效 Key，并且**会产生真实外部模型请求**。`.env.example:3` 注明 Go 二进制不自动加载 `.env`，实际由 `history_services.py:46-63` 注入容器。
-- `.env.sec.local`：必须填写 `SEC_USER_AGENT`（SEC 公开接口身份声明）。启动时会导入 `finrun_data.history_provider.sec_user_agent`，缺失会抛 `SEC_CONFIG_REQUIRED`（`history_services.py:121`）。
+- 在 `.env.sec.local` 中填写 `SEC_USER_AGENT`，包含应用名称与自己的真实联系邮箱。正常部署的数据服务需要该身份声明。公开回归测试无需此文件。
+- 模拟模式不要求模型配置。启用付费模型前再从 `.env.example` 创建本机 `.env` 并填写密钥。不要将私有文件发给他人。
 - `.cache/history-services.json`：由 `start` 自动生成，包含本次部署的容器/卷/镜像 ID、DSN 与随机口令。不要提交、不要复用他人的文件。
 
 ## 7. 启动与验证
 
 ```powershell
 python scripts/history_services.py status
-python scripts/history_services.py start --data-image <data-image-id> --worker-image <agent-image-id> --runtime-image <runtime-image-id> --model-mode mock
+python scripts/history_services.py start --model-mode mock --pretty
 ```
 
-首次启动也可以自动选取源码一致且镜像在本机存在的成功构建记录。未找到时需要显式指定镜像。需要公告核查时，准备宿主侧 PyMuPDF 等[公告依赖](implementation/cashflow-investigation-guide.md)，在首次 start 或后续 restart 时加入 `--enable-filings` 使用默认独立目录。已有自定义目录的配置沿用原路径。
+如自动发现失败，可以在 start 命令中使用 `--data-image`、`--worker-image`、`--runtime-image` 分别传入第 5 节构建得到的三个完整镜像 ID。需要公告核查时，准备宿主侧 PyMuPDF 等[公告依赖](implementation/cashflow-investigation-guide.md)，在首次 start 或后续 restart 时加入 `--enable-filings` 使用默认独立目录。已有自定义目录的配置沿用原路径。
 
 `status` 返回实际的本机服务状态。未配置时为 unconfigured，已停止为 stopped，已清理为 cleaned。就绪时还需查看公告、目录及版本警告。自动化请使用 JSON 中的 ready 和 fully_ready，人工检查可加 `--pretty`。状态检查不调用模型。
 
 `start` 会创建项目网络、3 个命名卷、PostgreSQL、finance-data 与 Runtime 容器，并轮询 PG 与 `/healthz`；只有 Runtime 把 `127.0.0.1:8080` 暴露到宿主。启动后验证：
 
 ```powershell
-curl http://127.0.0.1:8080/healthz
+Invoke-RestMethod http://127.0.0.1:8080/healthz
 ```
 
 浏览器打开 `http://127.0.0.1:8080/`，`GET /v1/me` 会自动建立本机会话，无需登录。日常停止用 `stop`，重启用 `restart`，操作前可通过 `status` 检查。只有需要移除本部署的容器和网络时才使用 `cleanup`，保留数据库、报告与缓存卷。
@@ -109,13 +118,14 @@ curl http://127.0.0.1:8080/healthz
 ```powershell
 ./scripts/go.ps1 build ./...
 ./scripts/go.ps1 vet ./...
-./scripts/go.ps1 test ./...
-python -m unittest discover -s tests/python -p 'test_*.py'
+./scripts/go.ps1 test -count=1 ./...
+python -X utf8 -B -m unittest discover -s tests/python -p 'test_*.py' -v
 ```
 
-- 本仓库不含本机 `artifacts/`。缺少历史文件时，完整 Go 回归有 8 项因找不到文件失败，部分 Python 测试也依赖本机归档。当前 Go 回归涉及 `artifacts/validation/` 下的 `canary-input-adaptation-20261116`、`report-b28-offline-20261025T104531Z/reports-final` 和 `agent-a28-reading3-live-20261026T083756Z-132e59/reader-preview`。无归档时可执行下面的核心测试。
+- 新克隆无需创建 `artifacts/`。8 个旧 Go 测试使用 Python 生成的公开样本。已有历史实验目录时，缺文件、摘要或导出内容不一致仍会失败。Python 读取三市场公开输入，只对依赖未公开历史实验的用例明确标注跳过。
+- 本机要严格复查时，先设置 `$env:FINRUN_REQUIRE_ARCHIVES='1'`，重跑上述命令，再用 `Remove-Item Env:FINRUN_REQUIRE_ARCHIVES` 恢复默认模式。严格模式要求相关归档目录存在，不能替代真实数据库、容器或付费模型的独立验收。
 - 需要真实 PostgreSQL 的 Go 测试用 `FINRUN_TEST_DSN` 门控，未配置时 **skip 不等于通过**；需要真实 Docker / 真实模型的测试另有显式批准环境变量与不可变 approval 文件。
-- 主机侧缺少 `jsonschema`、`httpx`、`pydantic` 等开发依赖时会产生导入错误；请用已安装这些依赖的 Python 环境运行单测。
+- 主机依赖见 [requirements-test.txt](../deploy/requirements-test.txt)，与部署镜像的 Linux 环境独立。
 - 项目验证环境为 Windows + Docker Desktop Linux containers；Linux/macOS 主机、Kubernetes / MicroVM 执行后端未在代码中提供实现。
 
 ## 9. 运行边界

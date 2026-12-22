@@ -1,5 +1,15 @@
 # 启动与演示
 
+## 公开仓库的离线报告
+
+按 [README](../README.md#开发与运行) 安装 Python 测试依赖后，可在根目录使用仓库已有的三市场财务输入运行模拟模型。无需 Docker、外部模型密钥和本机历史归档。下面的目录必须是新的，避免覆盖既有结果。
+
+```powershell
+./.venv/Scripts/python.exe -X utf8 -B scripts/build_research28_fixtures.py .cache/public-offline-demo
+```
+
+打开输出目录下的 `CN-report.md`、`HK-report.md` 和 `US-report.md`。同时提供 JSON、图表及 ZIP 文件。这条命令演示旧版 1.0 阅读格式的生成与导出，未发起新取数或真实模型调用。要使用新版交互工作台和公告核查，请按[完整部署步骤](SETUP.md)配置。
+
 ## 公司工作台离线预览
 
 已有本机演示文件 `artifacts/phase3/index.html` 时可直接打开。该文件未随仓库分发，首次克隆可按[公开样本复验](SETUP.md#公开样本复验)检查公司页。点击顶部的腾讯控股或中国建筑，选择阅读财报、查看依据和模拟关注。关注不会写入数据库，刷新后清空。正式服务的历史取数及研究提交需完成部署后使用。[第三阶段操作和验证说明](implementation/company-phase3-20261214.md)
@@ -7,7 +17,7 @@
 
 ## 零模型调用的本地展示
 
-当前生产为 3.2 / reading-policy 5.0、四角色。以下 2.8 / reading3 材料是**版本固定的历史真实演示**，不是当前 3.2 验收；相关工件已按 [归档说明](ARCHIVE.md) 移到项目外，目录结构保持不变。若需重新启动静态预览，可使用空闲端口：
+手动深度研究当前使用 3.3 / reading-policy 5.0 和四角色流程。以下 2.8 / reading3 材料为历史演示，相关工件已按 [归档说明](ARCHIVE.md) 移到项目外，目录结构保持不变。若需重新启动静态预览，可使用空闲端口：
 
 ```powershell
 python -m http.server 18933 --bind 127.0.0.1 --directory "E:\pythonproject\finrun-cleanup-archive-20261114\artifacts\validation\agent-a28-reading3-live-20261026T083756Z-132e59\reader-preview-r2"

@@ -79,10 +79,26 @@ def main() -> int:
             raise RuntimeError("Main dependencies differ from the selected versions")
         lock_text = "# Linux amd64 CPython 3.12; complete inspected wheel closure.\n" + "\n".join(sorted(lock)) + "\n"
         lock_name = "requirements-history-agent.lock" if args.stage == "HISTORY" else "requirements-agent.lock"
-        (ROOT / "deploy" / lock_name).write_text(lock_text, encoding="utf-8")
+        lock_path = ROOT / "deploy" / lock_name
+        if args.stage == "HISTORY":
+            if lock_path.read_text(encoding="utf-8") != lock_text:
+                raise RuntimeError("Agent dependency cache differs from the project lock. Run prepare_history_wheels.py")
+        else:
+            lock_path.write_text(lock_text, encoding="utf-8")
         (context / "requirements-agent.lock").write_text(lock_text, encoding="utf-8")
         record["lock_sha256"] = hashlib.sha256(lock_text.encode()).hexdigest()
-        for package in (() if args.dependencies_only else ("finrun_agent", "finrun_worker", "finrun_tools")):
+        packages = ["finrun_agent", "finrun_worker", "finrun_tools"]
+        if args.stage == "HISTORY" and not args.dependencies_only:
+            # Keep a first build equivalent to the subsequent history source overlays.
+            packages.append("finrun_data")
+            (context / "contracts/reference").mkdir(parents=True)
+            for path in sorted((ROOT / "contracts/reference").glob("*.json")):
+                if path.is_symlink() or not path.is_file():
+                    raise RuntimeError("Expected a regular reference file")
+                key = path.relative_to(ROOT).as_posix()
+                shutil.copyfile(path, context / key)
+                record["source_sha256"][key] = hashlib.sha256(path.read_bytes()).hexdigest()
+        for package in (() if args.dependencies_only else packages):
             source = ROOT / "python" / package
             destination = context / "python" / package
             stage_package_sources(source, destination, record)
@@ -92,6 +108,8 @@ def main() -> int:
         if inspected["Id"] != base["local_image_id"] or inspected["Os"] != "linux" or inspected["Architecture"] != "amd64":
             raise RuntimeError("The fixed base content/platform differs")
         copy_source = "" if args.dependencies_only else "COPY python/ /opt/finrun/python/\n"
+        if args.stage == "HISTORY" and not args.dependencies_only:
+            copy_source += "COPY contracts/reference/ /opt/finrun/contracts/reference/\n"
         entrypoint = '["python","--version"]' if args.dependencies_only else '["python","-m","finrun_agent"]'
         (context / "Dockerfile").write_text(f'''FROM python:3.12-slim
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=/opt/finrun/python HOME=/tmp LANGSMITH_TRACING=false

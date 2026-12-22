@@ -22,24 +22,38 @@ func canaryRunFixture() taskstore.Run {
 }
 
 func TestInvestigationCanonicalHashMatchesPython(t *testing.T) {
-	cases := []struct{ path, expected string }{
-		{"../../contracts/fixtures/investigation_canary_input.json", "d74586e55f987e38a301547309a9eb33e4a0083b042c7832b201f1d1625e1ec3"},
-		{"../../artifacts/validation/canary-input-adaptation-20261116/CN.json", "500509246393e4b3320b9a2f3ca3a2949c375abd2bf263e518a4d2454d450b37"},
-		{"../../artifacts/validation/canary-input-adaptation-20261116/HK.json", "12d62dd5cce9a5d3c01e78120cead05fa762824677cce744271837919b109f6c"},
-		{"../../artifacts/validation/canary-input-adaptation-20261116/US.json", "bb79d062bb878cdcfc0c39ef03e19f87ed0c8492204cfaeb3fcf1e71c6a3116c"},
-	}
-	for _, item := range cases {
-		raw, err := os.ReadFile(item.path)
-		if err != nil {
-			t.Fatal(err)
-		}
+	check := func(raw []byte, expected, label string) {
+		t.Helper()
 		body, err := snapshot.DecodeObject(raw)
 		if err != nil {
 			t.Fatal(err)
 		}
 		canonical, err := agentCanonical(body)
-		if err != nil || snapshot.Digest(canonical) != item.expected {
-			t.Fatal("Go/Python frozen input hash mismatch", item.path, err)
+		if err != nil || snapshot.Digest(canonical) != expected {
+			t.Fatal("Go/Python frozen input hash mismatch", label, err)
+		}
+	}
+	file := func(path, expected string) {
+		t.Helper()
+		raw, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		check(raw, expected, path)
+	}
+	file("../../contracts/fixtures/investigation_canary_input.json", "d74586e55f987e38a301547309a9eb33e4a0083b042c7832b201f1d1625e1ec3")
+	vectors := exportVectors(t)
+	for _, market := range []string{"CN", "HK", "US"} {
+		sample := vectors.Canary[market]
+		check(sample.Document, sample.Digest, market)
+	}
+	if hasLegacyArchive(t, "canary-input-adaptation-20261116") {
+		for _, item := range []struct{ path, expected string }{
+			{"../../artifacts/validation/canary-input-adaptation-20261116/CN.json", "500509246393e4b3320b9a2f3ca3a2949c375abd2bf263e518a4d2454d450b37"},
+			{"../../artifacts/validation/canary-input-adaptation-20261116/HK.json", "12d62dd5cce9a5d3c01e78120cead05fa762824677cce744271837919b109f6c"},
+			{"../../artifacts/validation/canary-input-adaptation-20261116/US.json", "bb79d062bb878cdcfc0c39ef03e19f87ed0c8492204cfaeb3fcf1e71c6a3116c"},
+		} {
+			file(item.path, item.expected)
 		}
 	}
 }

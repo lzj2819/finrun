@@ -1,3 +1,4 @@
+from archive_support import require_archive
 import hashlib
 import json
 import pathlib
@@ -10,6 +11,7 @@ from finrun_data.source_period_context_v1 import resolve
 
 class SourcePeriodContextTests(unittest.TestCase):
     def test_real_contexts_and_source_identity(self):
+        require_archive(ROOT / 'artifacts/validation/source-period-context-offline-20261103')
         diagnostics = json.loads((ROOT / 'artifacts/validation/source-period-context-offline-20261103/diagnostics.json').read_text(encoding='utf8'))
         self.assertEqual(len(diagnostics), 8)
         for company in ('MSFT', 'AAPL'):

@@ -1,9 +1,11 @@
+from archive_support import require_archive
 import json
 import unittest
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 class BAdmissionProbeTest(unittest.TestCase):
  def test_specs_bind_exact_projected_current_item7(self):
+  require_archive(ROOT / 'artifacts/validation/financial-evidence-b-admission-20261102-r1')
   import sys
   sys.path.insert(0,str(ROOT/'python'))
   from finrun_data.sec_retrieval_v4 import item_number

@@ -15,10 +15,10 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
-import urllib.parse
-import urllib.request
 import uuid
 import zipfile
+
+from prepare_history_wheels import missing_wheels, prepare
 
 ROOT = Path(__file__).resolve().parents[1]
 WHEELS = ROOT / '.cache/history-linux-wheels'
@@ -34,19 +34,9 @@ def command(args: list[str], *, timeout=120, env=None) -> str:
     return result.stdout.decode('utf-8', 'replace').strip()
 
 
-def proxy_environment() -> dict[str, str]:
-    env = os.environ.copy()
-    for key, value in urllib.request.getproxies().items():
-        if key in ('http', 'https'):
-            parsed = urllib.parse.urlsplit(value)
-            if parsed.hostname in ('localhost', '127.0.0.1', '::1'):
-                value = urllib.parse.urlunsplit((parsed.scheme, 'host.docker.internal' + (':' + str(parsed.port) if parsed.port else ''), parsed.path, parsed.query, parsed.fragment))
-            env[key.upper() + '_PROXY'] = value
-    env['NO_PROXY'] = 'localhost,127.0.0.1,host.docker.internal'
-    return env
-
-
 def wheel_lock() -> tuple[str, list[dict]]:
+    if missing_wheels(WHEELS, LOCK):
+        raise RuntimeError("Incomplete SDK dependency cache; run prepare_history_wheels.py")
     entries, seen = [], set()
     for path in sorted(WHEELS.glob('*.whl')):
         with zipfile.ZipFile(path) as wheel:
@@ -62,16 +52,14 @@ def wheel_lock() -> tuple[str, list[dict]]:
     versions = {e['name']: e['version'] for e in entries}
     if versions.get('akshare') != '1.19.1' or versions.get('edgartools') != '5.62.0':
         raise RuntimeError('SDK wheel set does not contain approved versions')
-    text = '# Linux amd64 / CPython 3.12; isolated SDK venv, inspected wheel hashes.\n'
-    text += '\n'.join(f"{e['name']}=={e['version']} --hash=sha256:{e['sha256']}" for e in entries) + '\n'
-    return text, entries
+    return LOCK.read_text(encoding="utf-8"), entries
 
 
 def main() -> int:
     if hasattr(__import__('sys').stdout, 'reconfigure'):
         __import__('sys').stdout.reconfigure(encoding='utf-8')
     parser = argparse.ArgumentParser()
-    parser.add_argument('--prepare', action='store_true', help='Download wheels in a Linux Python3.12 container')
+    parser.add_argument('--prepare', action='store_true', help='Prepare the locked data service and Linux SDK wheels')
     args = parser.parse_args()
     uid = uuid.uuid4().hex[:12]
     record = {'stage': 'I1', 'kind': 'history-data-image', 'id': uid, 'result': 'fail', 'checked_at': dt.datetime.now(dt.timezone.utc).isoformat()}
@@ -87,25 +75,8 @@ def main() -> int:
         if inspected['Id'] != base or inspected['Os'] != 'linux' or inspected['Architecture'] != 'amd64':
             raise RuntimeError('base image identity/platform mismatch')
         if args.prepare:
-            WHEELS.mkdir(parents=True, exist_ok=True)
-            name = 'finrun-history-wheel-' + uid
-            try:
-                command([*docker, 'run', '--name', name, '--pull=never', '--label', 'io.finrun.project=finrun', '--label', 'io.finrun.history-build=' + uid,
-                         '--memory=1g', '--memory-swap=1g', '--cpus=1', '--pids-limit=128', '--read-only', '--cap-drop=ALL', '--security-opt=no-new-privileges=true',
-                         '--tmpfs', '/tmp:rw,size=268435456,mode=1777', '--mount', f'type=bind,source={WHEELS},target=/wheels',
-                         '--mount', f'type=bind,source={ROOT / "deploy/requirements-history-sdk.txt"},target=/requirements.txt,readonly',
-                         '--env', 'HTTP_PROXY', '--env', 'HTTPS_PROXY', '--env', 'NO_PROXY', base, 'python', '-m', 'pip', 'wheel',
-                         '--isolated', '--disable-pip-version-check', '--no-cache-dir', '--prefer-binary', '--wheel-dir', '/wheels', '-r', '/requirements.txt'], timeout=600, env=proxy_environment())
-            finally:
-                # Exact name is generated above; do not enumerate/delete other
-                # containers, volumes, networks or historic build evidence.
-                subprocess.run([*docker, 'rm', '-f', name], capture_output=True, timeout=20)
+            prepare(("s2-wheels", "history-linux-wheels"), docker)
         lock_text, entries = wheel_lock()
-        if LOCK.exists() and LOCK.read_text(encoding='utf-8') != lock_text:
-            raise RuntimeError('existing Linux lock differs; refusing to overwrite version evidence')
-        if not LOCK.exists():
-            with LOCK.open('x', encoding='utf-8') as out:
-                out.write(lock_text)
         record['wheels'] = entries
         shutil.copytree(WHEELS, context / 'sdk-wheels')
         shutil.copytree(ROOT / '.cache/s2-wheels', context / 'data-wheels')

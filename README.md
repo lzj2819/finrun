@@ -46,21 +46,26 @@ Windows 已完成[首次配置](docs/SETUP.md)后，双击根目录的 **FinRun.
 
 ## 开发与运行
 
-**首次 clone 请先阅读 [从零配置与运行](docs/SETUP.md)**：本仓库不含 Docker 镜像、离线 wheel 缓存、Go 工具链与私有配置，需要按文档顺序联网准备后才能启动 8080 应用。
-
-新克隆的仓库请先按[公开样本复验](docs/SETUP.md#公开样本复验)验证五个优先级。完整回归还需要本地保存的历史样本。缺少这些文件时，8 个既有 Go 测试和部分 Python 测试无法完成。应用启动和公开样本检查不依赖这些归档。
-
-已有开发依赖与历史样本时，在仓库根目录使用 PowerShell 执行以下命令。
+首次克隆可以先运行公开测试。Windows x64 使用 PowerShell 7 和 Python 3.12 以上版本。首次安装依赖需要联网，默认测试无需 Docker、私有归档、模型密钥或 SEC 身份配置。
 
 ```powershell
+git clone https://github.com/lzj2819/finrun.git
+Set-Location finrun
 ./scripts/bootstrap-go.ps1
+./scripts/go.ps1 mod download
 ./scripts/go.ps1 build ./...
-./scripts/go.ps1 test ./...
 ./scripts/go.ps1 vet ./...
-python -m unittest discover -s tests/python -p 'test_*.py'
+./scripts/go.ps1 test -count=1 ./...
+python -m venv .venv
+./.venv/Scripts/python.exe -m pip install -r deploy/requirements-test.txt
+./.venv/Scripts/python.exe -X utf8 -B -m unittest discover -s tests/python -p 'test_*.py'
 ```
 
-完整容器验收另需 Docker Desktop Linux containers、预备镜像及隔离 PostgreSQL。普通单元测试中的 opt-in skip 不代表这些集成检查已执行。
+原先依赖本机文件的 8 个 Go 测试可直接在公开仓库执行。依赖真实归档、独立数据库、容器或额外授权的其他测试会标出跳过原因。参见[测试范围与复验记录](docs/VALIDATION.md#公开仓库测试与首次启动)。
+
+想先看看输出，可通过[离线演示](docs/DEMO.md#公开仓库的离线报告)在本地生成三份旧版格式示例报告，不会发起真实模型请求。
+
+要运行完整工作台，请按[首次配置步骤](docs/SETUP.md)准备 Docker 镜像和自己的 SEC 联系信息。首次建议使用模拟模式，无需模型密钥。配置完成后，Windows 的五个启动器优先使用项目内的 `.venv`。
 
 已配置本机应用先用 `python scripts/history_services.py status` 查看状态。生产入口统一使用 `history_services.py`；`stage7_services.py` 仅作为其基础模块保留，不要另起 S5/S7 服务争用 8080。启动参数、镜像与私有配置条件见 [启动与演示](docs/DEMO.md)，历史工件位置见 [归档说明](docs/ARCHIVE.md)。真实模式下提交研究会访问数据源并调用模型，不能用生产任务代替离线演示或独立验收。
 

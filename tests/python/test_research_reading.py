@@ -1,4 +1,5 @@
 """Meaningful report regressions: selection, periods, unknown, provenance and export."""
+from archive_support import require_archive
 import asyncio
 import copy
 import io
@@ -134,6 +135,7 @@ class ReadingTests(unittest.TestCase):
         self.assertEqual(format_fact(f)['text'], '1.200倍')
 
     def test_legacy_reading_copy_keeps_unknown_and_verification_separate(self):
+        require_archive(FROZEN.parent)
         path = FROZEN.parent/'CN-report.json'
         raw = path.read_bytes(); report = json.loads(raw); reading = build_reading(report)
         self.assertEqual(sum(len(g['members']) for g in reading['verification_groups']), 8)

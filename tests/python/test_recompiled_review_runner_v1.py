@@ -1,4 +1,5 @@
 """Lifecycle probes; real saved inputs, simulated responses, zero network."""
+from archive_support import require_archive
 import copy
 import json
 import os
@@ -20,6 +21,7 @@ PACKET_PATH = 'artifacts/validation/recompiled-review-preparation-20261103-r3/' 
 
 class ReviewOnlyLifecycleTests(unittest.TestCase):
     def setUp(self):
+        require_archive((ROOT / PACKET_PATH).parent)
         self.home = (ROOT / 'artifacts/validation/recompiled-review-lifecycle-probes-20261103' /
                      uuid.uuid4().hex / self._testMethodName / 'scope')
         self.packet = runner.load(ROOT / PACKET_PATH)

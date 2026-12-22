@@ -11,7 +11,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / 'python'), str(ROOT / 'scripts'), str(ROOT / 'tests/python')]
 
-from build_research28_fixtures import build, FROZEN
+from build_research28_fixtures import build, frozen_input
 from finrun_agent.model import AgentError
 from finrun_agent.research_validation import document_hash
 from finrun_agent.research_v28.reading import validate_reading
@@ -81,7 +81,7 @@ class Reader4Tests(unittest.TestCase):
                 self.assertEqual(item['source_records'], [])
 
     def test_controlled_complete_source_identity_and_exports(self):
-        data = json.loads((FROZEN / 'CN.json').read_text(encoding='utf-8-sig'))
+        data = frozen_input('CN')
         data['source_registry'] = controlled_registry(data)
         result = asyncio.run(build(data=data, reading_version='research-reading.4.0'))
         report = result[6]['report']

@@ -1,3 +1,4 @@
+from archive_support import require_archive
 import hashlib
 import json
 import pathlib
@@ -20,6 +21,7 @@ class DraftCompilerV2Tests(unittest.TestCase):
                 jsonschema.validate({'action':'submit','claims':[{**row,field:[]}]}, schema)
 
     def test_four_frozen_actual_drafts(self):
+        require_archive(ROOT / 'artifacts/acceptance/evidence-current-mda-bc-corrected-20261103-r3')
         base = ROOT / 'artifacts/acceptance/evidence-current-mda-bc-corrected-20261103-r3'
         outcomes = {}
         for case in sorted(base.glob('*_current_MDA')):

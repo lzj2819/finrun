@@ -1,3 +1,4 @@
+from archive_support import require_archive
 import copy
 import json
 from pathlib import Path
@@ -74,6 +75,7 @@ class AcceptanceTests(unittest.TestCase):
         with self.assertRaises(ValueError): expand_refs(['made-up'], {'E0001': 'real-source'})
 
     def test_live_receipt_missing_false_or_mock_rejected_before_client_or_key(self):
+        require_archive(ROOT / 'artifacts/validation/financial-evidence-executable-approval-20261102-r8')
         package = ROOT / 'artifacts/validation/financial-evidence-executable-approval-20261102-r8'
         template = json.loads((package / 'approval-template.json').read_text(encoding='utf8'))
         manifest = json.loads((package / 'pack.json').read_text(encoding='utf8'))
@@ -88,6 +90,7 @@ class AcceptanceTests(unittest.TestCase):
                     authorize(package, receipt, mock=False)
 
     def test_frozen_pack_source_change_is_rejected_before_approval(self):
+        require_archive(ROOT / 'artifacts/validation/financial-evidence-executable-approval-20261102-r8')
         package = ROOT / 'artifacts/validation/financial-evidence-executable-approval-20261102-r8'
         template = json.loads((package / 'approval-template.json').read_text(encoding='utf8'))
         with (tempfile.TemporaryDirectory(dir=ROOT) as temp,

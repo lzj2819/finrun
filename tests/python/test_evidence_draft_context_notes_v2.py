@@ -1,3 +1,4 @@
+from archive_support import require_archive
 import copy
 import hashlib
 import json
@@ -11,6 +12,7 @@ from finrun_agent.evidence_research_experimental import digest
 
 class ContextNoteTests(unittest.TestCase):
     def test_explicit_binding_and_coverage(self):
+        require_archive(ROOT / 'artifacts/validation/evidence-draft-v2-offline-20261103-r3')
         case=ROOT/'artifacts/acceptance/evidence-current-mda-bc-corrected-20261103-r3/AAPL-B_current_MDA'
         req=json.loads((case/'frozen-requests/2-original.json').read_bytes());aliases=json.loads((case/'frozen-requests/2-aliases.json').read_bytes()); manifest=json.loads((case/'manifest.json').read_bytes());indices=[(ROOT/r['path']).read_bytes() for r in manifest['indices']];raw=(case/'provider/2-raw-response.json').read_bytes();alignment=json.loads((ROOT/'artifacts/validation/financial-evidence-parser-20261028-r5/aapl-alignment-v3.json').read_bytes())
         saved=json.loads((ROOT/'artifacts/validation/evidence-draft-v2-offline-20261103-r3/AAPL-B_current_MDA.json').read_bytes());decision=saved['context_notes'][0]['decision']

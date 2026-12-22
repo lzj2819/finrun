@@ -1,3 +1,4 @@
+from archive_support import require_archive
 import json
 from pathlib import Path
 import sys
@@ -17,6 +18,7 @@ class SemanticProjectionTests(unittest.TestCase):
         self.assertIn('grid', b['table_structure'])
 
     def test_actual_catalog_raw_html_and_identity(self):
+        require_archive(Path(__file__).resolve().parents[2] / 'artifacts/validation/financial-evidence-stages234-20261101-r4')
         root = Path(__file__).resolve().parents[2]
         found = False
         for ticker in ('AAPL','MSFT'):

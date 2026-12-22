@@ -137,6 +137,7 @@ class ResearchPromptTests(unittest.TestCase):
         builder = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(builder)
         intended = (ROOT / 'artifacts/validation').resolve()
+        intended.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(prefix='a1a-staging-test-', dir=intended) as directory:
             self.assertTrue(Path(directory).resolve().is_relative_to(intended))
             destination = Path(directory) / 'finrun_agent'

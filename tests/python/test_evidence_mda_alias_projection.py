@@ -1,3 +1,4 @@
+from archive_support import require_archive
 import copy,json,sys,unittest
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2];sys.path.insert(0,str(ROOT/'python'))
@@ -5,6 +6,7 @@ from finrun_agent.evidence_mda_alias_projection import project_catalog,encode_re
 from finrun_agent.evidence_semantic_projection import project_evidence
 class AliasProjectionTest(unittest.TestCase):
  def test_round_trip_source_and_semantics(self):
+  require_archive(ROOT / 'artifacts/validation/financial-evidence-stage5-preparation-20261102-r1')
   base=ROOT/'artifacts/validation/financial-evidence-stage5-preparation-20261102-r1/comparison-pack-r7'
   for ticker in ('AAPL','MSFT'):
    original=json.loads((base/ticker/'B_candidate.json').read_text(encoding='utf8'))['evidence']

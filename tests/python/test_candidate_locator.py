@@ -43,8 +43,9 @@ class CandidateLocatorTests(unittest.TestCase):
     def test_cli_rejects_forged_source_locator_before_mapping(self):
         source = ROOT / "artifacts/validation/financial-evidence-candidates-20261028-r7/candidates.json"
         indices = ROOT / "artifacts/validation/financial-evidence-parser-20261028-r5"
-        if not source.exists() or not indices.exists():
-            self.skipTest("frozen development corpus unavailable")
+        from archive_support import require_archive
+        require_archive(source.parent)
+        require_archive(indices)
         with tempfile.TemporaryDirectory(dir=ROOT, ignore_cleanup_errors=True) as folder:
             folder = Path(folder)
             bundle = json.loads(source.read_text(encoding="utf8"))

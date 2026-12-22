@@ -1,3 +1,4 @@
+from archive_support import require_archive
 import json
 import pathlib
 import sys
@@ -12,6 +13,7 @@ CASES = ROOT / 'artifacts/acceptance/evidence-current-mda-bc-corrected-20261103-
 
 class ScopeCompilerActualTests(unittest.TestCase):
     def test_saved_responses(self):
+        require_archive(CASES)
         cases = sorted(CASES.glob('*_current_MDA'))
         self.assertEqual(len(cases), 4)
         outcomes = {}

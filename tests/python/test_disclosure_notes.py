@@ -96,8 +96,8 @@ class DisclosureTests(unittest.TestCase):
     def test_pinned_offline_request(self):
         root = ROOT / 'artifacts/validation/agent-a1-acceptance-20261203T014754Z-d23262'
         source = root / 'verified-history-analysis-envelope.json'
-        if not source.exists() or not (root / 'preparation-cache').is_dir():
-            self.skipTest('local frozen replay absent')
+        from archive_support import require_archive
+        require_archive(root)
         raw = source.read_bytes()
         key = sha256(raw).hexdigest()
         with tempfile.TemporaryDirectory() as path:

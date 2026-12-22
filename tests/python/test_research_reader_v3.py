@@ -1,4 +1,5 @@
 """Formal reader3: all frozen markets, complete accepted content and legacy exports."""
+from archive_support import require_archive
 import asyncio
 from copy import deepcopy
 import io
@@ -97,6 +98,7 @@ class Reader3Tests(unittest.TestCase):
   self.assertTrue(all(c['source_statement_ids']==[] and c['block_ids']==[] for c in r['reader']['claims']))
   self.assertEqual(r['charts'],[])
  def test_old_reader_versions_and_sidecar_stay_exact(self):
+  require_archive(ROOT / 'artifacts/validation/report-b28-offline-20261025T104531Z')
   paths=[ROOT/'artifacts/validation/report-b28-offline-20261025T104531Z/reports-final-format/CN-report.json',ROOT/'artifacts/validation/agent-a28-reader-recovery-live-20261026T031812Z-68d41c/CN-report.json']
   for path in paths:
    r=json.loads(path.read_text(encoding='utf8'));self.assertEqual(reading_markdown(r,r['reading']),path.with_suffix('.md' if 'reports-final-format' in str(path) else '.markdown').read_text(encoding='utf8'))

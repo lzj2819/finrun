@@ -1,5 +1,34 @@
 # FinRun 验证与未决项
 
+## 公开仓库测试与首次启动
+
+2026-12-22，修复此前公开版本 `8219330` 在没有 `artifacts/` 时的 8 个 Go 顶层测试失败。原先有 3 组文件来自单台开发机，测试在读取输入或预期输出时就中断。新版用 [Python 生成器](../scripts/build_public_export_fixtures.py) 从合成常量生成[公开样本](../internal/runtimeapp/testdata/public-exports.json)，包含三市场输入摘要、旧版报告、SVG 和 Markdown。Go 直接读取仓库内样本，Python 另做逐字节再生成检查。
+
+| 原失败用例 | 保护的行为 |
+| --- | --- |
+| `TestInvestigationCanonicalHashMatchesPython` | 跨语言核对输入的标准化序列及摘要，包括中文、特殊字符、布尔值和空值 |
+| `TestResearch28BundleBindsFrozenJSONAndExactMarkdown` | 同一报告的 ZIP 可重建，原始 JSON、Markdown 和图表字节一致 |
+| `TestResearch28BundleRejectsForeignParentAndTraversal` | 拒绝错配的快照、父报告、阅读内容和越界图表路径 |
+| `TestResearch28BundleMarkdownHashBinding` | 验证有摘要和无摘要的两种旧 Markdown，拒绝错误摘要 |
+| `TestReader3RejectAttributeAndLinkInjection` | 正常证据锚点能渲染，非法属性、跳转及编号会被拒绝 |
+| `TestReader2BundleOnlyMarkdownAndReaderImages` | 阅读包只包含 Markdown 与移动端图表 |
+| `TestReader2ExportsRejectMismatchedContentAndMarkdown` | 拒绝 Markdown、正文、父报告、快照、移动图及图表引用六类不一致 |
+| `TestReader2MalformedProjectionFailsClosed` | 缺少阅读结构时拒绝导出 |
+
+### 公开路径与历史路径
+
+- 在 Windows x64 的干净副本执行 Go 全量构建、vet 与 `test -count=1 ./...`。396 个顶层测试中 254 通过、142 个需要额外条件而跳过、0 失败。原来失败的 8 项与相关 6 个子项均执行并通过。使用本机归档及 `FINRUN_REQUIRE_ARCHIVES=1` 再测，256 通过、140 跳过、0 失败。
+- 独立 PostgreSQL 回归有 329 项通过，23 项按单独启用条件跳过。两项调查测试复核了既有的独立容器凭证。新增公开导出样本在该环境执行通过。临时数据库已移除，记录为 `artifacts/validation/i1-history-pg-20261222T133012Z-dfd40a/manifest.json`。
+- 反向检查分别模拟归档被明确要求但缺失、目录存在但报告缺失、输入金额改变及 Markdown 多出一个字符，四种情况均失败。样本完整且未指定归档时通过。
+- 全新 Python 3.14 虚拟环境按 [主机依赖](../deploy/requirements-test.txt) 安装，`pip check` 通过。无私有配置和历史归档的副本执行完整 `unittest discover`，共 942 项，903 通过、39 项因缺少历史归档跳过、0 失败。新版读取器可使用仓库中已有的 `research-2.8-live-regressions.json`，其中三份财务输入已与原本机快照逐份比对一致。专用于复查真实实验、供应商回执及审批记录的 Python 测试，缺少整组历史目录时会报告跳过原因。已有目录的读取错误仍会失败。严格模式下本机相关测试 152 项通过，另验证了 3 个依赖准备测试。
+- 不带 Docker 的离线演示生成 CN、HK、US 三份旧格式报告，每份包含两张图。示例使用已公开的冻结财务输入和模拟模型，未发送新的模型或取数请求。
+
+### 部署复验
+
+- 全新缓存按三份锁文件取得并验证数据服务 16 个、研究进程 45 个、SDK 58 个 Linux 依赖。固定版本的 jsonpath 由校验过的源码在禁网容器构建，两次结果字节一致，解包后的 5 个文件与旧 wheel 一致。验证时使用已有的本机 Go 工具链、Go 模块缓存、Docker 基础镜像及兼容标签。
+- 在独立目录构建数据、Agent、Runtime 镜像。用三份新构建记录、空数据库和合成证券目录启动 8193 模拟工作台，自动发现三个镜像，`fully_ready=true`。数据库、数据服务、工作台和公告进程均就绪。只读核对健康状态、首页与目录，随后清理独立服务并保留卷。五个 Windows 启动器用受控程序核对虚拟环境选择和参数。本轮未测试真实外部数据、真实模型、重装 Docker 或全新操作系统。
+- 安装步骤及额外验收条件见[从零配置与运行](SETUP.md)。下方是上一版的原始验收记录，公开副本的 8 项失败已由本次复验解决。
+
 ## 五个优先级整体验收
 
 2026-12-22，五项核心功能已通过用户分项验收。整体复验覆盖工作台、三市场数据、同期分析、研究预算和公告证据。新增检查使用本地回放、受控样本及隔离数据库，没有新增付费模型请求或在正式工作台提交任务。各阶段在线请求与模拟研究的明细见下方分项记录。

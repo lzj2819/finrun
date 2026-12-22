@@ -1,0 +1,441 @@
+{
+  "canary": {
+    "CN": {
+      "digest": "426301b2a145d580dd54f9c5cb3c912c643e8e2b7bf8034991b83aace9aced0c",
+      "document": {
+        "documents": [
+          {
+            "link": null,
+            "page": 2,
+            "text": "测试\n第二行",
+            "verified": false
+          }
+        ],
+        "identity": {
+          "code": "000000",
+          "company": "示例甲 & 乙",
+          "market": "CN"
+        },
+        "provenance": {
+          "source_mode": "sample"
+        },
+        "snapshot": {
+          "currency": "CNY",
+          "period": "2024-06-30",
+          "value_decimal": "123.40"
+        }
+      }
+    },
+    "HK": {
+      "digest": "6eac96dce53fb84e206183b032dd75b0c5a38a339ad4aa3f965c687c29bb65c7",
+      "document": {
+        "documents": [
+          {
+            "link": null,
+            "page": 2,
+            "text": "测试\n第二行",
+            "verified": false
+          }
+        ],
+        "identity": {
+          "code": "00000",
+          "company": "測試企業 <甲>",
+          "market": "HK"
+        },
+        "provenance": {
+          "source_mode": "sample"
+        },
+        "snapshot": {
+          "currency": "HKD",
+          "period": "2024-06-30",
+          "value_decimal": "123.40"
+        }
+      }
+    },
+    "US": {
+      "digest": "868b89211e1ad4b1a135390f381064b47f3f9361f56850477fd90213d6bc8cf2",
+      "document": {
+        "documents": [
+          {
+            "link": null,
+            "page": 2,
+            "text": "测试\n第二行",
+            "verified": false
+          }
+        ],
+        "identity": {
+          "code": "SYNTH",
+          "company": "Synthetic Co.",
+          "market": "US"
+        },
+        "provenance": {
+          "source_mode": "sample"
+        },
+        "snapshot": {
+          "currency": "USD",
+          "period": "2024-06-30",
+          "value_decimal": "123.40"
+        }
+      }
+    }
+  },
+  "reader1": {
+    "CN": {
+      "markdown": "# 示例甲 &amp; 乙\n\n实际报告期：2024-06-30；冻结观察：2024-08-01T00:00:00Z；报告质量：controlled\n\n**受控模拟模型报告，不计入真实模型验收。**\n\n合成测试。\n\n## 关键发现\n\n- 合成示例金额 123.40 CNY [完整分析](#b1)\n\n## 关键财务变化\n\n| 指标 | 实际报告期 / 口径 | 本期 | 已有TTM同比 |\n| --- | --- | --- | --- |\n\n## 合成金额\n\n![合成金额](charts/chart_448b582cd878cfdc.svg)\n\n仅供导出测试。\n\n| 实际报告期 | 显示数值 | 精确原值 | 单位 / 原币 |\n| --- | --- | --- | --- |\n\n## 本次不能判断什么\n\n本次选定研究问题没有已记录的数据阻断；这不表示对全部财务问题完成研究。\n\n## 待核实项\n\n本次分析未额外选取待核实请求；数据局限仍完整保留。\n\n---\n\n## 完整主题分析\n\n\n### 盈利与增长\n\n<a id=\"b1\"></a>\n\n- 合成示例金额 123.40 CNY\n  原结论：s1；关联问题：。\n\n### 现金流质量\n\n\n### 负债与流动性\n\n\n## 问题覆盖\n\n\n## 精确事实与证据\n\n\n## 完整逐期 M2 / TTM 附表\n\n未进入研究的指标在此仅列示，不计入分析覆盖。\n\n| 实际期间 | 指标 | 精确原值 | 单位 / 原币 | 状态 / 原因 |\n| --- | --- | --- | --- | --- |\n\n## 四条既有演示规则\n\n\n## 审计绑定\n\n冻结快照：426301b2a145d580dd54f9c5cb3c912c643e8e2b7bf8034991b83aace9aced0c\n阅读版本：research-reading.1.0；阅读内容hash：5e241cd394962e95716558419d26b9e9626755dafe2787563545be349bd0a03f\n完整原子结论数：1；完整覆盖与主体展示分别保留。\n",
+      "report": {
+        "company": {
+          "code": "000000",
+          "market": "CN",
+          "name": "示例甲 & 乙"
+        },
+        "formal_report": false,
+        "input_hash": "426301b2a145d580dd54f9c5cb3c912c643e8e2b7bf8034991b83aace9aced0c",
+        "metadata": {
+          "model_mode": "mock"
+        },
+        "observed_at": "2024-08-01T00:00:00Z",
+        "periods": [],
+        "quality": "controlled",
+        "reading": {
+          "blocks": [
+            {
+              "block_id": "b1",
+              "question_ids": [],
+              "source_statement_ids": [
+                "s1"
+              ],
+              "text": "合成示例金额 123.40 CNY",
+              "topic": "profitability_growth"
+            }
+          ],
+          "charts": [
+            {
+              "asset_name": "charts/chart_448b582cd878cfdc.svg",
+              "chart_id": "chart_448b582cd878cfdc",
+              "label": "合成金额",
+              "note": "仅供导出测试。",
+              "omitted_periods": [],
+              "rows": [],
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\"><text x=\"0\" y=\"15\">CNY 123.40</text></svg>",
+              "svg_sha256": "448b582cd878cfdc7ea51e1ac23eaeb070ca7fc35b18250cb2d7b7356296c83e",
+              "unknown_periods": []
+            }
+          ],
+          "content_hash": "5e241cd394962e95716558419d26b9e9626755dafe2787563545be349bd0a03f",
+          "coverage_map": {
+            "s1": "b1"
+          },
+          "evidence_index": {},
+          "findings_hash": "a3cc5239a363a3986265f0f2fcba283d84e4b240cf5be2dc519d3446efdaa626",
+          "highlights": [
+            "b1"
+          ],
+          "key_metrics": [],
+          "latest_period_end": "2024-06-30",
+          "limitations": [],
+          "policy_version": "reading-policy.1.0",
+          "question_results": [],
+          "rule_flags": [],
+          "schema_version": "research-reading.1.0",
+          "scope_note": "合成测试。",
+          "snapshot_hash": "426301b2a145d580dd54f9c5cb3c912c643e8e2b7bf8034991b83aace9aced0c",
+          "source_report_hash": "31ff2e7d782941f2a4d5d0c0cc70e34afe9d2a697e67219a055539808603da54",
+          "verification_groups": []
+        },
+        "research": {
+          "analyst": {
+            "statements": [
+              {
+                "statement_id": "s1",
+                "text": "合成示例金额 123.40 CNY"
+              }
+            ]
+          }
+        },
+        "rules": [],
+        "schema_version": "history-report.2.8",
+        "source_mode": "sample",
+        "status": "validated_candidate"
+      }
+    },
+    "HK": {
+      "markdown": "# 測試企業 &lt;甲&gt;\n\n实际报告期：2024-06-30；冻结观察：2024-08-01T00:00:00Z；报告质量：controlled\n\n**受控模拟模型报告，不计入真实模型验收。**\n\n合成测试。\n\n## 关键发现\n\n- 合成示例金额 123.40 HKD [完整分析](#b1)\n\n## 关键财务变化\n\n| 指标 | 实际报告期 / 口径 | 本期 | 已有TTM同比 |\n| --- | --- | --- | --- |\n\n## 合成金额\n\n![合成金额](charts/chart_dd279e1231b55e6a.svg)\n\n仅供导出测试。\n\n| 实际报告期 | 显示数值 | 精确原值 | 单位 / 原币 |\n| --- | --- | --- | --- |\n\n## 本次不能判断什么\n\n本次选定研究问题没有已记录的数据阻断；这不表示对全部财务问题完成研究。\n\n## 待核实项\n\n本次分析未额外选取待核实请求；数据局限仍完整保留。\n\n---\n\n## 完整主题分析\n\n\n### 盈利与增长\n\n<a id=\"b1\"></a>\n\n- 合成示例金额 123.40 HKD\n  原结论：s1；关联问题：。\n\n### 现金流质量\n\n\n### 负债与流动性\n\n\n## 问题覆盖\n\n\n## 精确事实与证据\n\n\n## 完整逐期 M2 / TTM 附表\n\n未进入研究的指标在此仅列示，不计入分析覆盖。\n\n| 实际期间 | 指标 | 精确原值 | 单位 / 原币 | 状态 / 原因 |\n| --- | --- | --- | --- | --- |\n\n## 四条既有演示规则\n\n\n## 审计绑定\n\n冻结快照：6eac96dce53fb84e206183b032dd75b0c5a38a339ad4aa3f965c687c29bb65c7\n阅读版本：research-reading.1.0；阅读内容hash：e108283c8064fa219bed3ecae0864954f597a25e11cdbbd8a565634f7104070c\n完整原子结论数：1；完整覆盖与主体展示分别保留。\n",
+      "report": {
+        "company": {
+          "code": "00000",
+          "market": "HK",
+          "name": "測試企業 <甲>"
+        },
+        "formal_report": false,
+        "input_hash": "6eac96dce53fb84e206183b032dd75b0c5a38a339ad4aa3f965c687c29bb65c7",
+        "metadata": {
+          "model_mode": "mock"
+        },
+        "observed_at": "2024-08-01T00:00:00Z",
+        "periods": [],
+        "quality": "controlled",
+        "reading": {
+          "blocks": [
+            {
+              "block_id": "b1",
+              "question_ids": [],
+              "source_statement_ids": [
+                "s1"
+              ],
+              "text": "合成示例金额 123.40 HKD",
+              "topic": "profitability_growth"
+            }
+          ],
+          "charts": [
+            {
+              "asset_name": "charts/chart_dd279e1231b55e6a.svg",
+              "chart_id": "chart_dd279e1231b55e6a",
+              "label": "合成金额",
+              "note": "仅供导出测试。",
+              "omitted_periods": [],
+              "rows": [],
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\"><text x=\"0\" y=\"15\">HKD 123.40</text></svg>",
+              "svg_sha256": "dd279e1231b55e6aaf38e37c6a116b1b81a20693a6dde5755c63ec7239fc361e",
+              "unknown_periods": []
+            }
+          ],
+          "content_hash": "e108283c8064fa219bed3ecae0864954f597a25e11cdbbd8a565634f7104070c",
+          "coverage_map": {
+            "s1": "b1"
+          },
+          "evidence_index": {},
+          "findings_hash": "c0f09073c2de3560abd9b0a1e3aed6271f65ddb85e36669f4106a1030c8366a4",
+          "highlights": [
+            "b1"
+          ],
+          "key_metrics": [],
+          "latest_period_end": "2024-06-30",
+          "limitations": [],
+          "policy_version": "reading-policy.1.0",
+          "question_results": [],
+          "rule_flags": [],
+          "schema_version": "research-reading.1.0",
+          "scope_note": "合成测试。",
+          "snapshot_hash": "6eac96dce53fb84e206183b032dd75b0c5a38a339ad4aa3f965c687c29bb65c7",
+          "source_report_hash": "f47bf1a3282beea4b3924d9dbff16d16779dea52af984a2c295dc2ddc7dd1df8",
+          "verification_groups": []
+        },
+        "research": {
+          "analyst": {
+            "statements": [
+              {
+                "statement_id": "s1",
+                "text": "合成示例金额 123.40 HKD"
+              }
+            ]
+          }
+        },
+        "rules": [],
+        "schema_version": "history-report.2.8",
+        "source_mode": "sample",
+        "status": "validated_candidate"
+      }
+    },
+    "US": {
+      "markdown": "# Synthetic Co.\n\n实际报告期：2024-06-30；冻结观察：2024-08-01T00:00:00Z；报告质量：controlled\n\n**受控模拟模型报告，不计入真实模型验收。**\n\n合成测试。\n\n## 关键发现\n\n- 合成示例金额 123.40 USD [完整分析](#b1)\n\n## 关键财务变化\n\n| 指标 | 实际报告期 / 口径 | 本期 | 已有TTM同比 |\n| --- | --- | --- | --- |\n\n## 合成金额\n\n![合成金额](charts/chart_f0b3292bec9a22ff.svg)\n\n仅供导出测试。\n\n| 实际报告期 | 显示数值 | 精确原值 | 单位 / 原币 |\n| --- | --- | --- | --- |\n\n## 本次不能判断什么\n\n本次选定研究问题没有已记录的数据阻断；这不表示对全部财务问题完成研究。\n\n## 待核实项\n\n本次分析未额外选取待核实请求；数据局限仍完整保留。\n\n---\n\n## 完整主题分析\n\n\n### 盈利与增长\n\n<a id=\"b1\"></a>\n\n- 合成示例金额 123.40 USD\n  原结论：s1；关联问题：。\n\n### 现金流质量\n\n\n### 负债与流动性\n\n\n## 问题覆盖\n\n\n## 精确事实与证据\n\n\n## 完整逐期 M2 / TTM 附表\n\n未进入研究的指标在此仅列示，不计入分析覆盖。\n\n| 实际期间 | 指标 | 精确原值 | 单位 / 原币 | 状态 / 原因 |\n| --- | --- | --- | --- | --- |\n\n## 四条既有演示规则\n\n\n## 审计绑定\n\n冻结快照：868b89211e1ad4b1a135390f381064b47f3f9361f56850477fd90213d6bc8cf2\n阅读版本：research-reading.1.0；阅读内容hash：3155281f8a6fbec1f5a28537293700d2a306e16fdd2e623cfcbcedb927736734\n完整原子结论数：1；完整覆盖与主体展示分别保留。\n",
+      "report": {
+        "company": {
+          "code": "SYNTH",
+          "market": "US",
+          "name": "Synthetic Co."
+        },
+        "formal_report": false,
+        "input_hash": "868b89211e1ad4b1a135390f381064b47f3f9361f56850477fd90213d6bc8cf2",
+        "metadata": {
+          "model_mode": "mock"
+        },
+        "observed_at": "2024-08-01T00:00:00Z",
+        "periods": [],
+        "quality": "controlled",
+        "reading": {
+          "blocks": [
+            {
+              "block_id": "b1",
+              "question_ids": [],
+              "source_statement_ids": [
+                "s1"
+              ],
+              "text": "合成示例金额 123.40 USD",
+              "topic": "profitability_growth"
+            }
+          ],
+          "charts": [
+            {
+              "asset_name": "charts/chart_f0b3292bec9a22ff.svg",
+              "chart_id": "chart_f0b3292bec9a22ff",
+              "label": "合成金额",
+              "note": "仅供导出测试。",
+              "omitted_periods": [],
+              "rows": [],
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\"><text x=\"0\" y=\"15\">USD 123.40</text></svg>",
+              "svg_sha256": "f0b3292bec9a22ff2a2a73a68fc34f8b118aa238b14a81e6124ae4c15914258b",
+              "unknown_periods": []
+            }
+          ],
+          "content_hash": "3155281f8a6fbec1f5a28537293700d2a306e16fdd2e623cfcbcedb927736734",
+          "coverage_map": {
+            "s1": "b1"
+          },
+          "evidence_index": {},
+          "findings_hash": "879a0b251c1bbd8fdaa904e5d2d3e35f8a15c880822fdfd215040692652d488f",
+          "highlights": [
+            "b1"
+          ],
+          "key_metrics": [],
+          "latest_period_end": "2024-06-30",
+          "limitations": [],
+          "policy_version": "reading-policy.1.0",
+          "question_results": [],
+          "rule_flags": [],
+          "schema_version": "research-reading.1.0",
+          "scope_note": "合成测试。",
+          "snapshot_hash": "868b89211e1ad4b1a135390f381064b47f3f9361f56850477fd90213d6bc8cf2",
+          "source_report_hash": "bc90844f1039c335bcfc4c10c91ffe25e7e809077cea6794c3b5e397a3386287",
+          "verification_groups": []
+        },
+        "research": {
+          "analyst": {
+            "statements": [
+              {
+                "statement_id": "s1",
+                "text": "合成示例金额 123.40 USD"
+              }
+            ]
+          }
+        },
+        "rules": [],
+        "schema_version": "history-report.2.8",
+        "source_mode": "sample",
+        "status": "validated_candidate"
+      }
+    }
+  },
+  "reader3": {
+    "markdown": "# 示例甲 &amp; 乙\n\n实际报告期：2024-06-30；来源保存于：2024-08-01\n\n## 关键发现\n\n合成示例金额 123.40 CNY\n\n## 测试图表\n\n![合成金额](charts/chart_448b582cd878cfdc-mobile.svg)\n\n仅供导出测试。\n\n合成数据。\n\n## 完整分析与证据附录\n\n### 非相邻报告日比较\n\n相邻报告日比较已在各主题列明。以下保留另外的获准比较，不将其冒称同比。\n\n### 研究范围与待核实项\n\n### 证据附录 · 0项事实\n\n仅列本次已选取的0项事实；未纳入的财务数据不等于已完成分析。精确原值用于核对，显示值有四舍五入。\n\n来源只沿用本报告已保存的字段与引用；未记录的供应商、公告链接或页码不补造。\n\n## 报告信息\n\n仅供导出测试。\n",
+    "report": {
+      "company": {
+        "code": "000000",
+        "market": "CN",
+        "name": "示例甲 & 乙"
+      },
+      "formal_report": false,
+      "input_hash": "426301b2a145d580dd54f9c5cb3c912c643e8e2b7bf8034991b83aace9aced0c",
+      "metadata": {
+        "model_mode": "mock"
+      },
+      "observed_at": "2024-08-01T00:00:00Z",
+      "periods": [],
+      "quality": "controlled",
+      "reading": {
+        "blocks": [
+          {
+            "block_id": "b1",
+            "question_ids": [],
+            "source_statement_ids": [
+              "s1"
+            ],
+            "text": "合成示例金额 123.40 CNY",
+            "topic": "profitability_growth"
+          }
+        ],
+        "charts": [
+          {
+            "asset_name": "charts/chart_448b582cd878cfdc.svg",
+            "chart_id": "chart_448b582cd878cfdc",
+            "label": "合成金额",
+            "mobile_asset_name": "charts/chart_448b582cd878cfdc-mobile.svg",
+            "mobile_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\"><text x=\"0\" y=\"15\">CNY 123.40</text></svg>",
+            "mobile_svg_sha256": "448b582cd878cfdc7ea51e1ac23eaeb070ca7fc35b18250cb2d7b7356296c83e",
+            "note": "仅供导出测试。",
+            "omitted_periods": [],
+            "rows": [],
+            "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\"><text x=\"0\" y=\"15\">CNY 123.40</text></svg>",
+            "svg_sha256": "448b582cd878cfdc7ea51e1ac23eaeb070ca7fc35b18250cb2d7b7356296c83e",
+            "unknown_periods": []
+          }
+        ],
+        "content_hash": "4291d7be4f297728914afaa12d9b8e91611a85e27350a950f70437e4e0086e61",
+        "coverage_map": {
+          "s1": "b1"
+        },
+        "evidence_index": {},
+        "findings_hash": "a3cc5239a363a3986265f0f2fcba283d84e4b240cf5be2dc519d3446efdaa626",
+        "highlights": [
+          "b1"
+        ],
+        "key_metrics": [],
+        "latest_period_end": "2024-06-30",
+        "limitations": [],
+        "policy_version": "reading-policy.3.0",
+        "question_results": [],
+        "reader": {
+          "charts": [
+            {
+              "asset_name": "charts/chart_448b582cd878cfdc.svg",
+              "chart_id": "chart_448b582cd878cfdc",
+              "label": "合成金额",
+              "mobile_asset_name": "charts/chart_448b582cd878cfdc-mobile.svg",
+              "mobile_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\"><text x=\"0\" y=\"15\">CNY 123.40</text></svg>",
+              "mobile_svg_sha256": "448b582cd878cfdc7ea51e1ac23eaeb070ca7fc35b18250cb2d7b7356296c83e",
+              "note": "仅供导出测试。",
+              "omitted_periods": [],
+              "rows": [],
+              "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\"><text x=\"0\" y=\"15\">CNY 123.40</text></svg>",
+              "svg_sha256": "448b582cd878cfdc7ea51e1ac23eaeb070ca7fc35b18250cb2d7b7356296c83e",
+              "unknown_periods": []
+            }
+          ],
+          "evidence": [],
+          "historical": [],
+          "notes": "合成数据。",
+          "observed_at": "2024-08-01T00:00:00Z",
+          "period": "2024-06-30",
+          "questions": [],
+          "report_info": "仅供导出测试。",
+          "sections": [
+            {
+              "chart_ids": [
+                "chart_448b582cd878cfdc"
+              ],
+              "claims": [],
+              "title": "测试图表"
+            }
+          ],
+          "summary": [
+            {
+              "evidence_anchors": [],
+              "text": "合成示例金额 123.40 CNY"
+            }
+          ],
+          "title": "示例甲 & 乙",
+          "verification": []
+        },
+        "rule_flags": [],
+        "schema_version": "research-reading.3.0",
+        "scope_note": "合成测试。",
+        "snapshot_hash": "426301b2a145d580dd54f9c5cb3c912c643e8e2b7bf8034991b83aace9aced0c",
+        "source_report_hash": "31ff2e7d782941f2a4d5d0c0cc70e34afe9d2a697e67219a055539808603da54",
+        "verification_groups": []
+      },
+      "research": {
+        "analyst": {
+          "statements": [
+            {
+              "statement_id": "s1",
+              "text": "合成示例金额 123.40 CNY"
+            }
+          ]
+        }
+      },
+      "rules": [],
+      "schema_version": "history-report.2.8",
+      "source_mode": "sample",
+      "status": "validated_candidate"
+    }
+  }
+}

@@ -11,7 +11,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / 'python'), str(ROOT / 'scripts'), str(ROOT / 'tests/python')]
 
-from build_research28_fixtures import build, FROZEN
+from build_research28_fixtures import build, frozen_input
 from test_research_reader_v4 import controlled_registry
 from finrun_agent.model import AgentError
 from finrun_agent.research_v28.reading import validate_reading
@@ -137,7 +137,7 @@ class Reader5Tests(unittest.TestCase):
                 validate_reading(changed, changed['reading'], semantics=self._semantics(result))
 
     def test_controlled_complete_chart_sources(self):
-        data = json.loads((FROZEN / 'CN.json').read_text(encoding='utf-8-sig'))
+        data = frozen_input('CN')
         data['source_registry'] = controlled_registry(data)
         result = asyncio.run(build(data=data, reading_version='research-reading.5.0'))
         reading = result[6]['report']['reading']

@@ -1,4 +1,5 @@
 """Evidence aggregation rejects tampering and a selected/duplicate denominator."""
+from archive_support import require_archive
 from copy import deepcopy
 import json
 from pathlib import Path
@@ -7,11 +8,13 @@ ROOT=Path(__file__).resolve().parents[2];sys.path.insert(0,str(ROOT/'scripts'))
 from evaluate_live_reports import CATALOG,load_evaluation,new_descriptor,provider_usage
 class EvaluationEvidenceTests(unittest.TestCase):
  def test_all_failures_and_zero_send_batch_remain_in_denominator(self):
+  require_archive((ROOT / json.loads(CATALOG.read_bytes())['batches'][0]['manifest']).parent)
   rows,_=load_evaluation(json.loads(CATALOG.read_text(encoding='utf8'))['batches'])
   self.assertEqual(len(rows),9);self.assertEqual(sum(r['formal_report_success'] for r in rows),4)
   zero=[r for r in rows if r['batch']=='agent-a28-reader-live-20261026']
   self.assertEqual(len(zero),3);self.assertTrue(all(r['send_reservations']==0 and not r['formal_report_success'] for r in zero))
  def test_hash_tamper_missing_market_and_repeated_batch_rejected(self):
+  require_archive((ROOT / json.loads(CATALOG.read_bytes())['batches'][0]['manifest']).parent)
   d=json.loads(CATALOG.read_text(encoding='utf8'))['batches'][0]
   with self.assertRaisesRegex(ValueError,'Duplicate batch'):load_evaluation([d,d])
   missing=deepcopy(d);missing['markets']=['CN','HK']

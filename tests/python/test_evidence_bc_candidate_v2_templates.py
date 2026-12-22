@@ -1,3 +1,4 @@
+from archive_support import require_archive
 import copy, json, re, sys, unittest
 from pathlib import Path
 sys.path.insert(0, 'python')
@@ -8,7 +9,9 @@ from finrun_agent.evidence_research_experimental import ResearchError, validate_
 class NumericTemplatesTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        path=Path('artifacts/acceptance/evidence-current-mda-bc-continuation-20261103-r1-mock/MSFT-B_current_MDA/manifest.json')
+        base = Path(__file__).resolve().parents[2] / 'artifacts/acceptance/evidence-current-mda-bc-continuation-20261103-r1-mock'
+        require_archive(base)
+        path = base / 'MSFT-B_current_MDA/manifest.json'
         cls.m=json.loads(path.read_text(encoding='utf8'));cls.facts=cls.m['facts'];cls.calcs=cls.m['calculations']
         cls.templates=numeric_claim_templates(cls.facts,cls.calcs,cls.m['frozen']['document_periods'])
     def test_templates_validate_and_render_actual_numbers(self):

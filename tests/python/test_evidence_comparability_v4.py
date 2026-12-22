@@ -1,3 +1,4 @@
+from archive_support import require_archive
 import copy
 import json
 from pathlib import Path
@@ -11,6 +12,7 @@ from finrun_data.evidence_comparability_v4 import compare_filings
 
 class ComparabilityTests(unittest.TestCase):
     def inputs(self):
+        require_archive(ROOT / 'artifacts/validation/financial-evidence-parser-20261028-r5')
         corpus = json.loads((ROOT/"docs/evaluation/financial-evidence-20261028/document-corpus.v1.json").read_text(encoding="utf8"))
         alignment = json.loads((ROOT/"artifacts/validation/financial-evidence-parser-20261028-r5/aapl-alignment-v3.json").read_text(encoding="utf8"))
         return alignment, [row for row in corpus["items"] if row["ticker"] == "AAPL"]

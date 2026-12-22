@@ -1,3 +1,4 @@
+from archive_support import require_archive
 import json
 from pathlib import Path
 import sys
@@ -13,6 +14,7 @@ from finrun_agent.evidence_workflow_v4 import VERSION
 
 class RoleAdapterTests(unittest.TestCase):
     def test_source_text_periods_and_catalog_identity_survive_projection(self):
+        require_archive(ROOT / 'artifacts/validation/financial-evidence-stages234-20261101-r4')
         def unpack(packed):
             def walk(v):
                 if isinstance(v, list): return [walk(x) for x in v]
@@ -50,6 +52,7 @@ class RoleAdapterTests(unittest.TestCase):
         self.assertEqual(recovered, [(r['locator'], r['read_blocks'], r['total_blocks'], r['status']) for r in rows])
 
     def test_frozen_real_workflow_requests_and_mock_replies(self):
+        require_archive(ROOT / 'artifacts/validation/financial-evidence-stages234-20261101-r4')
         for ticker in ('AAPL', 'MSFT'):
             run = ROOT / 'artifacts/validation/financial-evidence-stages234-20261101-r4' / (ticker + '-run')
             event = json.loads(sorted((run / 'events').glob('*.json'))[-1].read_text(encoding='utf8'))

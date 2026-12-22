@@ -8,6 +8,9 @@ graceful absence for short series, and the full validate_reader round trip.
 """
 from __future__ import annotations
 
+import asyncio
+from copy import deepcopy
+from functools import lru_cache
 import json
 import os
 from pathlib import Path
@@ -23,7 +26,16 @@ ROOT = Path(__file__).resolve().parents[2]
 ARCHIVE = Path(os.environ.get('FINRUN_READING_ARCHIVE', ROOT / 'artifacts/validation/agent-a28-reading3-live-20261026T083756Z-132e59'))
 
 
-def archived_report(market='CN'):
+@lru_cache(maxsize=3)
+def public_report(market):
+    sys.path.insert(0, str(ROOT / 'scripts'))
+    from build_research28_fixtures import build
+    return asyncio.run(build(market, reading_version='research-reading.3.0'))[6]['report']
+
+
+def position_report(market='CN'):
+    if not ARCHIVE.exists() and 'FINRUN_READING_ARCHIVE' not in os.environ and os.getenv('FINRUN_REQUIRE_ARCHIVES') != '1':
+        return deepcopy(public_report(market))
     return json.loads((ARCHIVE / f'{market}-report.json').read_text(encoding='utf-8'))
 
 
@@ -36,7 +48,7 @@ def metric_series(report, metric):
 
 class PositionClaimTests(unittest.TestCase):
     def test_rank_counts_match_the_decimal_series(self):
-        report = archived_report('CN')
+        report = position_report('CN')
         claims = position_claims(report, max(p['period_end'] for p in report['periods']))
         self.assertTrue(claims)
         for text in claims:
@@ -51,7 +63,7 @@ class PositionClaimTests(unittest.TestCase):
         self.assertTrue(any(f'列第{expected_rank}高' in text and '资产负债率' in text for text in claims))
 
     def test_only_comparable_families_are_used(self):
-        report = archived_report('CN')
+        report = position_report('CN')
         claims = position_claims(report, max(p['period_end'] for p in report['periods']))
         joined = '\n'.join(claims)
         for label in ('资产负债率', '流动比率', '营业收入', '经营活动净现金流'):
@@ -61,7 +73,7 @@ class PositionClaimTests(unittest.TestCase):
             self.assertNotIn(forbidden, joined)
 
     def test_short_series_produces_no_claims(self):
-        report = archived_report('CN')
+        report = position_report('CN')
         report['periods'] = sorted(report['periods'], key=lambda p: p['period_end'])[-2:]
         self.assertEqual(position_claims(report, max(p['period_end'] for p in report['periods'])), [])
 
@@ -71,7 +83,7 @@ class PositionClaimTests(unittest.TestCase):
     def test_full_reader_round_trip_and_section_shape(self):
         for market in ('CN', 'HK', 'US'):
             with self.subTest(market=market):
-                report = archived_report(market)
+                report = position_report(market)
                 reading = build_reader(report)
                 self.assertEqual(reading['policy_version'], 'reading-policy.3.2')
                 section = next(s for s in reading['reader']['sections'] if s['topic'] == 'position_context')
@@ -89,7 +101,7 @@ class PositionClaimTests(unittest.TestCase):
 
     def test_tampered_series_changes_the_hash(self):
         from finrun_agent.model import AgentError
-        report = archived_report('CN')
+        report = position_report('CN')
         reading = build_reader(report)
         tampered = json.loads(json.dumps(report))
         series = sorted(tampered['periods'], key=lambda p: p['period_end'])

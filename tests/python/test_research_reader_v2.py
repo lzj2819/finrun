@@ -11,7 +11,7 @@ from decimal import Decimal
 
 ROOT=Path(__file__).resolve().parents[2]
 sys.path[:0]=[str(ROOT/'python'),str(ROOT/'scripts')]
-from build_research28_fixtures import build, FROZEN
+from build_research28_fixtures import build, frozen_input
 from finrun_agent.model import AgentError
 from finrun_agent.research_v28.reader import build_reader, validate_reader, escape_reader_text
 from finrun_agent.research_v28.reading import build_reading
@@ -115,7 +115,7 @@ class ReaderV2Tests(unittest.TestCase):
 
         These are NOT supplier data or a live quality evaluation.
         """
-        data=json.loads((FROZEN/'CN.json').read_text(encoding='utf-8-sig'))
+        data=frozen_input('CN')
         data['company']['name']='Synthetic reader boundary fixture'
         for period in data['periods']:
             day=period['period_end'];year=int(day[:4]);stage={3:1,6:2,9:3,12:4}[int(day[5:7])]

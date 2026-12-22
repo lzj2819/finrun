@@ -23,10 +23,21 @@ from research28_preview import program_interpretation, program_review, preview_m
 FROZEN = Path(os.environ.get('FINRUN_B28_FROZEN_DIR', str(ROOT / 'artifacts/validation/agent-a27-live-20261025T071316Z-b61cf3/frozen-inputs')))
 
 
+def frozen_input(market):
+    """The checked-in replay already contains the three identical input snapshots."""
+    if market not in ('CN', 'HK', 'US'):
+        raise ValueError('unsupported market')
+    if 'FINRUN_B28_FROZEN_DIR' in os.environ or FROZEN.parent.exists() or os.getenv('FINRUN_REQUIRE_ARCHIVES') == '1':
+        return json.loads((FROZEN / (market + '.json')).read_text(encoding='utf-8-sig'))
+    public = ROOT / 'contracts/fixtures/research-2.8-live-regressions.json'
+    return json.loads(public.read_bytes())['cases'][market]['frozen']
+
+
 # research-reading.1.0 here is a LEGACY-FORMAT-ONLY sample: production generates
 # 3.0 exclusively (附I #2); 1.0/2.0 trees are read-only compatibility layers.
 async def build(market='CN', *, optional=True, data=None, reading_version='research-reading.1.0'):
-    data = data or json.loads((FROZEN / (market + '.json')).read_text(encoding='utf-8-sig'))
+    if data is None:
+        data = frozen_input(market)
     session = ResearchToolSession.from_snapshot(data, snapshot_id='h-b28-controlled-' + market, input_hash=digest(data))
     model, requests = MockModel('controlled', broad=optional), {}
     async def choose(role, **kwargs):

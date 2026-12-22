@@ -12,7 +12,12 @@ import (
 
 func readingFixture(t *testing.T, market string) (map[string]any, []byte, []byte) {
 	t.Helper()
-	base := filepath.Join("..", "..", "artifacts", "validation", "report-b28-offline-20261025T104531Z", "reports-final")
+	const name = "report-b28-offline-20261025T104531Z"
+	if !hasLegacyArchive(t, name) {
+		sample := exportVectors(t).Reader1[market]
+		return decodeExport(t, sample.Report, []byte(sample.Markdown))
+	}
+	base := filepath.Join("..", "..", "artifacts", "validation", name, "reports-final")
 	raw, err := os.ReadFile(filepath.Join(base, market+"-report.json"))
 	if err != nil {
 		t.Fatal(err)
@@ -21,11 +26,7 @@ func readingFixture(t *testing.T, market string) (map[string]any, []byte, []byte
 	if err != nil {
 		t.Fatal(err)
 	}
-	body, err := snapshot.DecodeObject(raw)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return body, raw, md
+	return decodeExport(t, raw, md)
 }
 
 func TestResearch28BundleBindsFrozenJSONAndExactMarkdown(t *testing.T) {
@@ -105,8 +106,13 @@ func TestResearch28BundleRejectsForeignParentAndTraversal(t *testing.T) {
 // bytes with no runtime re-render; a wrong digest fails closed; old reports
 // without the field keep the re-render comparison.
 func TestResearch28BundleMarkdownHashBinding(t *testing.T) {
-	// Hash binding applies to 3.0 readings; use the reading3 live exports.
-	base := filepath.Join("..", "..", "artifacts", "validation", "agent-a28-reading3-live-20261026T083756Z-132e59", "reader-preview")
+	sample := exportVectors(t).Reader3
+	checkMarkdownBinding(t, sample.Report, []byte(sample.Markdown))
+	const name = "agent-a28-reading3-live-20261026T083756Z-132e59"
+	if !hasLegacyArchive(t, name) {
+		return
+	}
+	base := filepath.Join("..", "..", "artifacts", "validation", name, "reader-preview")
 	raw, err := os.ReadFile(filepath.Join(base, "CN-report.json"))
 	if err != nil {
 		t.Fatal(err)
@@ -115,10 +121,12 @@ func TestResearch28BundleMarkdownHashBinding(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	body, err := snapshot.DecodeObject(raw)
-	if err != nil {
-		t.Fatal(err)
-	}
+	checkMarkdownBinding(t, raw, md)
+}
+
+func checkMarkdownBinding(t *testing.T, raw, md []byte) {
+	t.Helper()
+	body, _, _ := decodeExport(t, raw, md)
 	bound := map[string]any{}
 	for k, v := range body {
 		bound[k] = v

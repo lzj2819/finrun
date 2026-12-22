@@ -1,4 +1,5 @@
 """Offline regression against the retained successful CN report."""
+from archive_support import require_archive
 from copy import deepcopy
 from html import unescape
 from html.parser import HTMLParser
@@ -23,6 +24,7 @@ class TextCollector(HTMLParser):
 class Reading3Test(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        require_archive(ROOT / 'artifacts/validation/agent-a28-reader-recovery-live-20261026T031812Z-68d41c')
         cls.source = ROOT / 'artifacts/validation/agent-a28-reader-recovery-live-20261026T031812Z-68d41c/CN-report.json'
         cls.report = json.loads(cls.source.read_text(encoding='utf8'))
         cls.projection = build_projection(cls.report)
