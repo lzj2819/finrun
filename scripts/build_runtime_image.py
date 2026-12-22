@@ -27,6 +27,8 @@ def digest(raw: bytes) -> str:
 
 def build_inputs() -> dict[str, str]:
     candidates = [ROOT / "go.mod", ROOT / "go.sum", ROOT / "contracts/fixtures/tool_metrics_sample.json", ROOT / "contracts/fixtures/monitor_sample_versions.json"]
+    candidates.extend((ROOT / "contracts/reference").glob("*.json"))
+    candidates.extend((ROOT / "contracts/reference").glob("*.go"))
     for directory in (ROOT / "cmd/runtime", ROOT / "internal"):
         candidates.extend(path for path in directory.rglob("*.go") if not path.name.endswith("_test.go"))
         candidates.extend(directory.rglob("*.sql"))  # schema.sql is compiled via go:embed

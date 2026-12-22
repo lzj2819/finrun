@@ -84,8 +84,11 @@ def _organize(result, report):
                 sections[target]['claims'].append(claim)
                 continue
             matches = by_observation.get(claim['text'], [])
-            if len(matches) == 1 and matches[0]['kind'] == 'growth_order':
-                sections['profitability_growth']['claims'].append(claim)
+            if len(matches) == 1:
+                target = {'growth_order': 'profitability_growth', 'profit_attribution': 'profitability_growth',
+                          'rolling_cash_gap': 'cashflow_quality', 'near_term_debt': 'debt_liquidity'}.get(matches[0]['kind'])
+                if target:
+                    sections[target]['claims'].append(claim)
     reader['sections'] = [sections[topic] for topic in TOPICS]
     for section, title in zip(reader['sections'], ('增长与盈利', '现金流与利润质量', '资产负债与流动性')):
         section['title'] = title

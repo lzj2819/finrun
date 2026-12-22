@@ -16,7 +16,8 @@ VERSION = 'financial-history.1.0'
 MAPPING_VERSION = 'sdk-native-seventeen.1'
 HK_MAPPING_VERSION = 'hk-total-revenue.2'
 CN_INDUSTRY_POLICY_V2 = 'cn-industry-policy.2'
-CN_INDUSTRY_POLICY = 'cn-industry-policy.3'
+CN_INDUSTRY_POLICY_V3 = 'cn-industry-policy.3'
+CN_INDUSTRY_POLICY = 'cn-industry-policy.4'
 
 def mapping_version(market: str) -> str:
     return HK_MAPPING_VERSION if market == 'HK' else MAPPING_VERSION
@@ -155,6 +156,8 @@ def validate_envelope(value: dict) -> dict:
             raise ValueError()
         references, total = set(), 0
         for r in records:
+            if 'body_encoding' in r or 'decoded_sha256' in r:
+                raise ValueError('unexpected encoding on financial data')
             raw = base64.b64decode(r['body_base64'], validate=True)
             total += len(raw)
             if r['sha256'] != hashlib.sha256(raw).hexdigest() or r['bytes'] != len(raw) or len(raw) > 12 * 1024 * 1024 or total > 12 * 1024 * 1024:

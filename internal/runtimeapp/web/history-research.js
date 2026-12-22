@@ -6,6 +6,73 @@ Object.assign(fieldNames,{operating_cost:"营业成本",current_assets:"流动�
 function historyMetricName(key){if(key.endsWith("_ttm_yoy"))return (fieldNames[key.slice(0,-8)]||key.slice(0,-8))+" TTM 同比";if(key.endsWith("_ttm"))return (fieldNames[key.slice(0,-4)]||key.slice(0,-4))+" TTM";return metricNames[key]||key;}
 function resetHistoryResearch(){closeEvidenceDrawer();clearTimeout(historyResearch.timer);historyResearch.generation++;historyResearch.selected="";historyResearch.signature="";historyResearch.commands={};$("history-study-list").replaceChildren();$("history-study-detail").replaceChildren(node("p","选择研究记录，或从历史表格研究一个冻结版本。"));message("history-study-message","");}
 function selectHistoryResearch(id){closeEvidenceDrawer();historyResearch.selected=id;historyResearch.signature="";const root=$("history-study-detail");root.dataset.runId="";root.replaceChildren(node("p","正在读取此研究的进度与报告…"));}
+// One explicit decision before any new model work. Existing reports remain readable offline.
+async function chooseResearch(body,panel,match,limited=false){
+ if(historyResearch.busy||document.querySelector(".study-dialog"))return;
+ if(!FINRUN_RESEARCH_MODE)return submitHistoryResearch(body,panel);
+ if(match&&!body.new_study){openHistoryResearch(match.id);return;}
+ const auth=state.authVersion,dialog=node("dialog",null,"study-dialog");
+ dialog.setAttribute("aria-labelledby","study-dialog-title");
+ const title=node("h2",body.new_study?"重新研究同一份数据":"开始深度研究");
+ title.id="study-dialog-title";
+ const mode=FINRUN_RESEARCH_MODE==="mock"?"模拟模型 · 不调用外部服务":"真实模型 · 服务商按实际用量计费";
+ const scope=body.query_id?"使用当前冻结数据":body.refresh?"重新获取财务数据":"查找最新可用财务数据";
+ dialog.append(title,node("p",scope+" · "+mode,"reading-scope"),
+  node("p","核对滚动现金流、利润归属与近期负债，逐项审查证据。资料不足时会标明无法回答的问题。"));
+ if(limited)dialog.append(node("p","当前快照缺少完整的同期可比证据，深度研究也可能无法补齐。建议先核对速读中的缺失项。","status-note"));
+ if(body.new_study)dialog.append(node("p","已有研究会保留。重新分析将使用一份独立预算。","status-note"));
+ const label=node("label","本次模型发送上限");
+ const select=node("select");
+ for(const [limit,description] of [[7,"7 次 · 标准，最多 3 次补充发送"],[5,"5 次 · 最多 1 次补充发送"],[4,"4 次 · 无额外修正"]]){
+  const option=node("option",description);option.value=String(limit);select.append(option);
+ }
+ label.append(select);
+ const note=node("p",null,"reading-scope"),buttons=node("div",null,"report-actions");
+ const cancel=node("button","暂不研究","text-button"),go=node("button","确认开始","primary-button");
+ function explain(){
+  note.textContent="规划、分析、审查、解读通常各需 1 次。"+(select.value==="4"?"任一环节需要修正时将停止。":select.value==="5"?"若需重做分析并再次审查，额度不足将停止。":"仅在需要时使用修正额度。")+"未通过审查不会发布，已发送请求可能产生费用。";
+ }
+ select.addEventListener("change",explain);explain();
+ buttons.append(cancel,go);dialog.append(label,note,buttons);
+ cancel.addEventListener("click",()=>dialog.close());
+ go.addEventListener("click",()=>{go.disabled=true;dialog.close("start")});
+ document.body.append(dialog);
+ try{
+  const decision=new Promise(resolve=>dialog.addEventListener("close",()=>resolve(dialog.returnValue),{once:true}));
+  dialog.showModal();cancel.focus();
+  if(await decision==="start"&&auth===state.authVersion&&(!panel||panel.isConnected))
+   await submitHistoryResearch({...body,model_limit:Number(select.value)},panel);
+ }finally{dialog.remove();}
+}
+
+function researchUsage(trace){
+ const box=node("section",null,"research-usage");
+ const attempts=(trace.steps||[]).filter(s=>s.kind==="model");
+ const roles={planner:"规划",analyst:"分析",reviewer:"审查",interpreter:"解读",writer:"报告组织"};
+ const totals=new Map();let tokens=0,known=0;
+ for(const step of attempts){
+  const role=roles[/^(?:r_|i_)([a-z]+)_/.exec(step.step)?.[1]]||"其他";
+  const group=totals.get(role)||{sends:0,tokens:0,known:0};
+  group.sends++;
+  const n=step.usage?.total_tokens;
+  if(Number.isSafeInteger(n)&&n>=0){
+   known++;group.known++;tokens+=n;group.tokens+=n;
+  }
+  totals.set(role,group);
+ }
+ const sends=trace.model_sends_reserved,ops=trace.model_operations;
+ const detail=node("div",null,"usage-roles");
+ for(const [role,t] of totals){
+  detail.append(node("span",role+" "+t.sends+" 次"+(t.known?" · "+t.tokens.toLocaleString()+" Token":"")));
+ }
+ box.append(node("strong","已预留 "+sends+" / "+trace.max_model_sends+" 次发送，含 "+(trace.repair_sends_reserved||0)+" 次修正"),detail);
+ if(ops)box.append(node("p","完成 "+ops.completed+" 次，失败 "+ops.failed+" 次，结果未知 "+ops.unknown+" 次，待完成 "+ops.pending+" 次。","reading-scope"));
+ if(known)box.append(node("p","已记录 "+tokens.toLocaleString()+" Token，覆盖 "+known+" / "+sends+" 次发送。"+(known!==sends||!ops?.complete?"用量记录不完整。":"")+"实际费用以服务商账单为准。","reading-scope"));
+ else if(sends)box.append(node("p","尚无可核实的 Token 总量。预留次数不代表实际扣费。","reading-scope"));
+ if(ops?.unknown)box.append(node("p","存在结果未知的模型调用，可能已经计费。请先核对记录，避免重复发送。","status-note failure"));
+ return box;
+}
+
 async function submitHistoryResearch(body,panel){if(historyResearch.busy)return;const fingerprint=JSON.stringify(body);if(!historyResearch.request||historyResearch.request.fingerprint!==fingerprint)historyResearch.request={fingerprint,key:crypto.randomUUID()};historyResearch.busy=true;const auth=state.authVersion;try{const out=await primaryAPI("/v1/history/runs",{method:"POST",body:{...body,request_key:historyResearch.request.key}});if(auth!==state.authVersion)return;historyResearch.request=null;if(!panel||panel.isConnected&&!panel.closest("[hidden]"))openHistoryResearch(out.run.run.id);}catch(err){if(auth===state.authVersion){if(panel)panel.append(node("p",err.message,"form-message error"));else message("history-study-message",err.message,true)}}finally{historyResearch.busy=false}}
 function researchModelLabel(mode){
  return mode==="mock"?"模拟模型":mode==="live"?"真实模型":"";
@@ -34,7 +101,7 @@ function renderResearchList(runs){
   return b;
  });
  list.replaceChildren(...items);
- if(!items.length)list.append(node("p","还没有研究记录。从上方证券代码开始。","empty-row"));
+ if(!items.length)list.append(node("p","还没有研究记录。可在上方搜索公司名称或证券代码。","empty-row"));
 }
 async function historyResearchPoll(){
  clearTimeout(historyResearch.timer);
@@ -78,8 +145,8 @@ async function historyResearchPoll(){
   if(needsPolling && current() && state.user)historyResearch.timer=setTimeout(historyResearchPoll,2000);
  }
 }
-async function controlHistoryResearch(q,action){const auth=state.authVersion;try{if(action==="retry"&&!window.confirm("重试将创建一个新研究：\n· 使用原任务的冻结数据重新分析，不复用未确认的模型结果；\n· 原任务中未确认的模型调用可能已经产生费用，系统不退款；\n· 原任务保留原状，仅用于审计。"))return;const key=q.run.id+":"+action;const body=action==="retry"?{request_key:historyResearch.commands[key]||(historyResearch.commands[key]=crypto.randomUUID())}:{};const out=await primaryAPI("/v1/history/runs/"+q.run.id+"/"+action,{method:"POST",body});if(auth!==state.authVersion)return;openHistoryResearch(out.run.run.id);}catch(err){if(auth===state.authVersion)message("history-study-message",err.message,true)}}
-function renderHistoryResearch(q){if(["investigation-reading.1.0","investigation-reading.2.0"].includes(q.data?.report?.reading?.schema_version)){renderInvestigationHistory(q);return;}if(["research-reading.2.0","research-reading.3.0","research-reading.4.0","research-reading.5.0"].includes(q.data?.report?.reading?.schema_version)){renderReaderHistory(q);return;}const root=$("history-study-detail"),traceOpen=!!root.querySelector("[data-research-trace]")?.open,data=q.data||{};root.dataset.runId=q.run.id;root.replaceChildren(node("h2",q.market+" · "+q.run.code+" · "+(data.company?.name||"")),runBadge(q.run),node("p","模型发送预留："+q.run.model_budget_used+" / "+(q.data?.trace?.max_model_sends||q.run.model_budget_limit||7)+" · 累计活动秒数："+(q.run.active_elapsed_us/1000000).toFixed(1)));const controls=node("div",null,"report-actions");const allowed=Array.isArray(q.run.allowed_actions)?q.run.allowed_actions:[];const actions=allowed.filter(a=>["pause","resume","cancel","retry","force_stop"].includes(a));for(const action of actions){const b=node("button",{pause:"暂停",resume:"恢复",cancel:"取消",retry:"用原冻结数据重新研究",force_stop:"强制停止"}[action],"text-button");b.addEventListener("click",()=>{if(action==="force_stop"&&!window.confirm("强制停止会立即终止所属执行：\n· 进行中的模型调用结果将永远未知（可能已产生费用，不退款）；\n· 任务将以 USER_FORCED_STOP 失败，未确认的模型结果不复用；\n· 只能通过“重试该数据版本”从冻结输入新建研究。"))return;controlHistoryResearch(q,action)});controls.append(b)}const cp=node("button","查看检查点","text-button");cp.addEventListener("click",async()=>{const auth=state.authVersion;try{const v=await primaryAPI("/v1/history/runs/"+q.run.id+"/checkpoint");if(auth!==state.authVersion||historyResearch.selected!==q.run.id)return;const text=node("pre",JSON.stringify(v,null,2));cp.replaceWith(text)}catch(err){message("history-study-message",err.message,true)}});controls.append(cp);if(data.investigation_parent_run_id)controls.prepend(investigationParentButton(data.investigation_parent_run_id));if(FINRUN_HISTORY_PRIMARY)controls.append(companyButton("公司页",()=>openCompany(q.market,q.run.code,data.company?.exchange)));root.append(controls);if(q.error_code)root.append(node("p",({HISTORY_FINANCIAL_DISPLAY_ONLY:"已核实为金融企业：仅展示数据，未派发模型。",HISTORY_ELIGIBILITY_UNCONFIRMED:"行业资格未确认：仅展示数据，未派发模型。",HISTORY_DISPLAY_ONLY:"当前输入不符合非金融研究资格，未派发模型。"}[q.error_code]||errorNames[q.error_code]||q.error_code),"form-message error"));if(data.observed_at)root.append(node("p","冻结观察："+stamp(data.observed_at)),node("p","历史版本："+data.history_input_hash,"fine-print"));if(data.mapping_warning)root.append(node("p",data.mapping_warning,"status-note"));if(data.trace)root.append(renderResearchTrace(data.trace,traceOpen));const report=data.report;if(!report)return;root.append(node("p",report.metadata.model_mode==="mock"?"模拟模型报告：仅用于验证，不计入真实模型验收。":"真实模型解释；数值及引用已经程序核验。","status-note"),node("p","报告质量："+report.quality+" · 来源质量："+report.source_quality+" · 分析质量："+report.analysis_quality+"（仅指本次声明的计算范围）"));for(const format of (report.schema_version==="history-report.2.8"?["json","markdown","bundle"]:["json","markdown"])){const a=node("a",format==="bundle"?"下载带图阅读包":"下载报告 "+format.toUpperCase(),"download-link");a.href="/v1/history/runs/"+q.run.id+"/report?format="+format;root.append(a)}if(report.schema_version==="history-report.2.8"){root.append(renderReadingResearchReport(report));return;}if(["history-report.2.0","history-report.2.1","history-report.2.2","history-report.2.3","history-report.2.4","history-report.2.5","history-report.2.6","history-report.2.7"].includes(report.schema_version))root.append(renderResearchReport(report));else{root.append(node("h3","经校验的观察"));for(const o of (report.observations||[]))root.append(node("p",o.period_end+" · "+historyMetricName(o.subject_id.split(":").slice(1).join(":"))+"："+(o.value_decimal===null?"unknown · "+o.reason:o.value_decimal)+" · "+o.unit));}root.append(node("h3","最新期四条演示规则"));const rules=node("div",null,"rule-grid");for(const r of report.rules){const card=node("div",null,"rule-card");card.append(node("h4",ruleNames[r.rule_id]),badge(r.state),node("p",ruleConditions[r.rule_id]),node("p",r.reason||"证据可计算"));rules.append(card)}root.append(rules,node("h3","逐期 M2 / TTM"));const scroll=node("div",null,"history-scroll"),table=node("table",null,"history-table"),head=node("tr");head.append(node("th","指标"));for(const row of report.periods)head.append(node("th",row.period_end));table.append(head);for(const key of Object.keys(report.periods[0]?.metrics||{})){const tr=node("tr");tr.append(node("th",historyMetricName(key)));for(const row of report.periods){const m=row.metrics[key],td=node("td");td.append(node("div",m.value_decimal===null?"unknown":m.value_decimal),node("small",m.reason||[m.unit,m.currency].filter(Boolean).join(" · ")));td.title=JSON.stringify({formula:m.formula_id,dependencies:m.dependencies,intervals:m.intervals});tr.append(td)}table.append(tr)}scroll.append(table);root.append(scroll,node("p","比率为比例值；TTM 遵循严格累计法。缺失或不可比保留 unknown；原币不自动换汇。","muted"));}
+async function controlHistoryResearch(q,action){const auth=state.authVersion;try{if(action==="retry"&&!window.confirm("重试会创建独立研究，发送上限 "+(q.run.model_budget_limit||q.data?.trace?.max_model_sends||7)+" 次。\n· 使用原任务的冻结数据重新分析，不复用未确认的模型结果；\n· 原任务中未确认的模型调用可能已经产生费用，系统不退款；\n· 原任务保留原状，仅用于审计。"))return;const key=q.run.id+":"+action;const body=action==="retry"?{request_key:historyResearch.commands[key]||(historyResearch.commands[key]=crypto.randomUUID())}:{};const out=await primaryAPI("/v1/history/runs/"+q.run.id+"/"+action,{method:"POST",body});if(auth!==state.authVersion)return;openHistoryResearch(out.run.run.id);}catch(err){if(auth===state.authVersion)message("history-study-message",err.message,true)}}
+function renderHistoryResearch(q){if(["investigation-reading.1.0","investigation-reading.2.0"].includes(q.data?.report?.reading?.schema_version)){renderInvestigationHistory(q);return;}if(["research-reading.2.0","research-reading.3.0","research-reading.4.0","research-reading.5.0"].includes(q.data?.report?.reading?.schema_version)){renderReaderHistory(q);return;}const root=$("history-study-detail"),traceOpen=!!root.querySelector("[data-research-trace]")?.open,data=q.data||{};root.dataset.runId=q.run.id;root.replaceChildren(node("h2",q.market+" · "+q.run.code+" · "+(data.company?.name||"")),runBadge(q.run),node("p","模型发送预留："+q.run.model_budget_used+" / "+(q.data?.trace?.max_model_sends||q.run.model_budget_limit||7)+" · 累计活动秒数："+(q.run.active_elapsed_us/1000000).toFixed(1)));const controls=node("div",null,"report-actions");const allowed=Array.isArray(q.run.allowed_actions)?q.run.allowed_actions:[];const actions=allowed.filter(a=>["pause","resume","cancel","retry","force_stop"].includes(a));for(const action of actions){const b=node("button",{pause:"暂停",resume:"恢复",cancel:"取消",retry:"用原冻结数据重新研究",force_stop:"强制停止"}[action],"text-button");b.addEventListener("click",()=>{if(action==="force_stop"&&!window.confirm("强制停止会立即终止所属执行：\n· 进行中的模型调用结果将永远未知（可能已产生费用，不退款）；\n· 任务将以 USER_FORCED_STOP 失败，未确认的模型结果不复用；\n· 只能通过“重试该数据版本”从冻结输入新建研究。"))return;controlHistoryResearch(q,action)});controls.append(b)}const cp=node("button","查看检查点","text-button");cp.addEventListener("click",async()=>{const auth=state.authVersion;try{const v=await primaryAPI("/v1/history/runs/"+q.run.id+"/checkpoint");if(auth!==state.authVersion||historyResearch.selected!==q.run.id)return;const text=node("pre",JSON.stringify(v,null,2));cp.replaceWith(text)}catch(err){message("history-study-message",err.message,true)}});controls.append(cp);if(data.investigation_parent_run_id)controls.prepend(investigationParentButton(data.investigation_parent_run_id));if(FINRUN_HISTORY_PRIMARY)controls.append(companyButton("公司页",()=>openCompany(q.market,q.run.code,data.company?.exchange)));root.append(controls);if(q.error_code)root.append(node("p",({HISTORY_FINANCIAL_DISPLAY_ONLY:"已核实为金融企业：仅展示数据，未派发模型。",HISTORY_ELIGIBILITY_UNCONFIRMED:"行业资格未确认：仅展示数据，未派发模型。",HISTORY_DISPLAY_ONLY:"当前输入不符合非金融研究资格，未派发模型。"}[q.error_code]||errorNames[q.error_code]||q.error_code),"form-message error"));if(data.observed_at)root.append(node("p","冻结观察："+stamp(data.observed_at)),node("p","历史版本："+data.history_input_hash,"fine-print"));if(data.mapping_warning)root.append(node("p",data.mapping_warning,"status-note"));if(data.trace)root.append(researchUsage(data.trace),renderResearchTrace(data.trace,traceOpen));const report=data.report;if(!report)return;root.append(node("p",report.metadata.model_mode==="mock"?"模拟模型报告：仅用于验证，不计入真实模型验收。":"真实模型解释；数值及引用已经程序核验。","status-note"),node("p","报告质量："+report.quality+" · 来源质量："+report.source_quality+" · 分析质量："+report.analysis_quality+"（仅指本次声明的计算范围）"));for(const format of (report.schema_version==="history-report.2.8"?["json","markdown","bundle"]:["json","markdown"])){const a=node("a",format==="bundle"?"下载带图阅读包":"下载报告 "+format.toUpperCase(),"download-link");a.href="/v1/history/runs/"+q.run.id+"/report?format="+format;root.append(a)}if(report.schema_version==="history-report.2.8"){root.append(renderReadingResearchReport(report));return;}if(["history-report.2.0","history-report.2.1","history-report.2.2","history-report.2.3","history-report.2.4","history-report.2.5","history-report.2.6","history-report.2.7"].includes(report.schema_version))root.append(renderResearchReport(report));else{root.append(node("h3","经校验的观察"));for(const o of (report.observations||[]))root.append(node("p",o.period_end+" · "+historyMetricName(o.subject_id.split(":").slice(1).join(":"))+"："+(o.value_decimal===null?"unknown · "+o.reason:o.value_decimal)+" · "+o.unit));}root.append(node("h3","最新期四条演示规则"));const rules=node("div",null,"rule-grid");for(const r of report.rules){const card=node("div",null,"rule-card");card.append(node("h4",ruleNames[r.rule_id]),badge(r.state),node("p",ruleConditions[r.rule_id]),node("p",r.reason||"证据可计算"));rules.append(card)}root.append(rules,node("h3","逐期 M2 / TTM"));const scroll=node("div",null,"history-scroll"),table=node("table",null,"history-table"),head=node("tr");head.append(node("th","指标"));for(const row of report.periods)head.append(node("th",row.period_end));table.append(head);for(const key of Object.keys(report.periods[0]?.metrics||{})){const tr=node("tr");tr.append(node("th",historyMetricName(key)));for(const row of report.periods){const m=row.metrics[key],td=node("td");td.append(node("div",m.value_decimal===null?"unknown":m.value_decimal),node("small",m.reason||[m.unit,m.currency].filter(Boolean).join(" · ")));td.title=JSON.stringify({formula:m.formula_id,dependencies:m.dependencies,intervals:m.intervals});tr.append(td)}table.append(tr)}scroll.append(table);root.append(scroll,node("p","比率为比例值；TTM 遵循严格累计法。缺失或不可比保留 unknown；原币不自动换汇。","muted"));}
 function investigationEvidenceCard(evidence) {
  const card=node("section",null,"evidence-card");
  const location=Number.isInteger(evidence.page_number)?"PDF 第 "+evidence.page_number+" 页":(evidence.section_path||[]).join(" / ");
@@ -225,10 +292,10 @@ function renderResearchTrace(trace, open=false) {
   const steps=Array.isArray(trace.steps)?trace.steps:[];
   box.append(node("summary","执行记录 · "+steps.length+" 步 · 修正发送 "+(trace.repair_sends_reserved||0)+" 次"));
   const list=node("ol",null,"trace-list");
-  const labels={planner:"规划",analyst:"分析",reviewer:"审查",writer:"报告组织",fetch_history:"冻结数据",history_metrics:"基础指标",research_validate_candidate:"候选报告校验"};
+  const labels={planner:"规划",analyst:"分析",reviewer:"审查",interpreter:"解读",writer:"报告组织",fetch_history:"冻结数据",history_metrics:"基础指标",research_validate_candidate:"候选报告校验"};
   const states={running:"执行中",completed:"已完成",failed:"失败",unknown:"结果未知"};
   for(const step of steps){
-    const role=/^r_(accept_)?(planner|analyst|reviewer|writer)_([1-3])$/.exec(step.step);
+    const role=/^r_(accept_)?(planner|analyst|reviewer|interpreter|writer)_([1-3])$/.exec(step.step);
     const label=role?(labels[role[2]]+(role[1]?"校验":"")+" · 第 "+role[3]+" 次"):(labels[step.step]||step.tool_name||step.step);
     const item=node("li");item.append(node("strong",label+" · "+(states[step.status]||step.status)));
     if(step.accepted===false)item.append(node("p","节点输出校验未通过；修正仍受原总预算约束。","status-note"));
@@ -270,7 +337,7 @@ function renderResearchReport(report){
   for(const intent of research.planner?.tool_intents||[])scope.append(node("p",intent.tool+" · "+(intent.period_ids||[]).join("、")+"："+intent.reason));
   box.append(scope);return box;
 }
-$("history-tab").addEventListener("click",historyResearchPoll);$("history-study-latest").addEventListener("click",()=>submitHistoryResearch({market:$("history-market").value,code:$("history-code").value.trim()}));$("history-study-refresh").addEventListener("click",historyResearchPoll);
+$("history-tab").addEventListener("click",historyResearchPoll);$("history-study-latest").addEventListener("click",()=>chooseResearch({market:$("history-market").value,code:$("history-code").value.trim()}));$("history-study-refresh").addEventListener("click",historyResearchPoll);
 
 function renderStructuredResearchReport(report){
   const box=node("div",null,"research-report"),review=report.research?.reviewer;
@@ -293,7 +360,7 @@ function renderStructuredResearchReport(report){
   box.append(scope);return box;
 }
 
-if(typeof errorNames!=="undefined")Object.assign(errorNames,{RESEARCH_NODE_ATTEMPT_LIMIT:"当前节点已达到本轮修正次数上限。",RESEARCH_TOTAL_SEND_LIMIT:"本轮模型发送额度不足，未继续发送。",RESEARCH_REPAIR_EXHAUSTED:"本轮修正机会已用完。",RESEARCH_REVIEW_STOPPED:"审查要求停止，未发布报告。"});
+if(typeof errorNames!=="undefined")Object.assign(errorNames,{RESEARCH_CORRECTION_EXHAUSTED:"重新分析和再次审查需要额外额度，本次已停止。可以继续查看原有速读。",RESEARCH_MODEL_TRUNCATED:"模型回答达到输出上限，已停止重复请求。",RESEARCH_MODEL_CONTEXT_MISMATCH:"模型回复与冻结的请求或证据不一致，已阻止发布。",RESEARCH_INTERPRET_REJECTED:"解读未能与已核实的财务关系匹配。",RESEARCH_NODE_ATTEMPT_LIMIT:"当前节点已达到本轮修正次数上限。",RESEARCH_TOTAL_SEND_LIMIT:"本轮模型发送额度不足，未继续发送。",RESEARCH_REPAIR_EXHAUSTED:"本轮修正机会已用完。",RESEARCH_REVIEW_STOPPED:"审查要求停止，未发布报告。"});
 
 function cashflowInvestigationPanel(q){
  const panel=node("div",null,"cashflow-investigation");panel.hidden=true;
@@ -399,6 +466,13 @@ function renderReaderHistory(q){
  const heading=node("div",null,"reader-heading");
  const scope=["报告期 "+report.reading.latest_period_end,"数据保存于 "+stamp(report.observed_at),
   q.run.source_mode==="sample"?"样例数据":"",researchModelLabel(report.metadata?.model_mode)];
+ const trace=q.data.trace;
+ if(trace?.model_operations?.complete){
+  scope.push("已预留 "+trace.model_sends_reserved+" / "+trace.max_model_sends+" 次");
+  const uses=trace.steps.filter(step=>step.kind==="model").map(step=>step.usage?.total_tokens);
+  if(uses.length===trace.model_sends_reserved&&uses.length&&uses.every(n=>Number.isSafeInteger(n)&&n>=0))
+   scope.push(uses.reduce((a,b)=>a+b,0).toLocaleString()+" Token");
+ }
  heading.append(node("h2",(report.company?.name||q.run.code)+" · "+q.market+" · "+q.run.code),
   node("p",scope.filter(Boolean).join(" · "),"reading-scope"));
  const actions=node("div",null,"report-actions reader-tools");
@@ -428,7 +502,7 @@ function renderReaderHistory(q){
   panel.append(node("h3","运行记录"),runBadge(q.run),
    node("p","模型发送预留："+q.run.model_budget_used+" / "+(q.data?.trace?.max_model_sends||q.run.model_budget_limit||7)+" · 累计活动秒数："+(q.run.active_elapsed_us/1000000).toFixed(1)),
    node("p","报告质量："+researchQuality(report.quality)+" · 来源质量："+researchQuality(report.source_quality)+" · 分析质量："+researchQuality(report.analysis_quality)));
-  if(q.data.trace)panel.append(renderResearchTrace(q.data.trace));
+  if(q.data.trace)panel.append(researchUsage(q.data.trace),renderResearchTrace(q.data.trace));
   const cp=node("button","查看检查点","text-button");
   cp.addEventListener("click",async()=>{
    const auth=state.authVersion;

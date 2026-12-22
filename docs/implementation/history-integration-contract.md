@@ -1,5 +1,7 @@
 # 多市场历史接入：实施合同与阶段验收
 
+> 当前 SEC 公司资料的存储编码与解压限制、跨财年校验及实际样本见[第二优先级验收](market-source-reliability.md)。当前手动深度研究的预算、版本复用与返回字段见[第四优先级说明](deep-research-quality.md)。下文保留原接入设计。
+
 日期：2026-10-20。版本：review-1。状态：业务决策已确认，本文具体技术设计待用户最终确认；尚未修改产品源码或执行新部署。
 
 此前逐次确认与静态证据见[设计演进](history-integration-design.md)、[监测政策](history-integration-monitor-options.md)、[运行约束](history-integration-operations-options.md)。本文作为实施时的主设计；历史候选只用于记录演进。

@@ -16754,8 +16754,8 @@
         "attempt_id": "a_synthetic_preview",
         "model_step": "r_reviewer_1",
         "model_ref": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "input_hash": "791703aab027bdf0489e6317a14bad9a78dafdba3808cc08d945d1a76db832b4",
-        "context_ref": "8a35839753800b940d5eccdbc55a7b88aee4a4b0c61c492e59d206f2e525db86",
+        "input_hash": "c561f2cf251fe0c36d3a427e5ce39b8d14aa86416baa1abeb3adcacf85ee9128",
+        "context_ref": "f068c946c9226b3a3cb911f224ba2806014d92b670ec749f944fadb69f09a83c",
         "selection_hash": "24a6309591ec7da89c4065194984a0ed0724f84db54cda9bcb4ce0cd9c080202",
         "node_refs": {
           "planner": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
@@ -16777,20 +16777,24 @@
       "findings_hash": "ab475835b6c3b3905814a0624bde498cae2b101354b1032d2f154ec4a1e0d8ae",
       "items": [
         {
-          "relation_id": "rel_bd24d082b1ec154a6a7b",
-          "hypothesis": "数值组合或与经营节奏有关，需结合公告核实。",
+          "relation_id": "rel_70bdb0dc7f1b060755ab",
+          "hypothesis": "差额可能与回款时点有关，需核对现金流调节表中的经营性应收项目。",
           "statement_ids": [
-            "s_3",
-            "s_5",
-            "s_8",
-            "s_11",
-            "s_16",
-            "s_18",
-            "s_25",
-            "s_26"
+            "s_7",
+            "s_6"
           ],
-          "observation": "2026-06-30 · 一年内到期的非流动负债：0.57亿元人民币；2026-06-30 · 短期借款：unknown（来源字段为空）。不以缺失表示零；2026-06-30 · 总负债：469.54亿元人民币；2026-06-30 · 经营净现金流与合并净利润差额：246.57亿元人民币；2026-06-30 · 现金流利润覆盖率：1.536倍；2026-06-30 · 货币资金：535.19亿元人民币；2026-06-30 · 长期借款：unknown（来源字段为空）。不以缺失表示零；2026-06-30 · 毛利率：89.56%。",
-          "item_id": "i_e797628eadfe"
+          "observation": "截至2026-06-30的最近12个月，经营现金流净额为1190.94亿元人民币，合并净利润为843.57亿元人民币。前者减后者为347.37亿元人民币。这一差额使用滚动期间，核查累计差额须另看同期调节表。",
+          "item_id": "i_4dff4a1e8579"
+        },
+        {
+          "relation_id": "rel_4c83354b983dd7997727",
+          "hypothesis": "差额可能与非全资子公司的损益有关，需核对少数股东损益明细。",
+          "statement_ids": [
+            "s_6",
+            "s_20"
+          ],
+          "observation": "截至2026-06-30的最近12个月，合并净利润为843.57亿元人民币，归母净利润为814.34亿元人民币，前者减后者为29.23亿元人民币。核对少数股东损益时应使用同一期间。",
+          "item_id": "i_00f6241e6896"
         }
       ],
       "source": {
@@ -16798,9 +16802,9 @@
         "attempt_id": "a_synthetic_preview",
         "model_step": "r_interpreter_1",
         "model_ref": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "input_hash": "e423ff614f79d8b5e6358abd9cf1309256b7568cbea5137bf72536bd4f3b18aa",
-        "context_ref": "95cee6b5c378b9b0323ed07ef07033c1f0eb18ca9ff62ad184b100c5ecca76e4",
-        "selection_hash": "a5151e2991a3f723b12328b4f26bb9a8ec005a2b1c1f048a9f93ba758120fd2c",
+        "input_hash": "d4e6eb84e1df9c42b123efcc71c0b35944c16d7f0f7a1cfee85e2ab1983dbf13",
+        "context_ref": "1377a2ed2e0fcd538d479926fa385ebc862b4a1a28c30838050a5782ff64b363",
+        "selection_hash": "15f2f325c448c1477a3e46cb852258197665704b81b805751867983556f245a3",
         "node_refs": {
           "planner": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
           "analyst": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
@@ -16813,7 +16817,7 @@
   "metadata": {
     "run_id": "h-b28-controlled-CN",
     "workflow_version": "finrun-research-agent.2.8",
-    "prompt_version": "research-nodes.3.2",
+    "prompt_version": "research-nodes.3.3",
     "model_mode": "mock",
     "model": "controlled",
     "model_calls": 4,
@@ -23758,14 +23762,14 @@
   ],
   "versions": {
     "workflow": "finrun-research-agent.2.8",
-    "prompt": "research-nodes.3.2",
+    "prompt": "research-nodes.3.3",
     "tools": "research-tools.2.0",
     "effect_protocol": "research-effect.2.8",
     "compiler": "research-compiler.2.8",
     "metrics": "history-metrics.1.0",
     "nodes": {
       "planner": {
-        "prompt_version": "research-nodes.3.2",
+        "prompt_version": "research-nodes.3.3",
         "node": "planner",
         "repair": false,
         "prompt_hash": "1efaf30a76acfcd1a65e242fbbf3ef8e5cddd6690a30a8c036f62cbb51bc49ff",
@@ -23778,7 +23782,7 @@
         }
       },
       "analyst": {
-        "prompt_version": "research-nodes.3.2",
+        "prompt_version": "research-nodes.3.3",
         "node": "analyst",
         "repair": false,
         "prompt_hash": "5fe8a77c26f7a72e7851f01976d36b27ead5628213aa63b276f4fa38220069a4",
@@ -23791,7 +23795,7 @@
         }
       },
       "reviewer": {
-        "prompt_version": "research-nodes.3.2",
+        "prompt_version": "research-nodes.3.3",
         "node": "reviewer",
         "repair": false,
         "prompt_hash": "20465a1bf4817e61af2cf757bba2d241d1d60f0c6e714738b2baf3e86aeb30eb",
@@ -23804,13 +23808,13 @@
         }
       },
       "interpreter": {
-        "prompt_version": "research-nodes.3.2",
+        "prompt_version": "research-nodes.3.3",
         "node": "interpreter",
         "repair": false,
-        "prompt_hash": "5ca9515b5b102d43c14490961d7eb0672547206fef177f3436ba5c3d45a69fb3",
+        "prompt_hash": "31585154d05972938559b922c056b4dc95d43b977eccd65f278bf60e0970985c",
         "schema_hash": "ebf01168f280c69236b0ad532a44ca7977b714d1b61ac2047e9cec03b046ff22",
-        "effective_schema_hash": "c74c1fd96e03aebf309b5229f7037383c4b0be86638c0460f6870345828c68ad",
-        "schema_catalog_hash": "e85e219aa4e7c6ccedf3200b5248fbc29a3e22ceba479deb823c7c1db69268cc",
+        "effective_schema_hash": "599db5abb2559a37fd7b3be63837b2f99d504a9fc30c59997d3c988b037cfb61",
+        "schema_catalog_hash": "d722c6c1d716a1e74fa037e65c96fe7ab3840659803a549ea2804014d7eb9b8d",
         "schema_binding": {
           "snapshot_id": "h-b28-controlled-CN",
           "input_hash": "12e0d8216e79421e16392b5b1744ab659d8e8f0e2c99fad5c1395dddd5da18a4"
@@ -23821,7 +23825,7 @@
   "reading": {
     "schema_version": "research-reading.5.0",
     "policy_version": "reading-policy.5.0",
-    "source_report_hash": "1e6c15719802d6e4feb707a2f4eacdfa56e1e5fb9ceadc26b6e4c2c1d6ea4195",
+    "source_report_hash": "20223c0a6003a3abdbda2d3d2331738186d19e4dd4aa74cb3b7bf27cb77c2727",
     "snapshot_hash": "12e0d8216e79421e16392b5b1744ab659d8e8f0e2c99fad5c1395dddd5da18a4",
     "findings_hash": "ab475835b6c3b3905814a0624bde498cae2b101354b1032d2f154ec4a1e0d8ae",
     "latest_period_end": "2026-06-30",
@@ -29152,6 +29156,27 @@
               "claim_type": "context",
               "derivation": "position_series",
               "fact_ids": []
+            },
+            {
+              "claim_id": "claim_39",
+              "text": "截至2026-06-30的最近12个月，合并净利润为843.57亿元人民币，归母净利润为814.34亿元人民币，前者减后者为29.23亿元人民币。核对少数股东损益时应使用同一期间。",
+              "source_statement_ids": [
+                "s_20",
+                "s_6"
+              ],
+              "block_ids": [],
+              "location": "interpretation",
+              "evidence_anchors": [
+                "evidence-18",
+                "evidence-23"
+              ],
+              "claim_type": "interpretation",
+              "derivation": "interpreter_relation",
+              "fact_ids": [
+                "f_933199785a3c7c6ae8ce",
+                "f_fec6ffa33cc08b50f36c"
+              ],
+              "hypothesis": "差额可能与非全资子公司的损益有关，需核对少数股东损益明细。"
             }
           ],
           "chart_ids": [
@@ -29223,6 +29248,27 @@
               "claim_type": "context",
               "derivation": "position_series",
               "fact_ids": []
+            },
+            {
+              "claim_id": "claim_38",
+              "text": "截至2026-06-30的最近12个月，经营现金流净额为1190.94亿元人民币，合并净利润为843.57亿元人民币。前者减后者为347.37亿元人民币。这一差额使用滚动期间，核查累计差额须另看同期调节表。",
+              "source_statement_ids": [
+                "s_6",
+                "s_7"
+              ],
+              "block_ids": [],
+              "location": "interpretation",
+              "evidence_anchors": [
+                "evidence-18",
+                "evidence-21"
+              ],
+              "claim_type": "interpretation",
+              "derivation": "interpreter_relation",
+              "fact_ids": [
+                "f_074ae126788585c3404f",
+                "f_fec6ffa33cc08b50f36c"
+              ],
+              "hypothesis": "差额可能与回款时点有关，需核对现金流调节表中的经营性应收项目。"
             }
           ],
           "chart_ids": [
@@ -29285,7 +29331,7 @@
               ]
             },
             {
-              "claim_id": "claim_39",
+              "claim_id": "claim_40",
               "text": "截至2026-06-30，长期借款、短期借款均暂不能确认（来源字段为空），缺失不代表零。",
               "source_statement_ids": [
                 "s_25",
@@ -32896,45 +32942,48 @@
         },
         {
           "claim_id": "claim_38",
-          "text": "2026-06-30 · 一年内到期的非流动负债：0.57亿元人民币；2026-06-30 · 短期借款：unknown（来源字段为空）。不以缺失表示零；2026-06-30 · 总负债：469.54亿元人民币；2026-06-30 · 经营净现金流与合并净利润差额：246.57亿元人民币；2026-06-30 · 现金流利润覆盖率：1.536倍；2026-06-30 · 货币资金：535.19亿元人民币；2026-06-30 · 长期借款：unknown（来源字段为空）。不以缺失表示零；2026-06-30 · 毛利率：89.56%。",
+          "text": "截至2026-06-30的最近12个月，经营现金流净额为1190.94亿元人民币，合并净利润为843.57亿元人民币。前者减后者为347.37亿元人民币。这一差额使用滚动期间，核查累计差额须另看同期调节表。",
           "source_statement_ids": [
-            "s_11",
-            "s_16",
-            "s_18",
-            "s_25",
-            "s_26",
-            "s_3",
-            "s_5",
-            "s_8"
+            "s_6",
+            "s_7"
           ],
           "block_ids": [],
           "location": "interpretation",
           "evidence_anchors": [
-            "evidence-11",
-            "evidence-12",
-            "evidence-15",
-            "evidence-16",
-            "evidence-17",
-            "evidence-20",
-            "evidence-27",
-            "evidence-28"
+            "evidence-18",
+            "evidence-21"
           ],
           "claim_type": "interpretation",
           "derivation": "interpreter_relation",
           "fact_ids": [
-            "f_011c995cfd1ca30cb32e",
-            "f_0d722745b9a3f28315be",
-            "f_4469e9a77ca5115cb278",
-            "f_ac32db990e485a336379",
-            "f_b7562fcb9d1237935ebc",
-            "f_d272793d0975e1aa8da0",
-            "f_d2fc0dc9ec59f65d151c",
-            "f_d6c62e4107426b617931"
+            "f_074ae126788585c3404f",
+            "f_fec6ffa33cc08b50f36c"
           ],
-          "hypothesis": "数值组合或与经营节奏有关，需结合公告核实。"
+          "hypothesis": "差额可能与回款时点有关，需核对现金流调节表中的经营性应收项目。"
         },
         {
           "claim_id": "claim_39",
+          "text": "截至2026-06-30的最近12个月，合并净利润为843.57亿元人民币，归母净利润为814.34亿元人民币，前者减后者为29.23亿元人民币。核对少数股东损益时应使用同一期间。",
+          "source_statement_ids": [
+            "s_20",
+            "s_6"
+          ],
+          "block_ids": [],
+          "location": "interpretation",
+          "evidence_anchors": [
+            "evidence-18",
+            "evidence-23"
+          ],
+          "claim_type": "interpretation",
+          "derivation": "interpreter_relation",
+          "fact_ids": [
+            "f_933199785a3c7c6ae8ce",
+            "f_fec6ffa33cc08b50f36c"
+          ],
+          "hypothesis": "差额可能与非全资子公司的损益有关，需核对少数股东损益明细。"
+        },
+        {
+          "claim_id": "claim_40",
           "text": "截至2026-06-30，长期借款、短期借款均暂不能确认（来源字段为空），缺失不代表零。",
           "source_statement_ids": [
             "s_25",
@@ -32989,8 +33038,8 @@
         "block_2ff21c6dabde7c7c0f8b": "claim_24",
         "block_72e82e0ad5b2b7e1ef62": "claim_25",
         "block_42953d0f48403d3cdd95": "claim_26",
-        "block_bb74547cbf3ea5585ce3": "claim_39",
-        "block_b9e6d97dad14f49173cc": "claim_39"
+        "block_bb74547cbf3ea5585ce3": "claim_40",
+        "block_b9e6d97dad14f49173cc": "claim_40"
       },
       "report_info": "模拟模型报告，仅用于受控验证。来源为已保存的在线冻结财务字段。实际报告期：2026-06-30；来源观察日期：2026-10-20。",
       "notes": "事实、程序关系、模型选择与待核实假设分别标注。最近12个月、累计期间与报告日时点分别解释；历史位置只描述已保存观测，不是同业比较或预测。图表保留同源数据表，缺失不补零。",
@@ -33207,13 +33256,7 @@
           ]
         }
       ],
-      "omitted_claims": [
-        {
-          "claim_id": "claim_38",
-          "derivation": "interpreter_relation",
-          "reason": "restatement_only"
-        }
-      ]
+      "omitted_claims": []
     },
     "evidence_manifest": {
       "schema_version": "research-evidence-manifest.1",
@@ -33366,8 +33409,7 @@
           "source_status": "incomplete",
           "claim_ids": [
             "claim_12",
-            "claim_14",
-            "claim_38"
+            "claim_14"
           ]
         },
         {
@@ -33381,8 +33423,7 @@
           "source_status": "incomplete",
           "claim_ids": [
             "claim_12",
-            "claim_14",
-            "claim_38"
+            "claim_14"
           ]
         },
         {
@@ -33418,7 +33459,6 @@
           ],
           "source_status": "incomplete",
           "claim_ids": [
-            "claim_38",
             "claim_5"
           ]
         },
@@ -33431,8 +33471,7 @@
           ],
           "source_status": "not_applicable",
           "claim_ids": [
-            "claim_38",
-            "claim_39"
+            "claim_40"
           ]
         },
         {
@@ -33444,8 +33483,7 @@
           ],
           "source_status": "incomplete",
           "claim_ids": [
-            "claim_31",
-            "claim_38"
+            "claim_31"
           ]
         },
         {
@@ -33457,7 +33495,9 @@
           ],
           "source_status": "incomplete",
           "claim_ids": [
-            "claim_29"
+            "claim_29",
+            "claim_38",
+            "claim_39"
           ]
         },
         {
@@ -33482,8 +33522,7 @@
           ],
           "source_status": "incomplete",
           "claim_ids": [
-            "claim_31",
-            "claim_38"
+            "claim_31"
           ]
         },
         {
@@ -33497,6 +33536,7 @@
           "claim_ids": [
             "claim_22",
             "claim_26",
+            "claim_38",
             "claim_4"
           ]
         },
@@ -33523,7 +33563,8 @@
           ],
           "source_status": "incomplete",
           "claim_ids": [
-            "claim_29"
+            "claim_29",
+            "claim_39"
           ]
         },
         {
@@ -33577,8 +33618,7 @@
           ],
           "source_status": "not_applicable",
           "claim_ids": [
-            "claim_38",
-            "claim_39"
+            "claim_40"
           ]
         },
         {
@@ -33590,14 +33630,13 @@
           ],
           "source_status": "incomplete",
           "claim_ids": [
-            "claim_31",
-            "claim_38"
+            "claim_31"
           ]
         }
       ],
-      "manifest_hash": "885e67c5fa8eddd237fca90ec01c6c01be550c65c0ad12ea381f2e5aaf731937"
+      "manifest_hash": "47ec83f28f04803395c94d3bec518615cef5052d23afc2bf05058cfd7c33e589"
     },
-    "content_hash": "672413160f65e6f5afce7f16ac587f96a24a7ea7920741a38a1900e4920a523f"
+    "content_hash": "f911a2d9124cb0ba8e19334de56ac11c033c5e5cdea169bba4c04f3c574359af"
   },
-  "markdown_sha256": "378f136a63c7d2ce673859a0bf4bf00b494064088cf702ea1bf572f795fec17b"
+  "markdown_sha256": "1abefcfe935a1a32bdd377af2012761af6543751a69ed7f0c275bb7d35662c72"
 }

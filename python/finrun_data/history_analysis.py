@@ -12,14 +12,16 @@ import time
 
 from .errors import DataError
 from .history_cache import HistoryService, default_service, TTL_SECONDS
-from .history_model import CN_INDUSTRY_POLICY, CN_INDUSTRY_POLICY_V2, digest, json_bytes, validate_envelope
+from .sec_profile import profile_body
+from .history_model import CN_INDUSTRY_POLICY, CN_INDUSTRY_POLICY_V2, CN_INDUSTRY_POLICY_V3, digest, json_bytes, validate_envelope
 from .history_provider import replay
 from .sdk_acquire import acquire
 from .sources import _CompanyTypeParser, parse_source_json, utc_now
 
 POLICY = 'history-identity-fiscal.1'
 CN_METADATA_POLICIES = {CN_INDUSTRY_POLICY_V2: 'history-identity-fiscal.2',
-                        CN_INDUSTRY_POLICY: 'history-identity-fiscal.3'}
+                        CN_INDUSTRY_POLICY_V3: 'history-identity-fiscal.3',
+                        CN_INDUSTRY_POLICY: 'history-identity-fiscal.4'}
 REFERENCE_ROOT = Path(__file__).resolve().parents[2] / 'contracts/reference'
 
 
@@ -79,9 +81,13 @@ def classify_cn(template: str, industry: object, version: str = CN_INDUSTRY_POLI
     if template == '4':
         if leaf in catalog['nonfinancial']:
             return 'nonfinancial'
-        if version == CN_INDUSTRY_POLICY:
+        if version in (CN_INDUSTRY_POLICY_V3, CN_INDUSTRY_POLICY):
             extension = json.loads((REFERENCE_ROOT / 'cn-industry-policy-v3.json').read_bytes())
             if leaf in extension['nonfinancial_additions']:
+                return 'nonfinancial'
+        if version == CN_INDUSTRY_POLICY:
+            paths = json.loads((REFERENCE_ROOT / 'cn-industry-policy-v4.json').read_bytes())
+            if industry in paths['nonfinancial_paths']:
                 return 'nonfinancial'
     return 'unconfirmed'
 
@@ -136,7 +142,7 @@ def derive_metadata(envelope: dict, records: list[dict], observed_at: str) -> di
         if len(records) != 1 or records[0]['kind'] != 'sec_profile':
             raise DataError('HISTORY_IDENTITY_UNCONFIRMED', '缺少唯一SEC身份资料')
         record = records[0]
-        row = parse_source_json(base64.b64decode(record['body_base64']))
+        row = parse_source_json(profile_body(record))
         if str(row.get('cik', '')).zfill(10) != company['source_company_id'] or code not in row.get('tickers', []):
             raise DataError('DATA_IDENTITY_MISMATCH', 'SEC身份资料CIK/交易代码冲突')
         sic = row.get('sic')
@@ -161,6 +167,8 @@ def validate_analysis(value: dict) -> dict:
             raise ValueError('too many source responses')
         total = sum(r['bytes'] for r in value['history']['raw_responses'])
         for record in records:
+            if record.get('kind') != 'sec_profile' and ('body_encoding' in record or 'decoded_sha256' in record):
+                raise ValueError('unexpected metadata compression')
             raw = base64.b64decode(record['body_base64'], validate=True)
             total += len(raw)
             if len(raw) != record['bytes'] or __import__('hashlib').sha256(raw).hexdigest() != record['sha256']:

@@ -13,7 +13,7 @@ import time
 import httpx
 
 from .errors import DataError
-from .history_model import (CN_INDUSTRY_POLICY, CN_INDUSTRY_POLICY_V2, CURRENCIES, FETCH_COUNT, FIELD_MAP, empty_fields, fact,
+from .history_model import (CN_INDUSTRY_POLICY, CN_INDUSTRY_POLICY_V2, CN_INDUSTRY_POLICY_V3, CURRENCIES, FETCH_COUNT, FIELD_MAP, empty_fields, fact,
                             finish, iso_date, symbol, HK_MAPPING_VERSION, MAPPING_VERSION)
 from .sources import _Session, FINANCE_BASE, parse_source_json, utc_now
 from .normalization import TYPE_NAMES
@@ -156,16 +156,63 @@ def normalize_cn(company: dict, ends: list[str], responses: list[dict], context:
     company_data = {'market': 'CN', 'code': company['code'], 'exchange': company['exchange'], 'name': company['name'],
                    'source_company_id': company['org_id'], 'sector_template': company['company_type'], 'industry': company['industry']}
     industry_policy = company.get('industry_mapping_version')
-    if industry_policy in (CN_INDUSTRY_POLICY_V2, CN_INDUSTRY_POLICY):
+    if industry_policy in (CN_INDUSTRY_POLICY_V2, CN_INDUSTRY_POLICY_V3, CN_INDUSTRY_POLICY):
         company_data['industry_policy'] = industry_policy
     return finish(company_data,
                   periods, responses, context['observed_at'], context, len(responses))
+
+
+# DATE_TYPE_CODE expresses the cumulative stage within the issuer's fiscal year.
+HK_STAGES = {'003': (3, '一季报', '第一季度报告'), '002': (6, '中报', '中期报告'),
+             '004': (9, '三季报', '第三季度报告'), '001': (12, '年报', '年度报告')}
+
+
+def hk_fiscal_match(row: dict, meta: dict, end: str, standard_end: str) -> bool:
+    """Confirm an offset standard date using the original fiscal close and report list."""
+    stage = HK_STAGES.get(row.get('DATE_TYPE_CODE'))
+    if not stage or meta.get('REPORT_TYPE') not in stage[1:] or row.get('REPORT_TYPE') != meta['REPORT_TYPE']:
+        return False
+    if (not meta.get('ACCOUNT_STANDARD') or row.get('ACCOUNT_STANDARD') != meta['ACCOUNT_STANDARD']
+            or any(meta.get(k) != row.get(k) for k in ('SECUCODE', 'SECURITY_CODE', 'FISCAL_YEAR'))):
+        return False
+    try:
+        start = dt.date.fromisoformat(iso_date(meta.get('START_DATE')))
+        close = dt.date.fromisoformat(iso_date(row.get('ORIG_FISCAL_YEAR')))
+    except ValueError:
+        return False
+    if start.day != 1 or start.month == 1 or row.get('FISCAL_YEAR') not in (
+            f'{close.month}-{close.day}', close.strftime('%m-%d')):
+        return False
+    def last_day(first_month: int, months: int) -> dt.date:
+        years, month = divmod(first_month - 1 + months, 12)
+        return dt.date(start.year + years, month + 1, 1) - dt.timedelta(days=1)
+    return (last_day(start.month, 12) == close and last_day(start.month, stage[0]).isoformat() == end
+            and last_day(1, stage[0]).isoformat() == standard_end)
+
+
+def hk_report_list(responses: list[dict]) -> dict[str, dict | None]:
+    records = [r for r in responses if r['kind'] == 'report_dates']
+    if not records:
+        return {}
+    data = rows(parse_source_json(base64.b64decode(records[0]['body_base64'])), True)
+    if len(records) != 1 or len(data) != 1 or not isinstance(data[0].get('REPORT_LIST'), list):
+        raise DataError('DATA_VERSION_AMBIGUOUS', '港股报告期间来源不唯一')
+    result = {}
+    for item in data[0]['REPORT_LIST']:
+        end = iso_date(item.get('REPORT_DATE'))
+        result[end] = item if end not in result else None
+    return result
 
 
 def normalize_hk(code: str, metadata: list[dict], responses: list[dict], context: dict, *, mapping: str = HK_MAPPING_VERSION) -> dict:
     if mapping not in (MAPPING_VERSION, HK_MAPPING_VERSION):
         raise DataError('HISTORY_INTEGRITY_FAILED', '不支持的港股映射版本')
     by_end = {iso_date(r['REPORT_DATE']): r for r in metadata}
+    if len(by_end) != len(metadata):
+        raise DataError('DATA_VERSION_AMBIGUOUS', '港股报告期间列表不唯一')
+    originals = hk_report_list(responses)
+    if any(r['kind'] == 'report_dates' for r in responses) and any(originals.get(end) != meta for end, meta in by_end.items()):
+        raise DataError('DATA_PERIOD_MISMATCH', '港股报告期与原始期间列表冲突')
     tables = {kind: {} for kind in HK_TABLES}
     company_name, templates = None, set()
     for record in responses:
@@ -174,16 +221,21 @@ def normalize_hk(code: str, metadata: list[dict], responses: list[dict], context
             continue
         for entry in rows(parse_source_json(base64.b64decode(record['body_base64'])), True):
             items = entry.get('VALUE_LIST') if kind == 'cash_flow' else [entry]
-            if not isinstance(items, list):
+            if not isinstance(items, list) or not all(isinstance(item, dict) for item in items):
                 raise DataError('SOURCE_FORMAT_CHANGED', '港股现金流嵌套结构变化')
             end = iso_date(entry.get('REPORT_DATE'))
             for row in items:
                 if row.get('SECUCODE') != code + '.HK' or row.get('SECURITY_CODE') != code or end not in by_end:
                     raise DataError('DATA_IDENTITY_MISMATCH', '港股证券身份或期间不匹配')
-                if row.get('STD_REPORT_DATE') and iso_date(row['STD_REPORT_DATE']) != end:
+                if row.get('REPORT_DATE') and iso_date(row['REPORT_DATE']) != end:
                     raise DataError('DATA_PERIOD_MISMATCH', '港股嵌套科目报告期不一致')
+                standard_end = iso_date(row['STD_REPORT_DATE']) if row.get('STD_REPORT_DATE') else end
+                if standard_end != end and (not originals or not hk_fiscal_match(row, by_end[end], end, standard_end)):
+                    raise DataError('DATA_PERIOD_MISMATCH', '港股实际报告期、标准报告期与原始财年证据不一致')
                 currency = row.get('CURRENCY_CODE') or row.get('CURRENCY_ABBR')
-                if not isinstance(currency, str) or not re.fullmatch('[A-Z]{3}', currency) or CURRENCIES.get(by_end[end].get('CURRENCY'), by_end[end].get('CURRENCY')) != currency:
+                if (not isinstance(currency, str) or not re.fullmatch('[A-Z]{3}', currency)
+                        or (row.get('CURRENCY_ABBR') and row['CURRENCY_ABBR'] != currency)
+                        or CURRENCIES.get(by_end[end].get('CURRENCY'), by_end[end].get('CURRENCY')) != currency):
                     raise DataError('DATA_SCOPE_UNCONFIRMED', '港股原币与报告摘要币种冲突，不自动换汇')
                 company_name = row.get('SECURITY_NAME_ABBR')
                 templates.add(row.get('ORG_TYPE'))
@@ -204,7 +256,17 @@ def normalize_hk(code: str, metadata: list[dict], responses: list[dict], context
             if not matches:
                 continue
             row, record, currency = matches[0]
-            start = None if kind == 'balance_sheet' else iso_date(row.get('START_DATE'))
+            start = None
+            if kind != 'balance_sheet':
+                try:
+                    start = iso_date(row.get('START_DATE'))
+                    if start > end or (meta.get('START_DATE') and start != iso_date(meta['START_DATE'])):
+                        start = None
+                except ValueError:
+                    start = None
+                if not start:
+                    fields[name]['missing_reason'] = 'duration_start_unconfirmed'
+                    continue
             fields[name] = fact(row.get('AMOUNT'), reason=None, ref=record['sha256'], label=row.get('ITEM_NAME'),
                                 source_field=row.get('STD_ITEM_CODE'), currency=currency, start=start, end=end,
                                 basis='instant' if kind == 'balance_sheet' else 'duration')

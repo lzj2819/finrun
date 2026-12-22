@@ -13,6 +13,8 @@ type HistoryResearchSubmit struct {
 	Code       string `json:"code,omitempty"`
 	Refresh    bool   `json:"refresh,omitempty"`
 	QueryID    string `json:"query_id,omitempty"`
+	ModelLimit int    `json:"model_limit,omitempty"`
+	NewStudy   bool   `json:"new_study,omitempty"`
 }
 type HistoryResearchStore interface {
 	SubmitHistoryResearch(context.Context, string, HistoryResearchSubmit) (HistoryQuery, bool, error)
@@ -37,7 +39,7 @@ func (s *server) historyResearchSubmit(w http.ResponseWriter, r *http.Request, s
 		return
 	}
 	var in HistoryResearchSubmit
-	if decode(r, &in) != nil || !idPattern.MatchString(in.RequestKey) {
+	if decode(r, &in) != nil || !idPattern.MatchString(in.RequestKey) || (in.NewStudy && in.QueryID == "") || (in.ModelLimit != 0 && in.ModelLimit != 4 && in.ModelLimit != 5 && in.ModelLimit != 7) {
 		fail(w, 400, "invalid_input")
 		return
 	}

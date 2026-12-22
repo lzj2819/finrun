@@ -4,12 +4,10 @@ from __future__ import annotations
 import argparse
 import sys
 import asyncio
-from contextlib import contextmanager
 from datetime import datetime
-from errno import EACCES, EAGAIN, EDEADLK
+from filing_worker_control import FilingWorker, exclusive as exclusive_job
 from hashlib import sha256
 import json
-import os
 from pathlib import Path
 import re
 
@@ -25,26 +23,6 @@ FINGERPRINT = ('parent_snapshot_sha256', 'parent_report_sha256', 'analysis_sha25
 REQUEST_NAME = re.compile(r'^([a-f0-9]{64}-[a-f0-9]{64})[.]request[.]json$')
 PUBLICATION_TIME = re.compile(r'^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:[.][0-9]{1,9})?(?:Z|[+-][0-9]{2}:[0-9]{2})$')
 MAX_BATCH = 4
-
-
-@contextmanager
-def exclusive_job(path):
-    """Use an OS-backed lock released even if the host worker is interrupted."""
-    with path.open('a+b') as stream:
-        try:
-            if os.name == 'nt':
-                import msvcrt
-                stream.seek(0)
-                msvcrt.locking(stream.fileno(), msvcrt.LK_NBLCK, 1)
-            else:
-                import fcntl
-                fcntl.flock(stream.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except OSError as exc:
-            if exc.errno not in {EACCES, EAGAIN, EDEADLK}:
-                raise
-            yield False
-        else:
-            yield True
 
 
 def load_job(path, key):
@@ -130,11 +108,17 @@ async def process_job(request_path, cache_dir, output_dir, *, client=None):
 
 async def process_notes(request, cache_dir):
     key = request.name.split('.')[0]
-    if not HASH.fullmatch(key) or request.name != key + '.notes.request':
+    legacy = request.name == key + '.notes.request'
+    if not HASH.fullmatch(key) or not (legacy or request.name == key + '.notes-v2.request'):
         return None
     directory = request.parent
-    failed = directory / (key + '.notes.failed')
-    ready = directory / (key + '.disclosures-v1.json')
+    # Leave completed legacy jobs immutable. Only an explicit new request
+    # may refresh them. Pending old requests can finish with the new checker.
+    if legacy and any((directory / (key + suffix)).exists() for suffix in
+                      ('.disclosures-v1.json', '.notes.failed', '.notes-v2.request')):
+        return None
+    failed = directory / (key + '.notes-v2.failed')
+    ready = directory / (key + '.disclosures-v2.json')
     with exclusive_job(directory / (key + '.notes.lock')) as locked:
         if not locked or ready.exists() or failed.exists():
             return None
@@ -155,7 +139,7 @@ async def process_batch(queue_dir, cache_dir, output_dir):
     for request in queue_dir.iterdir():
         if count >= MAX_BATCH:
             break
-        if request.name.endswith('.notes.request'):
+        if request.name.endswith(('.notes.request', '.notes-v2.request')):
             try:
                 result = await process_notes(request, cache_dir)
                 if result is not None:
@@ -180,11 +164,19 @@ async def process_batch(queue_dir, cache_dir, output_dir):
 
 
 async def run(args):
-    while True:
+    if not args.watch:
         await process_batch(args.queue_dir, args.cache_dir, args.output_dir)
-        if not args.watch:
-            return
-        await asyncio.sleep(5)
+        return
+    import pymupdf  # Fail before signaling readiness if the parser is unavailable.
+    worker = FilingWorker(args.queue_dir, args.output_dir, args.cache_dir)
+    with worker.watch() as instance:
+        while not worker.stopping(instance):
+            await process_batch(args.queue_dir, args.cache_dir, args.output_dir)
+            worker.pulse(instance)
+            for _ in range(10):
+                if worker.stopping(instance):
+                    return
+                await asyncio.sleep(.5)
 
 
 def main():

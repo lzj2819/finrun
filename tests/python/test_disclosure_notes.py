@@ -109,7 +109,7 @@ class DisclosureTests(unittest.TestCase):
             with patch('finrun_data.cninfo_filing.fetch_pdf', side_effect=AssertionError('unexpected network')):
                 self.assertEqual(asyncio.run(queue.process_notes(request, cache)), {'status':'ready', 'items':3})
                 self.assertIsNone(asyncio.run(queue.process_notes(request, cache)))
-            result = json.loads((directory / (key + '.disclosures-v1.json')).read_bytes())
+            result = json.loads((directory / (key + '.disclosures-v2.json')).read_bytes())
             self.assertEqual([(i['topic'], i['page']) for i in result['items']],
                              [('revenue', 4), ('profit', 4), ('cash', 4)])
 

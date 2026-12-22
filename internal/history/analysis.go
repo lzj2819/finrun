@@ -17,6 +17,7 @@ import (
 const MetadataPolicy = "history-identity-fiscal.1"
 const CNMetadataPolicy = "history-identity-fiscal.2"
 const CNMetadataPolicyV3 = "history-identity-fiscal.3"
+const CNMetadataPolicyV4 = "history-identity-fiscal.4"
 
 func metadataPolicy(company Security) (string, error) {
 	if company.Market != "CN" {
@@ -29,6 +30,8 @@ func metadataPolicy(company Security) (string, error) {
 		return CNMetadataPolicy, nil
 	case "cn-industry-policy.3":
 		return CNMetadataPolicyV3, nil
+	case "cn-industry-policy.4":
+		return CNMetadataPolicyV4, nil
 	default:
 		return "", errors.New("unsupported CN industry policy")
 	}
@@ -86,7 +89,7 @@ func cnEligibility(e *Envelope) (string, error) {
 		if contains(catalog.Nonfinancial, leaf) {
 			return "nonfinancial", nil
 		}
-		if c.IndustryPolicy == "cn-industry-policy.3" {
+		if c.IndustryPolicy == "cn-industry-policy.3" || c.IndustryPolicy == "cn-industry-policy.4" {
 			var extension struct {
 				Additions []string `json:"nonfinancial_additions"`
 			}
@@ -94,6 +97,17 @@ func cnEligibility(e *Envelope) (string, error) {
 				return "", errors.New("invalid CN industry policy extension")
 			}
 			if contains(extension.Additions, leaf) {
+				return "nonfinancial", nil
+			}
+		}
+		if c.IndustryPolicy == "cn-industry-policy.4" {
+			var extension struct {
+				Paths []string `json:"nonfinancial_paths"`
+			}
+			if json.Unmarshal(reference.CNIndustryPolicyV4, &extension) != nil {
+				return "", errors.New("invalid CN industry paths")
+			}
+			if contains(extension.Paths, industry) {
 				return "nonfinancial", nil
 			}
 		}
@@ -245,7 +259,7 @@ func ValidateAnalysis(raw []byte) (*AnalysisEnvelope, error) {
 		return nil, err
 	}
 	if result.Version != "history-analysis-envelope.1.0" || result.Metadata.Version != "history-metadata.1.0" ||
-		!contains([]string{MetadataPolicy, CNMetadataPolicy, CNMetadataPolicyV3}, result.Metadata.Policy) {
+		!contains([]string{MetadataPolicy, CNMetadataPolicy, CNMetadataPolicyV3, CNMetadataPolicyV4}, result.Metadata.Policy) {
 		return nil, errors.New("unsupported history analysis contract")
 	}
 	result.History, err = Validate(result.HistoryRaw)
@@ -369,7 +383,7 @@ func (e *AnalysisEnvelope) verifyMetadata() error {
 			return errors.New("metadata profile source mismatch")
 		}
 		r := e.RawResponses[0]
-		obj, err := snapshot.DecodeObject(e.RawBodies[r.SHA256])
+		obj, err := profileObject(r, e.RawBodies[r.SHA256])
 		if err != nil {
 			return err
 		}

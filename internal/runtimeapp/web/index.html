@@ -34,8 +34,8 @@
         <section id="history-research-section" data-view="overview" aria-labelledby="history-study-heading">
           <div class="page-heading"><div><h2 id="history-study-heading">多市场财报研究</h2><p class="muted">选择证券，生成带有数值、期间和来源依据的财报点评。</p></div><button id="history-study-latest" type="button" class="text-button">研究上方证券的最新可用版本</button></div>
           <form id="primary-research-form" class="research-form research-create-form" hidden>
-            <div class="form-field"><label for="primary-market">市场</label><select id="primary-market"><option value="CN">沪深</option><option value="HK">港股</option><option value="US">美股</option></select></div>
-            <div class="form-field form-field-grow"><label for="primary-code">证券代码</label><input id="primary-code" maxlength="18" required placeholder="如 600519、00700、AAPL"></div>
+            <div class="form-field"><label for="primary-market">市场</label><select id="primary-market"><option value="ALL">全部市场</option><option value="CN">沪深</option><option value="HK">港股</option><option value="US">美股</option></select></div>
+            <div class="form-field form-field-grow"><label for="primary-code">公司名称或证券代码</label><input id="primary-code" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="company-matches" autocomplete="off" maxlength="80" required placeholder="如 茅台、腾讯、AAPL 或 GZMT"></div>
             <button id="primary-submit" type="submit" class="primary-button">开始研究</button>
           </form>
           <p class="muted">默认研究来源已收录的最新定期报告；金融或行业未确认企业仅展示数据。</p>

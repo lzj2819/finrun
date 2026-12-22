@@ -43,6 +43,7 @@ type Run struct {
 	Epoch              int64      `json:"epoch"`
 	ActiveElapsedUS    int64      `json:"active_elapsed_us"`
 	ModelBudgetUsed    int        `json:"model_budget_used"`
+	ModelBudgetLimit   int        `json:"model_budget_limit,omitempty"`
 	ReportRef          string     `json:"report_ref,omitempty"`
 	ReportQuality      string     `json:"report_quality,omitempty"`
 }

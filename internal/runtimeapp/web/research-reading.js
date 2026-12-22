@@ -242,6 +242,49 @@ function researchLimitations(report){
  if(missing.has("长期借款")||missing.has("短期借款"))impacts.push("无法完整比较长短期借款");
  return "未确认："+labels.join("、")+"。"+(impacts.length?impacts.join("，")+"。":"相关指标不能作为判断依据。");
 }
+function disclosurePanel(d){
+ const panel=node("section",null,"filing-notes");
+ const pdf=(n,label)=>{
+  const link=node("a",label+"第 "+n+" 页");
+  link.href=d.url+"#page="+n;link.target="_blank";link.rel="noopener noreferrer";
+  return link;
+ };
+ const current=d.schema==="finrun-disclosure.2";
+ panel.append(node("h3","同期公司披露 · "+d.period),
+  node("small","公告日期 "+d.disclosed.slice(0,10)+" · PDF 共 "+d.total+" 页 · 选取 "+d.pages.length+" 页"+
+    (current?" · 可检索 "+(d.read_pages?.length||0)+" 页":"")),
+  node("p",d.coverage,"reading-scope"));
+ for(const item of d.items){
+  const card=node("article",null,"filing-answer");
+  const source=node("small",item.section+" · ");
+  source.append(pdf(item.page,item.topic==="bridge"?"调节表 ":"原文 "));
+  const quote=node("blockquote",item.quote);
+  card.append(node("h4",item.label),source,
+   item.topic==="bridge"?readingDetails("核对调节表原文",[quote]):quote,node("p","程序核对 · "+item.note,"reading-scope"));
+  if(item.amount_page){
+   const row=node("blockquote",item.amount_quote);
+   card.append(readingDetails("核对金额与同比 · 第 "+item.amount_page+" 页",[
+    node("small","保留原表各列的文字顺序，核对时请以 PDF 的表头和单位为准。"),row,pdf(item.amount_page,"打开金额表 ")]));
+  }
+  panel.append(card);
+ }
+ if(d.gaps?.length){
+  const missing=node("div",null,"filing-gaps");
+  missing.append(node("h4","仍待核实"));
+  for(const gap of d.gaps){
+   const line=node("p");
+   line.append(node("strong",gap.label+"　"),gap.explanation);
+   if(gap.page)line.append(" ",pdf(gap.page,"见 "));
+   missing.append(line);
+  }
+  panel.append(missing);
+ }
+ const refs=[pdf(1,"打开公告 "),node("p","PDF SHA-256 "+d.pdf),node("p","选页 "+d.pages.join("、"))];
+ if(current)refs.push(node("p","可检索页 "+(d.read_pages?.join("、")||"无")));
+ panel.append(readingDetails("公告文件与选页",refs));
+ return panel;
+}
+
 function financialBriefView(brief,evidence,investigate){
  const section=node("section",null,"financial-brief");
  function proof(ids,label){
@@ -250,12 +293,61 @@ function financialBriefView(brief,evidence,investigate){
   button.addEventListener("click",()=>openEvidenceDrawer(ids,evidence,button,brief.Sources||[]));
   return button;
  }
+ const cmp=brief.Comparison;
+ if(cmp){
+  // New comparisons cite the bound statement plan, outside the reviewed claims.
+  evidence=new Map(evidence);
+  for(const s of brief.Sources||[]){
+   if(!s.Anchor.startsWith("same_stage_"))continue;
+   evidence.set(s.Anchor,{label:s.Label,period:s.Period,value:s.Value,raw_value:s.Raw,
+    raw_unit:"原币元",currency:s.Currency,source:s.Source,scope:"合并报表 · 程序复算"});
+  }
+  section.append(node("div",cmp.Stage+" · "+cmp.Current+" · "+cmp.Currency,"period-caption"));
+ }
  section.append(node("h2",brief.Title));
+ const more=node("div");
  for(const [i,f] of (brief.Findings||[]).entries()){
-  if(i)section.append(node("h3",f.Title));
+  const target=cmp&&i>=3?more:section;
+  if(i)target.append(node("h3",f.Title));
   const para=node("p",f.Text);
   para.append(" ",proof(f.Anchors,"查看依据"));
-  section.append(para);
+  target.append(para);
+ }
+ if(more.childElementCount){
+  const hidden=brief.Findings.slice(3);
+  section.append(readingDetails("展开其余 "+hidden.length+" 项变化与风险提示",[more]));
+ }
+ if(brief.Research){
+  const value=node("section",null,"deep-checks");
+  value.append(node("h3","深度研究补充核查"),node("p",brief.Research.Coverage,"reading-scope"));
+  for(const check of brief.Research.Checks){
+   const text=node("p",check.Text);
+   text.append(" ",proof(check.Anchors,"查看核查依据"));
+   value.append(node("h4",check.Title),text);
+   if(check.Hypothesis)value.append(node("p","模型假设（待核实）　"+check.Hypothesis,"research-hypothesis"));
+  }
+  section.append(value);
+ }
+ if(cmp){
+  const box=node("section",null,"period-compare");
+  box.append(node("h3","本期与上年同期"),node("p","本期 "+cmp.Current,"reading-scope"),node("p","上年同期 "+cmp.Prior,"reading-scope"));
+  const table=node("table",null,"brief-table compare-table"),head=node("thead"),labels=node("tr"),body=node("tbody");
+  for(const label of ["指标","上年同期","本期","变化"])labels.append(node("th",label));
+  head.append(labels);
+  for(const row of cmp.Rows){
+   const tr=node("tr"),cell=node("th");
+   cell.scope="row";cell.append(proof(row.Anchors,row.Label));
+   tr.append(cell,node("td",row.Prior),node("td",row.Current),node("td",row.Change));
+   body.append(tr);
+  }
+  table.append(head,body);box.append(table);
+  for(const limit of cmp.Limits||[])box.append(node("p",limit,"reading-scope"));
+  box.append(readingDetails("程序复算口径与限制",[
+   node("p","余额取报告日，其他金额从财年初累计。单季金额用同一财年相邻累计值相减。基期非正时不计算同比增速。"),
+   node("p","毛利为营业收入减营业成本。毛利率、合并净利率分别以毛利、合并净利润除以收入。收入影响按上期利润率计算，利润率影响按本期收入计算。两项按原值相加等于利润变动，展示值可能有舍入差异。"),
+   node("p","财务数字只能说明变动幅度。具体经营原因需另查公司原文。程序复算独立于模型评审结论。")
+  ]));
+  section.append(box);
  }
  if(investigate)section.append(investigate());
  for(const text of brief.Notices||[]){
@@ -271,22 +363,7 @@ function financialBriefView(brief,evidence,investigate){
   }
   section.append(para);
  }
- if(brief.Disclosures){
-  const d=brief.Disclosures,box=node("section",null,"filing-notes");
-  box.append(node("h3","同期公司披露 · "+d.period),
-   node("small","公告日期 "+d.disclosed.slice(0,10)+" · 选取 "+d.pages.length+" / "+d.total+" 页"),
-   node("p",d.coverage,"reading-scope"));
-  for(const item of d.items){
-   const link=node("a","PDF 第 "+item.page+" 页");
-   link.href=d.url+"#page="+item.page;link.target="_blank";link.rel="noopener noreferrer";
-   const source=node("small",item.section+" · ");source.append(link);
-   const quote=node("blockquote",item.quote);
-   box.append(node("h4",item.label),source,item.topic==="bridge"?readingDetails("核对调节表原文",[quote]):quote,
-    node("small","程序核对 · "+item.note));
-  }
-  box.append(readingDetails("文件与选页",[node("p","PDF SHA-256 "+d.pdf),node("p","选页 "+d.pages.join("、"))]));
-  section.append(box);
- }
+ if(brief.Disclosures)section.append(disclosurePanel(brief.Disclosures));
  if(brief.Trends?.length){
   const trends=node("section");
   for(const t of brief.Trends){

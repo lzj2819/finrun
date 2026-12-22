@@ -122,7 +122,7 @@ func walkSource(v any, parentEnd string, match func(map[string]any, string) bool
 	return false
 }
 
-func sourceMatches(c Security, name, table string, f Fact, record RawResponse, obj map[string]any, mapping string) bool {
+func sourceMatches(c Security, name, table string, f Fact, record RawResponse, obj map[string]any, mapping string, meta map[string]any, label, standard string) bool {
 	if c.Market == "CN" {
 		if record.Kind != table || *f.SourceField != cnFields[name] || *f.SourceLabel != cnFields[name] || *f.Currency != "CNY" {
 			return false
@@ -162,7 +162,7 @@ func sourceMatches(c Security, name, table string, f Fact, record RawResponse, o
 			if end != f.End || row["SECURITY_CODE"] != c.Code || row["SECUCODE"] != c.Code+".HK" || currency != *f.Currency || row["ITEM_NAME"] != *f.SourceLabel || row["STD_ITEM_CODE"] != *f.SourceField || !amountMatches(row["AMOUNT"], *f.Value) {
 				return false
 			}
-			return f.Basis == "instant" || datePrefix(row["START_DATE"]) == *f.Start
+			return hkPeriodMatches(row, meta, f, label, standard) && (f.Basis == "instant" || datePrefix(row["START_DATE"]) == *f.Start)
 		})
 	}
 	if c.Market != "US" || record.Kind != "companyfacts" || !strings.HasPrefix(*f.SourceField, "us-gaap:") {

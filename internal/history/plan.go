@@ -174,7 +174,10 @@ func BuildAnalysis(a *AnalysisEnvelope) (AnalysisInput, error) {
 	var usFacts map[string]any
 	for _, raw := range a.RawResponses {
 		if raw.Kind == "sec_profile" {
-			profile = decodeSource(a.RawBodies[raw.SHA256])
+			profile, err = profileObject(raw, a.RawBodies[raw.SHA256])
+			if err != nil {
+				return AnalysisInput{}, err
+			}
 		}
 	}
 	for _, raw := range e.RawResponses {
@@ -300,21 +303,20 @@ func hkPlan(pl FactPlan, p Period, f Fact, e *Envelope) FactPlan {
 	}
 	row := rows[0]
 	end := dateText(row["ORIG_FISCAL_YEAR"])
-	if end == "" || textValue(row["FISCAL_YEAR"]) != end[5:] || end < p.End {
+	stage, first, ok := hkFiscalPeriod(row, p.End, p.ReportType)
+	if !ok {
 		return pl
 	}
-	fyEnd := day(end)
-	start := fyEnd.AddDate(-1, 0, 0).AddDate(0, 0, 1).Format("2006-01-02")
-	stage := map[string]string{"001": "FY", "002": "H1", "003": "Q1", "004": "Q3"}[textValue(row["DATE_TYPE_CODE"])]
-	if stage == "" || (stage == "FY") != (end == p.End) {
-		return pl
+	start := first.Format("2006-01-02")
+	if std := dateText(row["STD_REPORT_DATE"]); std != "" && std != p.End {
+		for _, record := range e.RawResponses {
+			if record.Kind == "report_dates" {
+				pl.Proof = append(pl.Proof, record.SHA256)
+			}
+		}
 	}
-	labels := map[string][]string{"FY": {"年报", "年度报告"}, "H1": {"中报", "中期报告"}, "Q1": {"一季报", "第一季度报告"}, "Q3": {"三季报", "第三季度报告"}}
-	if !contains(labels[stage], p.ReportType) || textValue(row["REPORT_TYPE"]) != p.ReportType {
-		return pl
-	}
-	pl.FiscalYear = fyEnd.Year()
-	pl.Stage = stage
+	pl.FiscalYear = day(end).Year()
+	pl.Stage = stage.name
 	pl.FiscalStart = start
 	pl.FiscalEnd = end
 	pl.Calendar = "calendar:" + end[5:]

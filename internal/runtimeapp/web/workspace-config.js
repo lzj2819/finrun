@@ -1,6 +1,7 @@
 "use strict";
 // The server substitutes this non-secret capability flag for this deployment.
 const FINRUN_HISTORY_PRIMARY = false;
+const FINRUN_RESEARCH_MODE = "";
 
 function historyPageActive(page) {
   return historyState.active && (!FINRUN_HISTORY_PRIMARY ||

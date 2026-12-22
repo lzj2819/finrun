@@ -44,7 +44,11 @@ func (r *Runtime) dispatchHistoryAgent(x *activeAttempt, a taskstore.Attempt, ac
 		if err != nil {
 			return nil, err
 		}
-		return map[string]any{"snapshot_id": a.RunID, "snapshot_hash": current.Run.SnapshotRef, "snapshot": input}, nil
+		frozen := map[string]any{"snapshot_id": a.RunID, "snapshot_hash": current.Run.SnapshotRef, "snapshot": input}
+		if research28Run(current.Run) {
+			frozen["model_budget_limit"] = current.Run.ModelBudgetLimit
+		}
+		return frozen, nil
 	case "metrics":
 		expected, _ := agentHash(map[string]any{"snapshot_hash": a.Run.SnapshotRef})
 		if !only(obj) || p.StepID != "metrics" || p.InputHash != expected {

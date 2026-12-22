@@ -66,10 +66,16 @@ class MockModel:
                 {'question_id':q,'verdict':'accept','add_option_id':None} for q in questions]}
         elif version=='research-interpret-selection.2':
             # Era 3.2: choose a program-owned relation; no model numeric prose.
-            relations=data['interpretation_contract']['relation_order']
-            value={'schema_version':version,'items':[
-                {'relation_id':relations[0],
-                 'hypothesis':'数值组合或与经营节奏有关，需结合公告核实。'}]}
+            relations = data['interpretation_contract']['relations']
+            selected = [r for r in relations if r['kind'] in
+                        ('rolling_cash_gap', 'near_term_debt', 'profit_attribution')] or relations[:1]
+            hypotheses = {
+                'rolling_cash_gap': '差额可能与回款时点有关，需核对现金流调节表中的经营性应收项目。',
+                'near_term_debt': '部分资金可能受限，需核对货币资金附注及到期安排。',
+                'profit_attribution': '差额可能与非全资子公司的损益有关，需核对少数股东损益明细。',
+            }
+            value = {'schema_version': version, 'items': [
+                {'relation_id': r['relation_id'], 'hypothesis': hypotheses.get(r['kind'])} for r in selected]}
         else: raise AgentError('RESEARCH_NODE_SCHEMA')
         return {'model':self.model,'message':{'role':'assistant','content':canonical(value).decode('utf-8')},
                 'finish_reason':'stop','usage':None}

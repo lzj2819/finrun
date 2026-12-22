@@ -41,7 +41,7 @@ async function check(browser,width){
       if(failDetail)return route.fulfill({status:503,json:{error:"unavailable"}});
       const body=structuredClone(report);
       if(tamper&&!brief)body.reading.reader.headline="unverified";
-      return route.fulfill({json:{market,run,data:{report:body,brief:tamper&&brief?{...brief,Title:"unverified"}:brief}}});
+      return route.fulfill({json:{market,run,data:{report:body,trace:input.data?.trace,brief:tamper&&brief?{...brief,Title:"unverified"}:brief}}});
     }
     if(s==="/workspace-config.js")return route.fulfill({contentType:"text/javascript",
       body:fs.readFileSync(web+s,"utf8").replace("PRIMARY = false","PRIMARY = true")});
@@ -76,8 +76,44 @@ async function check(browser,width){
     await shot("brief");
     await view.locator(".brief-proof").first().click();
     await drawer.waitFor();
-    assert.equal(await drawer.locator(".evidence-card").count(),brief.Findings[0].Anchors.length);
+    assert.equal(await drawer.locator(".evidence-card").count(),(brief.Findings?.[0]??brief.Research?.Checks?.[0]??brief.Comparison?.Rows?.[0]??brief.Rows[0]).Anchors.length);
     await page.keyboard.press("Escape");
+    if(brief.Research){
+      const deep=view.locator(".deep-checks");
+      assert.ok((await deep.innerText()).includes(brief.Research.Coverage));
+      const proof=deep.locator(".brief-proof");
+      assert.equal(await proof.count(),brief.Research.Checks.length);
+      for(const [i,check] of brief.Research.Checks.entries()){
+        assert.ok((await deep.innerText()).includes(check.Text));
+        if(check.Hypothesis)assert.ok((await deep.innerText()).includes(check.Hypothesis));
+        await proof.nth(i).click();
+        await drawer.waitFor();
+        assert.equal(await drawer.locator(".evidence-card").count(),check.Anchors.length);
+        await page.keyboard.press("Escape");
+      }
+      await deep.scrollIntoViewIfNeeded();
+      await shot("checks");
+      if(input.data?.trace){
+        await button("报告详情").click();
+        const usage=page.locator(".research-usage");
+        await usage.waitFor();
+        const t=input.data.trace;
+        assert.ok((await usage.innerText()).includes(t.model_sends_reserved+" / "+t.max_model_sends));
+        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+        await shot("usage");
+        await button("返回阅读报告").click();
+        await view.waitFor();
+      }
+    }
+    if(brief.Comparison){
+      const table=view.locator(".compare-table");
+      assert.equal(await table.locator("tbody tr").count(),brief.Comparison.Rows.length);
+      await table.locator(".brief-proof").first().click();
+      await drawer.waitFor();
+      assert.equal(await drawer.locator(".evidence-card").count(),brief.Comparison.Rows[0].Anchors.length);
+      assert.ok((await drawer.innerText()).includes("SHA-256"));
+      await page.keyboard.press("Escape");
+    }
     if(brief.Notices?.some(n=>n.startsWith("R-01"))){
       await view.getByText("核对期间").first().click();
       await drawer.getByText(/原始比例/).waitFor();
@@ -92,10 +128,13 @@ async function check(browser,width){
     if(fs.existsSync(html)){
       await page.setContent(fs.readFileSync(html,"utf8"));
       assert.equal(await page.locator("h1").innerText(),brief.Title);
-      for(const f of brief.Findings)assert.ok((await page.locator("main").innerText()).includes(f.Text));
-      await page.locator("summary").click();
+      for(const f of [...(brief.Findings||[]),...(brief.Research?.Checks||[])])assert.ok((await page.locator("main").innerText()).includes(f.Text));
+      await page.locator("summary").filter({hasText:"复核依据"}).click();
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-      await page.locator("table").scrollIntoViewIfNeeded();
+      assert.equal(await page.locator("table.comparison tbody tr").count(),brief.Comparison?.Rows.length ?? 0);
+      const metricsTable=page.locator("table:not(.comparison)");
+      assert.equal(await metricsTable.locator("tbody tr").count(),brief.Rows.length);
+      await metricsTable.scrollIntoViewIfNeeded();
       await shot("offline");
     }
     assert.deepEqual(errors,[]);

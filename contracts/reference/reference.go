@@ -15,3 +15,6 @@ var CNIndustryPolicy []byte
 
 //go:embed cn-industry-policy-v3.json
 var CNIndustryPolicyV3 []byte
+
+//go:embed cn-industry-policy-v4.json
+var CNIndustryPolicyV4 []byte

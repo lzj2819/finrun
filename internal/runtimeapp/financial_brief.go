@@ -14,6 +14,12 @@ import (
 // A read-only projection of a released reading5. It never enters the research
 // claims, changes the published digest, or substitutes for a missing review.
 type financialBrief struct {
+	Research *researchValue `json:"Research,omitempty"`
+	// Preserve coverage and rolling context when a two-period gap replaces
+	// the single-period finding. Only the merged finding is published.
+	cashGap                                                 briefFact
+	cashDetail                                              string
+	Comparison                                              *briefComparison `json:"Comparison,omitempty"`
 	Trends                                                  []briefTrend     `json:"Trends,omitempty"`
 	Disclosures                                             *disclosureNotes `json:"Disclosures,omitempty"`
 	Version, SourceHash, Title, Company, Period, Provenance string
@@ -38,6 +44,12 @@ type briefFact struct {
 	number *big.Rat
 }
 
+const (
+	checkCash   = "利润为何未转化为经营现金流？先查现金流量表补充资料中的应收、存货和应付变动。公司对同比变化的解释未必能解释同期差额。"
+	checkMargin = "本次未确认毛利率。要判断成本是否影响利润，请核对同期营业成本及分部披露。"
+	checkSpread = "收入与利润变化为何不同？对照同期费用、投资收益和减值明细，区分经营与非经营项目。"
+)
+
 var invalidBrief = errors.New("unverified financial brief")
 var briefDecimal = regexp.MustCompile("^-?[0-9]{1,100}([.][0-9]{1,100})?$")
 
@@ -52,6 +64,12 @@ func briefObject(v any) map[string]any { m, _ := v.(map[string]any); return m }
 func briefArray(v any) []any           { a, _ := v.([]any); return a }
 
 func buildFinancialBrief(raw []byte) (*financialBrief, error) {
+	return buildResearchBrief(raw, nil)
+}
+
+// Supplement the read-only summary from the same frozen plan as the parent.
+// The approved claims, coverage map and published reader remain immutable.
+func buildResearchBrief(raw []byte, plan *history.AnalysisInput) (*financialBrief, error) {
 	doc, err := snapshot.DecodeObject(raw)
 	if err != nil {
 		return nil, err
@@ -165,6 +183,18 @@ func buildFinancialBrief(raw []byte) (*financialBrief, error) {
 	if len(used) != 0 {
 		return nil, invalidBrief
 	}
+	if str(briefObject(doc["metadata"]), "prompt_version") == research28Prompt {
+		b.highlightResearch(r, research, accepted, current)
+	}
+	if plan != nil {
+		c := plan.Company
+		if plan.HistoryHash == "" || plan.HistoryHash != str(doc, "history_input_hash") ||
+			c.Code != str(company, "code") || c.Market != str(company, "market") || c.Exchange != str(company, "exchange") ||
+			c.SourceID != str(company, "source_company_id") || len(plan.DisplayPeriods) == 0 || plan.DisplayPeriods[0] != b.Period {
+			return nil, invalidBrief
+		}
+		b.comparePeriods(*plan)
+	}
 	return sealBrief(b)
 }
 func sealBrief(b *financialBrief) (*financialBrief, error) {
@@ -235,7 +265,10 @@ func (b *financialBrief) compose(m map[string]briefFact, charts, rules []any, me
 		b.Notices = append(b.Notices, "R-03 · 累计合并净利润为正，经营现金流为负。差额未核实。")
 	}
 	rev, profit, cash := m["revenue_ttm_yoy"], m["parent_net_profit_ttm_yoy"], m["operating_cash_flow_ttm_yoy"]
-	if rev.number != nil && profit.number != nil && rev.Currency != "" && rev.Currency == profit.Currency {
+	// A sign change is not a useful comparison of growth speeds.
+	comparableGrowth := rev.number != nil && profit.number != nil && rev.Currency != "" && rev.Currency == profit.Currency &&
+		profit.number.Cmp(big.NewRat(-1, 1)) > 0 && rev.number.Cmp(big.NewRat(-1, 1)) > 0
+	if comparableGrowth {
 		title := "收入与归母净利润同比增速相同"
 		switch profit.number.Cmp(rev.number) {
 		case 1:
@@ -256,7 +289,7 @@ func (b *financialBrief) compose(m map[string]briefFact, charts, rules []any, me
 			text += "两者相差 " + briefSpread(profit, rev) + "。"
 		}
 		ids := []string{rev.Anchor, profit.Anchor}
-		if cash.number != nil && cash.Currency == profit.Currency && cash.number.Cmp(profit.number) != 0 {
+		if cash.number != nil && cash.number.Cmp(big.NewRat(-1, 1)) > 0 && cash.Currency == profit.Currency && cash.number.Cmp(profit.number) != 0 {
 			direction := "高于"
 			if cash.number.Cmp(profit.number) < 0 {
 				direction = "低于"
@@ -282,12 +315,12 @@ func (b *financialBrief) compose(m map[string]briefFact, charts, rules []any, me
 		b.Title = "可比数据不足，先核对可用指标"
 	}
 	if signal["R-03"] {
-		b.Questions = append([]string{"利润为何未转化为经营现金流？先查现金流量表补充资料中的应收、存货和应付变动。公司对同比变化的解释未必能解释同期差额。"}, b.Questions...)
+		b.Questions = append([]string{checkCash}, b.Questions...)
 	}
 	if m["gross_margin"].number == nil {
-		b.Questions = append(b.Questions, "本次未确认毛利率。要判断成本是否影响利润，请核对同期营业成本及分部披露。")
-	} else if rev.number != nil && profit.number != nil && rev.Currency == profit.Currency && rev.number.Cmp(profit.number) != 0 {
-		b.Questions = append(b.Questions, "收入与利润变化为何不同？对照同期费用、投资收益和减值明细，区分经营与非经营项目。")
+		b.Questions = append(b.Questions, checkMargin)
+	} else if comparableGrowth && rev.number.Cmp(profit.number) != 0 {
+		b.Questions = append(b.Questions, checkSpread)
 	}
 	if m["monetary_funds"].number == nil || m["noncurrent_liabilities_due_one_year"].number == nil {
 		b.Questions = append(b.Questions, "可用资金或到期债务信息不全，暂不能判断现金能否覆盖近期偿债需求。")
@@ -300,6 +333,14 @@ func (b *financialBrief) compose(m map[string]briefFact, charts, rules []any, me
 		row := briefRow{"最近 12 个月", pair[1], f.Value, "无法确认", []string{f.Anchor}}
 		if y.Anchor != "" && (y.number == nil || y.Currency == f.Currency) {
 			row.Change = y.Value
+			if y.number != nil && y.number.Cmp(big.NewRat(-1, 1)) < 0 && f.number != nil && f.number.Sign() < 0 {
+				switch pair[0] {
+				case "parent_net_profit_ttm", "net_profit_ttm":
+					row.Change = "由盈转亏"
+				case "operating_cash_flow_ttm":
+					row.Change = "转为净流出"
+				}
+			}
 			row.Anchors = append(row.Anchors, y.Anchor)
 		}
 		b.Rows = append(b.Rows, row)
@@ -353,14 +394,15 @@ func (b *financialBrief) cashflow(m map[string]briefFact, charts []any, triggere
 		b.Sources = append(b.Sources, briefSource{gap.Anchor, str(chart, "label"), gap.Period, str(a, "text") + " / " + str(p, "text"), str(a, "raw_decimal") + " / " + str(p, "raw_decimal"), "原币元，经营现金流 / 合并净利润", gap.Currency, str(chart, "chart_id")})
 		ttm := m["operating_cash_flow_ttm"]
 		if ttm.number != nil && ttm.Currency == gap.Currency && ttm.number.Sign()*x.Sign() < 0 {
-			text += "最近 12 个月经营现金流净额为 " + ttm.Value + "。滚动期还包括上财年末的一段时间，因此两种口径的方向可以相反。"
+			b.cashDetail = "最近 12 个月经营现金流净额为 " + ttm.Value + "。滚动期还包括上财年末的一段时间，因此两种口径的方向可以相反。"
 			ids = append(ids, ttm.Anchor)
 		}
 		break
 	}
 	if positiveProfit && coverage.number != nil && coverage.number.Sign() > 0 && coverage.Period == gap.Period && coverage.Currency == gap.Currency {
-		text += "同期现金流利润覆盖率为 " + coverage.Value + "。"
+		b.cashDetail += "同期现金流利润覆盖率为 " + coverage.Value + "。"
 		ids = append(ids, coverage.Anchor)
 	}
-	b.Findings = append(b.Findings, briefFinding{title, text, ids})
+	b.cashGap = gap
+	b.Findings = append(b.Findings, briefFinding{title, text + b.cashDetail, ids})
 }

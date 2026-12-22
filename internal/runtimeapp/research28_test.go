@@ -94,7 +94,7 @@ func TestResearch28ReportCannotUseOldSchemaOrOldPrompt(t *testing.T) {
 }
 
 func TestResearch28ReportUsesFrozenPromptPin(t *testing.T) {
-	for _, pin := range []string{"research-nodes.3.1", research28Prompt} {
+	for _, pin := range []string{"research-nodes.3.1", "research-nodes.3.2", research28Prompt} {
 		run := taskstore.Run{ID: "controlled", InputContract: taskstore.HistoryContract, PipelineKind: "history_research", SnapshotRef: strings.Repeat("a", 64), VersionPins: taskstore.VersionPins{WorkflowVersion: research28Workflow, PromptVersion: pin}}
 		body := map[string]any{"schema_version": "history-report.2.8", "input_hash": run.SnapshotRef, "metadata": map[string]any{"run_id": run.ID, "workflow_version": research28Workflow, "prompt_version": pin}}
 		if !boundResearchReport(body, run) {

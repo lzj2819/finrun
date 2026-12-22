@@ -1,0 +1,11 @@
+{
+  "version": "cn-industry-policy.4",
+  "extends": "cn-industry-policy.3",
+  "nonfinancial_paths": [
+    "交运设备-轨道交通设备-轨道交通设备",
+    "医药生物-化学制药-化学制剂",
+    "公用事业-电力-水电",
+    "食品饮料-食品-乳制品",
+    "食品饮料-饮料-啤酒"
+  ]
+}

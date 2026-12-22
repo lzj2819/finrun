@@ -1,4 +1,4 @@
-"""Versioned three-send graph with deterministic report layout. Go remains the authority for every effect."""
+"""Versioned four-role graph with deterministic report layout. Go remains the authority for every effect."""
 from __future__ import annotations
 
 import re
@@ -38,6 +38,7 @@ class ResearchState(TypedDict, total=False):
     supplemental_refs: dict
     model_refs: list[str]
     model_calls: int
+    model_budget_limit: int
     attempts: dict
     repairs_used: int
     pending_model_step: str | None
@@ -147,7 +148,10 @@ async def effect(state, runtime: Runtime[AttemptContext]):
         session = ResearchToolSession.from_snapshot(frozen['snapshot'], snapshot_id=frozen['snapshot_id'], input_hash=frozen['snapshot_hash'])
         if session.context.binding.snapshot_id != state['run_id']:
             raise AgentError('RESEARCH_SNAPSHOT_ID')
-        return {'phase': 'metrics', 'snapshot_id': frozen['snapshot_id'], 'snapshot_hash': frozen['snapshot_hash'], 'snapshot': frozen['snapshot']}
+        limit = frozen.get('model_budget_limit', 7)
+        if type(limit) is not int or limit not in (4, 5, 7):
+            raise AgentError('RESEARCH_TOTAL_SEND_LIMIT')
+        return {'phase': 'metrics', 'model_budget_limit': limit, 'snapshot_id': frozen['snapshot_id'], 'snapshot_hash': frozen['snapshot_hash'], 'snapshot': frozen['snapshot']}
     if phase == 'metrics':
         computed = await ctx.action('metrics', {}, step, hashed)
         return {'phase': 'planner', 'metrics_ref': computed['metrics_ref'], 'basics': computed['result']}
@@ -174,7 +178,8 @@ async def effect(state, runtime: Runtime[AttemptContext]):
             raise AgentError('RESEARCH_PROPOSE_REJECTED')
         return {'phase': 'done', 'report_ref': reply['report_ref'], 'markdown_ref': reply['markdown_ref']}
     if not state.get('pending_model_step'):
-        if state['model_calls'] >= 7:
+        # Keep enough sends for all remaining mandatory roles, including review.
+        if state['model_calls'] + len(ROLES) - ROLES.index(phase) > state.get('model_budget_limit', 7):
             raise AgentError('RESEARCH_TOTAL_SEND_LIMIT')
         _, ref = await bound_model(state, ctx, step, hashed, payload)
         # Measurement for the request-budget question: bytes per send, no bodies.
@@ -195,8 +200,14 @@ async def effect(state, runtime: Runtime[AttemptContext]):
             raise AgentError('RESEARCH_NODE_ATTEMPT_LIMIT')
         if state['repairs_used'] >= 3:
             raise AgentError('RESEARCH_REPAIR_EXHAUSTED')
-        if 7-state['model_calls'] < remaining_required:
+        if state.get('model_budget_limit', 7) - state['model_calls'] < remaining_required:
             raise AgentError('RESEARCH_TOTAL_SEND_LIMIT')
+        previous = state.get('correction_feedback') or {}
+        current = result.get('repair_feedback') or {}
+        if (state.get('correction_code') == result.get('error_code') and
+                previous.get('report_ref') and previous['report_ref'] == current.get('report_ref') and
+                state.get('correction_context') == result.get('repair_context')):
+            raise AgentError('RESEARCH_REPAIR_EXHAUSTED')
         rejections = {**state.get('reviewer_rejections', {})}
         if phase == 'reviewer':
             code = result.get('error_code') if result.get('error_code') in SAFE_REPAIR_CODES else 'RESEARCH_NODE_REJECTED'
@@ -226,7 +237,7 @@ async def effect(state, runtime: Runtime[AttemptContext]):
         if checked.status == 'stop':
             raise AgentError('RESEARCH_REVIEW_STOPPED')
         if checked.status == 'revise':
-            if state['repairs_used'] + 2 > 3 or state['revision'] or 6 - state['model_calls'] < 2:
+            if state['repairs_used'] + 2 > 3 or state['revision'] or state.get('model_budget_limit', 7) - state['model_calls'] < 3:
                 raise AgentError('RESEARCH_CORRECTION_EXHAUSTED')
             updates.update(phase='analyst', repairs_used=state['repairs_used'] + 2, correction_code='RESEARCH_REVIEW_REVISION',
                            revision={'analyst': docs['analyst'], 'reviewer': checked.model_dump(mode='json')},
@@ -332,7 +343,7 @@ async def run_workflow(graph, context, run_id):
             pending = [item for task in saved.tasks for item in task.interrupts]
             next_input = None
             if pending or saved.next != ('gate',):
-                step, hashed, _ = plan(saved.values, context.model.model)
+                step, hashed, _ = plan(saved.values, phase_model(context, saved.values).model)
                 if pending and (len(pending) != 1 or pending[0].value != {'step_id': step, 'input_hash': hashed}):
                     raise AgentError('CHECKPOINT_GATE_MISMATCH')
                 try:
@@ -343,7 +354,7 @@ async def run_workflow(graph, context, run_id):
                     safe = summarize_checkpoint(confirmed, run_id)
                     if (not safe['compatible'] or safe['resume_kind'] not in ('interrupt', 'pending_effect')
                             or safe['checkpoint_id'] != summary['checkpoint_id']
-                            or plan(confirmed.values, context.model.model)[:2] != (step, hashed)):
+                            or plan(confirmed.values, phase_model(context, confirmed.values).model)[:2] != (step, hashed)):
                         raise AgentError('PAUSE_BOUNDARY_NOT_CONFIRMED') from None
                     raise WorkflowPaused(safe) from None
                 if pending:

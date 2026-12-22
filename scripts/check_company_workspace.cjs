@@ -57,6 +57,7 @@ async function check(browser,width){
       if(s==="/v1/history/queries")return send({query:{run:{id:"query"}}});
       errors.push("unexpected write "+s);return route.abort();
     }
+    if(s==="/companies.json")return send({[market]:{updated:Math.floor(Date.now()/1000),rows:[[code,name,""]]}});
     if(s==="/v1/me")return send({user_id:"controlled"});
     if(s==="/v1/storage")return send({quota_used_ratio:0});
     if(s==="/v1/runs")return send({runs:[{market,run,summary}]});
@@ -96,12 +97,40 @@ async function check(browser,width){
     console.log(JSON.stringify({width,offlineClickToBriefMs:Date.now()-start}));
     assert.ok((await section.innerText()).includes(quick.Title));
     assert.equal(await page.locator('#history-detail a[href*="/export?format=brief"]').count(),2);
+    if(quick.Comparison){
+      const rows=section.locator(".compare-table tbody tr");
+      assert.equal(await rows.count(),quick.Comparison.Rows.length);
+      for(const [i,row] of quick.Comparison.Rows.entries()){
+        const cells=await rows.nth(i).locator("td").allTextContents();
+        assert.deepEqual(cells,[row.Prior,row.Current,row.Change]);
+      }
+      await rows.first().locator("button").click();
+      const drawer=page.locator("#evidence-drawer");
+      await drawer.waitFor();
+      assert.equal(await drawer.locator(".evidence-card").count(),quick.Comparison.Rows[0].Anchors.length);
+      await page.keyboard.press("Escape");
+    }
     if(quick.Disclosures){
       await btn("查阅同期公告（不调用模型）").click();
       await section.locator(".filing-notes").waitFor();
       const notes=section.locator(".filing-notes");
-      assert.equal(await notes.locator("blockquote").count(),quick.Disclosures.items.length);
-      assert.equal(await notes.locator("a").first().getAttribute("href"),quick.Disclosures.url+"#page=4");
+      assert.equal(await notes.locator(".filing-answer").count(),quick.Disclosures.items.length);
+      assert.ok((await notes.innerText()).includes(quick.Disclosures.coverage));
+      for(const [i,item] of quick.Disclosures.items.entries()){
+        const card=notes.locator(".filing-answer").nth(i);
+        assert.equal(await card.locator("a").first().getAttribute("href"),quick.Disclosures.url+"#page="+item.page);
+        assert.equal(await card.locator("blockquote").first().textContent(),item.quote);
+        if(item.amount_page){
+          const toggle=card.locator("summary").filter({hasText:"核对金额与同比"});
+          await toggle.click();
+          assert.equal(await card.locator("blockquote").last().textContent(),item.amount_quote);
+          assert.equal(await card.locator("a").last().getAttribute("href"),quick.Disclosures.url+"#page="+item.amount_page);
+          await fits();await toggle.click();
+        }
+      }
+      for(const gap of quick.Disclosures.gaps||[]){
+        assert.ok((await notes.locator(".filing-gaps").innerText()).includes(gap.explanation));
+      }
       await fits();await shot("quick");
       await notes.scrollIntoViewIfNeeded();await shot("notes");
     }else{await fits();await shot("quick");}

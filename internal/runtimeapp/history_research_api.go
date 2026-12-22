@@ -30,7 +30,13 @@ func (s controlStore) SubmitHistoryResearch(ctx context.Context, owner string, i
 	if !ready {
 		return taskapi.HistoryQuery{}, false, taskapi.ErrRecoveryNotReady
 	}
-	request := taskstore.HistoryRequest{Market: in.Market, Code: in.Code, Refresh: in.Refresh, QueryID: in.QueryID}
+	request := taskstore.HistoryRequest{Market: in.Market, Code: in.Code, Refresh: in.Refresh, QueryID: in.QueryID, ModelLimit: in.ModelLimit, NewStudy: in.NewStudy}
+	if s.runtime.cfg.ResearchV28Enabled && !s.runtime.cfg.HistoryLiveValidation {
+		pins := s.runtime.versionsForRun(taskstore.Run{InputContract: taskstore.HistoryContract, PipelineKind: "history_research"})
+		request.ReusePins = &pins
+	} else if in.ModelLimit != 0 || in.NewStudy {
+		return taskapi.HistoryQuery{}, false, taskapi.ErrInvalidInput
+	}
 	if in.QueryID != "" {
 		run, err := s.historyRun(ctx, owner, in.QueryID)
 		if err != nil {
@@ -183,7 +189,7 @@ func (s controlStore) GetHistoryResearch(ctx context.Context, owner, id string) 
 				data["followable"] = inputErr == nil && researchRun(run) && canFollowReport(run, in, plan, doc)
 			}
 		}
-		if brief, err := buildFinancialBrief(report.Data); err == nil {
+		if brief, err := buildResearchBrief(report.Data, &plan); err == nil {
 			s.runtime.addDisclosures(run, brief)
 			data["brief"] = brief
 		}
@@ -300,7 +306,12 @@ func (s controlStore) HistoryResearchReport(ctx context.Context, owner, id, form
 		if err != nil || !boundResearchReport(parent, run) {
 			return taskapi.Artifact{}, taskapi.ErrInvalidInput
 		}
-		b, err := buildFinancialBrief(raw)
+		frozen, loadErr := s.runtime.load(ctx, taskstore.Attempt{Run: run, RunID: run.ID}, run.SnapshotRef)
+		var plan history.AnalysisInput
+		if loadErr != nil || snapshot.Digest(frozen) != run.SnapshotRef || json.Unmarshal(frozen, &plan) != nil {
+			return taskapi.Artifact{}, taskapi.ErrInvalidInput
+		}
+		b, err := buildResearchBrief(raw, &plan)
 		if err != nil {
 			return taskapi.Artifact{}, taskapi.ErrInvalidInput
 		}

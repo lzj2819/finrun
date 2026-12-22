@@ -12,6 +12,7 @@ from .cninfo_filing import (
     read_file, select_filing_pages, verify_pdf,
 )
 from .sec_documents import MAX_DOCUMENT
+from .disclosure_checks import verified_changes, frozen_value
 
 TOPICS = {
     'revenue': '营业收入',
@@ -139,34 +140,43 @@ def quarterly_cash_note(selected, period, fact):
     return matches[0] if len(matches) == 1 else None
 
 
-def inspect_filing(path, digest, filing, fields=None):
+def inspect_filing(path, digest, filing, fields=None, previous=None):
     import pymupdf
     raw = read_file(path, MAX_DOCUMENT)
     if sha256(raw).hexdigest() != digest:
         raise FilingPreparationError('filing_pdf_hash_mismatch')
     count = verify_pdf(raw, filing)
-    notes = {}
+    bridges = []
     with pymupdf.open(stream=raw, filetype='pdf') as document:
         pages = select_filing_pages(document)
         selected = {}
         for page in pages:
             text = document[page - 1].get_text()
-            if len(text) > 30000:
+            if not text.strip() or len(text) > 30000 or '�' in text:
                 continue
             selected[page] = text
             for entry in excerpts(text, page):
-                if len(entry['quote']) <= 2048:
-                    notes.setdefault(entry['topic'], entry)
-    if 'cash' not in notes and fields:
-        extra = quarterly_cash_note(selected, filing.report_period, fields.get('operating_cash_flow') or {})
-        if extra:
-            notes['cash'] = extra
-    return dict(schema='finrun-disclosure.1', code=filing.code, period=filing.report_period,
+                if entry['topic'] == 'bridge' and len(entry['quote']) <= 2048:
+                    bridges.append(entry)
+    fields, previous = fields or {}, previous or {}
+    period = filing.report_period
+    cash = quarterly_cash_note(selected, period, fields.get('operating_cash_flow') or {})
+    items, gaps = verified_changes(selected, period, fields, previous, TOPICS, FOOT, cash)
+    old_period = str(int(period[:4]) - 1) + period[4:]
+    if (len(bridges) == 1 and matches_frozen_amounts(bridges[0]['quote'], fields, period)
+            and all(frozen_value(fields, k, period) is not None and frozen_value(previous, k, old_period) is not None
+                    for k in ('net_profit', 'operating_cash_flow'))
+            and matches_frozen_amounts(bridges[0]['quote'], previous, old_period, offset=2)):
+        items.append(bridges[0])
+    else:
+        reason = 'ambiguous' if len(bridges) > 1 else 'mismatch' if bridges else 'no_bridge'
+        gaps.append(dict(topic='bridge', reason=reason))
+    return dict(schema='finrun-disclosure.2', code=filing.code, period=period,
                 company=filing.company, url=filing.official_url, disclosed=filing.disclosed_at,
-                pdf=digest, total=count, pages=pages, items=list(notes.values()))
+                pdf=digest, total=count, pages=pages, read_pages=sorted(selected), items=items, gaps=gaps)
 
 
-def matches_frozen_amounts(quote, fields, period):
+def matches_frozen_amounts(quote, fields, period, offset=1):
     # Only publish a reconciliation if both endpoints agree with the frozen
     # same-period consolidated inputs, including units. Never rescale by guess.
     lines = [s.strip() for s in quote.splitlines() if s.strip()]
@@ -176,15 +186,15 @@ def matches_frozen_amounts(quote, fields, period):
                 or fact.get('period_start') != period[:4] + '-01-01' or fact.get('period_end') != period
                 or not fact.get('value_decimal') or lines.count(label) != 1):
             return False
-        index = lines.index(label) + 1
+        index = lines.index(label) + offset
         if (index >= len(lines) or not re.fullmatch(AMOUNT, lines[index])
                 or Decimal(lines[index].replace(',', '')) != Decimal(fact['value_decimal'])):
             return False
     return True
 
 
-def publish_notes(directory, analysis_hash, path, digest, filing, fields):
-    target = directory / (analysis_hash + '.disclosures-v1.json')
+def publish_notes(directory, analysis_hash, path, digest, filing, fields, previous=None):
+    target = directory / (analysis_hash + '.disclosures-v2.json')
     if target.exists():
         existing = json.loads(read_file(target, 65536))
         checksum = existing.pop('checksum', None)
@@ -194,9 +204,7 @@ def publish_notes(directory, analysis_hash, path, digest, filing, fields):
         if existing.get('analysis') == analysis_hash and existing.get('pdf') == digest:
             return existing
         raise FilingPreparationError('filing_cache_conflict')
-    notes = inspect_filing(path, digest, filing, fields)
-    notes['items'] = [row for row in notes['items'] if row['topic'] != 'bridge'
-                      or matches_frozen_amounts(row['quote'], fields, filing.report_period)]
+    notes = inspect_filing(path, digest, filing, fields, previous)
     notes['analysis'] = analysis_hash
     notes['checksum'] = sha256(filing_json(notes).rstrip()).hexdigest()
     publish_once(target, filing_json(notes))
@@ -219,4 +227,7 @@ async def prepare_notes(raw: bytes, directory: Path, cache: Path, **options):
     path, pdf_hash, _, _, _ = await prepare_pdf(filing, cache, **options)
     fields = next((row['fields'] for row in history['dataset'].get('periods', [])
                    if row['period_end'] == period), {})
-    return publish_notes(directory, digest, path, pdf_hash, filing, fields)
+    prior_period = str(int(period[:4]) - 1) + period[4:]
+    previous = next((row['fields'] for row in history['dataset'].get('periods', [])
+                     if row['period_end'] == prior_period), {})
+    return publish_notes(directory, digest, path, pdf_hash, filing, fields, previous)

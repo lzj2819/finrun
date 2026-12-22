@@ -19,6 +19,9 @@ import sys
 import time
 from urllib.parse import urlsplit
 
+from .errors import DataError
+from .sec_profile import inflate_profile
+
 
 class StopSDK(Exception):
     def __init__(self, code):
@@ -122,15 +125,34 @@ def main() -> int:
         original_httpx = httpx.Client.send
         def httpx_send(client, request, **kwargs):
             before(request.url)
+            profile = (market == 'US' and payload.get('purpose') == 'identity'
+                       and str(request.url) == f"https://data.sec.gov/submissions/CIK{payload.get('cik')}.json")
+            if profile:
+                request.headers['Accept-Encoding'] = 'gzip'
             request.extensions['timeout'] = {'connect':15,'read':15,'write':15,'pool':15}
             kwargs['follow_redirects'] = False
             kwargs['stream'] = True
             try:
                 response = original_httpx(client, request, **kwargs)
                 try:
-                    body = read_bounded(response.iter_bytes(65536))
+                    encoding = response.headers.get('Content-Encoding', '').lower()
+                    if profile and encoding == 'gzip' and response.status_code == 200:
+                        # Keep the actual HTTP entity when the expanded JSON would
+                        # exhaust the shared budget. Never drop filings or fields.
+                        wire = read_bounded(response.iter_raw(65536))
+                        try:
+                            body = inflate_profile(wire)
+                        except DataError as exc:
+                            raise StopSDK(exc.code) from exc
+                        if len(body) + total > byte_limit:
+                            capture(response.url, response.status_code, wire)
+                            records[-1].update(body_encoding='gzip', decoded_sha256=hashlib.sha256(body).hexdigest())
+                        else:
+                            capture(response.url, response.status_code, body)
+                    else:
+                        body = read_bounded(response.iter_bytes(65536))
+                        capture(response.url, response.status_code, body)
                     response._content = body
-                    capture(response.url,response.status_code,body)
                 finally:
                     response.close()
             except httpx.HTTPError:

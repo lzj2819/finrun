@@ -63,9 +63,14 @@ base.load_config=load_config
 
 def record(kind,value):
     path=ROOT/'artifacts/validation'/('history-'+kind+'-'+base.dt.datetime.now(base.dt.timezone.utc).strftime('%Y%m%dT%H%M%SZ')+'-'+secrets.token_hex(3)+'.json')
+    path.parent.mkdir(parents=True,exist_ok=True)
     with path.open('x',encoding='utf8') as f:json.dump(value,f,ensure_ascii=False,indent=2)
     return str(path.relative_to(ROOT))
 base._record=lambda kind,value:ROOT/record(kind,value)
+
+def directory_path():
+    return base.CACHE.parent / 'finrun-directory'
+
 
 def runtime(cfg):
     mode=cfg.get('model_mode','mock')
@@ -105,6 +110,12 @@ def runtime(cfg):
             queue = investigation_evidence_path(cfg['investigation_preparation_dir'])
             env['FINRUN_INVESTIGATION_PREPARATION_DIR'] = INVESTIGATION_PREPARATION_TARGET
             args += ['--mount', f'type=bind,source={queue},target={INVESTIGATION_PREPARATION_TARGET}']
+    directory = directory_path()
+    directory.mkdir(parents=True, exist_ok=True)
+    if ',' in str(directory):
+        raise base.ServiceError('DIRECTORY_PATH_INVALID')
+    args += ['--mount', f'type=bind,source={directory},target=/run/finrun/directory,readonly']
+    cfg['directory_mounted'] = True
     for key in env:args+=['--env',key]
     ident=base._text(*args,cfg['runtime_image_id'],env=env);cfg['containers'].append(ident);cfg['runtime_container_id']=ident;base._save(cfg)
     opener=urllib.request.build_opener(urllib.request.ProxyHandler({}))
@@ -116,6 +127,29 @@ def runtime(cfg):
         except (OSError,ValueError):pass
         time.sleep(.2)
     raise base.ServiceError('HISTORY_RUNTIME_NOT_READY')
+
+def start_data(cfg):
+    sys.path.insert(0, str(ROOT / 'python'))
+    try:
+        from finrun_data.history_provider import sec_user_agent
+        identity = sec_user_agent()
+    except ImportError:
+        raise base.ServiceError('HISTORY_HOST_DEPENDENCY') from None
+    except ValueError:
+        raise base.ServiceError('SEC_IDENTIFICATION_REQUIRED') from None
+    env = {**base._proxy(), 'FINRUN_DATA_TOKEN': cfg['data_token'], 'SEC_USER_AGENT': identity}
+    cmd=['run','-d','--pull=never','--name','finrun-history-data-'+cfg['validation_id']+'-'+secrets.token_hex(3),*base._labels(cfg,'finance-data'),
+         '--network',cfg['network'],'--network-alias','finance-data','--read-only','--cap-drop=ALL','--security-opt=no-new-privileges=true',
+         '--memory=1g','--memory-swap=1g','--pids-limit=128','--cpus=1','--tmpfs','/tmp:rw,size=256m,mode=1777',
+         '--mount','type=volume,source='+cfg['cache_volume']+',target=/var/lib/finrun-history']
+    for key in env:cmd+=['--env',key]
+    data=base._text(*cmd,cfg['data_image_id'],env=env);cfg['containers'].append(data);cfg['data_container_id']=data;base._save(cfg)
+    for _ in range(150):
+        result=base._docker('exec',data,'python','-c',"import urllib.request;urllib.request.urlopen('http://127.0.0.1:8090/healthz',timeout=1)",check=False)
+        if result.returncode==0:break
+        time.sleep(.2)
+    else:raise base.ServiceError('HISTORY_DATA_NOT_READY')
+
 
 def start(args):
     with socket.socket() as listener:
@@ -158,19 +192,7 @@ def start(args):
             '--mount','type=volume,source='+cfg['cache_volume']+',target=/var/lib/finrun-history','--entrypoint','python',cfg['data_image_id'],'-c',
             "import os;os.chmod('/var/lib/finrun-history',0o700);os.chown('/var/lib/finrun-history',10001,10001)")
         cfg['containers'].append(ident);base._save(cfg);base._text('wait',ident);base._stop_remove(ident,cfg)
-        sys.path.insert(0,str(ROOT/'python'));from finrun_data.history_provider import sec_user_agent
-        env={**base._proxy(),'FINRUN_DATA_TOKEN':cfg['data_token'],'SEC_USER_AGENT':sec_user_agent()}
-        cmd=['run','-d','--pull=never','--name','finrun-history-data-'+cfg['validation_id'],*base._labels(cfg,'finance-data'),
-             '--network',cfg['network'],'--network-alias','finance-data','--read-only','--cap-drop=ALL','--security-opt=no-new-privileges=true',
-             '--memory=1g','--memory-swap=1g','--pids-limit=128','--cpus=1','--tmpfs','/tmp:rw,size=256m,mode=1777',
-             '--mount','type=volume,source='+cfg['cache_volume']+',target=/var/lib/finrun-history']
-        for key in env:cmd+=['--env',key]
-        data=base._text(*cmd,cfg['data_image_id'],env=env);cfg['containers'].append(data);cfg['data_container_id']=data;base._save(cfg)
-        for _ in range(150):
-            result=base._docker('exec',data,'python','-c',"import urllib.request;urllib.request.urlopen('http://127.0.0.1:8090/healthz',timeout=1)",check=False)
-            if result.returncode==0:break
-            time.sleep(.2)
-        else:raise base.ServiceError('HISTORY_DATA_NOT_READY')
+        start_data(cfg)
         runtime(cfg);cfg['services_ready']=True;evidence['result']='pass';return cfg
     finally:
         evidence['images']={k:v for k,v in cfg.items() if k.endswith('_image_id')};cfg['services_evidence']=record('services',evidence);base._save(cfg)
@@ -215,38 +237,45 @@ def service_status(cfg: dict) -> dict:
 
 
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument('action',choices=['start','restart','cleanup','status']);parser.add_argument('--port',type=int,default=8080)
+    import history_control
+    parser = argparse.ArgumentParser(description='FinRun 本机服务管理')
+    parser.add_argument('action', choices=['start','stop','restart','cleanup','status','refresh-directory','update'])
+    parser.add_argument('--port', type=int)
+    parser.add_argument('--pretty', action='store_true', help='以中文显示检查结果')
+    parser.add_argument('--open', action='store_true', help='就绪后打开本机工作台')
     parser.add_argument('--data-image');parser.add_argument('--worker-image');parser.add_argument('--runtime-image');parser.add_argument('--model-mode',choices=['mock','live']);parser.add_argument('--live-validation',action='store_true')
     investigation = parser.add_mutually_exclusive_group()
     investigation.add_argument('--investigation-evidence-dir', help='enable report investigation using a trusted, read-only evidence directory')
+    investigation.add_argument('--enable-filings', action='store_true', help='使用本机默认的独立公告目录')
     investigation.add_argument('--disable-investigation', action='store_true', help='disable report investigation and remove the evidence mount')
     parser.add_argument('--investigation-preparation-dir', help='enable the separate trusted CN filing preparation queue')
     args=parser.parse_args()
+    if args.enable_filings and args.investigation_preparation_dir:
+        parser.error('default and custom filing directories cannot be combined')
     if args.investigation_preparation_dir and args.disable_investigation:
         parser.error('cannot configure preparation when investigation is disabled')
-    if args.action not in ('start', 'restart') and (args.investigation_evidence_dir or args.disable_investigation or args.investigation_preparation_dir):
+    if args.action not in ('start', 'restart') and (args.enable_filings or args.investigation_evidence_dir or args.disable_investigation or args.investigation_preparation_dir):
         parser.error('investigation options require start or restart')
+    if args.port is not None and not 1 <= args.port <= 65535:
+        parser.error('port must be within 1..65535')
     try:
-        if args.action=='start':
-            if not all((args.data_image,args.worker_image,args.runtime_image)):raise base.ServiceError('HISTORY_IMAGES_REQUIRED')
-            cfg=start(args);out={'ready':True,'url':cfg['runtime_url'],'evidence':cfg['services_evidence']}
-        elif args.action=='restart':
-            cfg=load_config();base._idle(cfg)
-            configure_investigation(cfg, args)
-            if args.model_mode=='live':base.model_settings.load()
-            if args.model_mode:cfg['model_mode']=args.model_mode
-            if args.model_mode or args.live_validation:cfg['live_validation']=bool(args.live_validation)
-            if args.runtime_image:cfg['runtime_image_id']=base._image(args.runtime_image)
-            if args.worker_image:cfg['agent_image_id']=base._image(args.worker_image)
-            if cfg.get('live_validation'):
-                active=base.psql("SELECT (SELECT count(*) FROM app.history_monitors WHERE enabled AND removed_at IS NULL)+(SELECT count(*) FROM app.monitors WHERE enabled AND removed_at IS NULL);",cfg=cfg).stdout.decode().strip()
-                if active!='0':raise base.ServiceError('LIVE_VALIDATION_REQUIRES_NO_ENABLED_SUBSCRIPTIONS')
-            base._stop_remove(cfg['runtime_container_id'],cfg);runtime(cfg);base._save(cfg);out={'ready':True,'url':cfg['runtime_url']}
-        elif args.action=='cleanup':
-            cfg=load_config();out=base.cleanup();out['retained_volumes'].append(cfg['cache_volume']);record('cleanup',out)
-        else:
-            out = service_status(load_config())
-        print(json.dumps(out,ensure_ascii=True));return 0
-    except (base.ServiceError,base.model_settings.ConfigurationError,OSError,ValueError,KeyError) as exc:
-        print(json.dumps({'result':'fail','error':str(exc) if isinstance(exc,base.ServiceError) else type(exc).__name__}));return 1
+        if args.enable_filings:
+            root = base.CACHE.parent / 'filings'
+            for folder in ('queue','evidence','pdf'):
+                (root / folder).mkdir(parents=True, exist_ok=True)
+            args.investigation_evidence_dir = str(root / 'evidence')
+            args.investigation_preparation_dir = str(root / 'queue')
+        out = history_control.manage(sys.modules[__name__], args)
+        failed = args.action in ('start', 'restart', 'update') and not out.get('ready')
+        if args.open and out.get('ready'):
+            import webbrowser
+            webbrowser.open(out['url'] + '/#/research')
+    except (base.ServiceError, base.model_settings.ConfigurationError, OSError, ValueError, KeyError) as exc:
+        code = str(exc) if isinstance(exc, base.ServiceError) else type(exc).__name__
+        out = dict(ready=False, result='fail', error=code, hint=history_control.hint(code))
+        failed = True
+    print(history_control.describe(out) if args.pretty else json.dumps(out, ensure_ascii=True))
+    return int(failed)
+
+
 if __name__=='__main__':raise SystemExit(main())

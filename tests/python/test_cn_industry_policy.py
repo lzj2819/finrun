@@ -5,12 +5,15 @@ import hashlib
 import json
 import sys
 import unittest
+import tempfile
+from unittest.mock import AsyncMock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'python'))
 from finrun_data.errors import DataError
+from finrun_data.history_cache import HistoryService
 from finrun_data.history_analysis import classify_cn, derive_metadata
-from finrun_data.history_model import CN_INDUSTRY_POLICY, CN_INDUSTRY_POLICY_V2
+from finrun_data.history_model import CN_INDUSTRY_POLICY, CN_INDUSTRY_POLICY_V2, CN_INDUSTRY_POLICY_V3
 from finrun_data.history_provider import normalize_cn, replay
 from test_history_data import cn_envelope, record, NOW, END
 
@@ -30,6 +33,26 @@ def new_cn_envelope(industry='未来新增分类', template='4', version=CN_INDU
     responses = base['raw_responses'] + [type_record, profile]
     context['request_count'] = len(responses)
     return normalize_cn(company, [END], responses, context)
+
+
+class IndustryCacheTests(unittest.IsolatedAsyncioTestCase):
+    async def test_legacy_policy_is_only_used_for_explicit_versions(self):
+        path = '公用事业-电力-水电'
+        old = new_cn_envelope(path, version=CN_INDUSTRY_POLICY_V3)
+        current = new_cn_envelope(path, version=CN_INDUSTRY_POLICY)
+        with tempfile.TemporaryDirectory() as root:
+            provider = AsyncMock()
+            provider.fetch.return_value = current
+            service = HistoryService(Path(root), provider, clock=lambda: NOW)
+            key = service.key('CN', '600036')
+            service._save(service.directory / key, '000-old.json', old)
+            query = dict(market='CN', code='600036')
+            self.assertEqual((await service.run(dict(query, version=old['input_hash'])))['input_hash'], old['input_hash'])
+            provider.fetch.assert_not_called()
+            self.assertEqual((await service.run(query))['input_hash'], current['input_hash'])
+            self.assertEqual((await service.run(query))['cache']['state'], 'hit')
+            provider.fetch.assert_awaited_once()
+            self.assertEqual(len(service.versions('CN', '600036')), 2)
 
 
 class CNIndustryPolicyTests(unittest.TestCase):
@@ -60,11 +83,22 @@ class CNIndustryPolicyTests(unittest.TestCase):
         with self.assertRaises(DataError):
             derive_metadata(env, [], NOW.isoformat())
 
+    def test_v4_uses_the_entire_path_and_preserves_old_decisions(self):
+        for path in ('交运设备-轨道交通设备-轨道交通设备', '医药生物-化学制药-化学制剂', '公用事业-电力-水电',
+                     '食品饮料-食品-乳制品', '食品饮料-饮料-啤酒'):
+            for version, state in [(CN_INDUSTRY_POLICY_V3, 'unconfirmed'), (CN_INDUSTRY_POLICY, 'nonfinancial')]:
+                env = new_cn_envelope(path, version=version)
+                self.assertEqual(derive_metadata(replay(env), [], NOW.isoformat())['eligibility']['state'], state)
+            self.assertEqual(classify_cn('4', path.split('-')[-1]), 'unconfirmed')
+            self.assertEqual(classify_cn('4', '多元金融-' + path), 'financial')
+            self.assertEqual(classify_cn('3', path), 'unconfirmed')
+
     def test_house_construction_is_a_pinned_v3_addition(self):
         industry = '建筑-建筑施工-房屋建筑'
         for version, policy, state in [
             (CN_INDUSTRY_POLICY_V2, 'history-identity-fiscal.2', 'unconfirmed'),
-            (CN_INDUSTRY_POLICY, 'history-identity-fiscal.3', 'nonfinancial'),
+            (CN_INDUSTRY_POLICY_V3, 'history-identity-fiscal.3', 'nonfinancial'),
+            (CN_INDUSTRY_POLICY, 'history-identity-fiscal.4', 'nonfinancial'),
         ]:
             with self.subTest(version=version):
                 original = new_cn_envelope(industry, version=version)

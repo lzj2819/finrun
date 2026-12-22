@@ -6,7 +6,7 @@ observation text. Legacy 3.1 documents retain a separate read/replay validator.
 """
 from __future__ import annotations
 
-from decimal import Decimal
+from decimal import Decimal, localcontext
 from itertools import combinations
 import re
 
@@ -24,7 +24,7 @@ LEGACY_TASK = ('对已有获准结论做联合解读。每条解读必须引用�
                'observation 只描述这些结论共同呈现的数值关系或对照（不得使用因果断言措辞），'
                '因果性解释只能写入 hypothesis（将始终以"假设（待核实）"呈现，不构成结论）。'
                '最多6条；不发明数值、不引入未列出的结论、不做预测。')
-CURRENT_TASK = ('从 interpretation_contract.relations 选择最有研究价值的 relation_id，最多6条，宁缺毋滥。'
+CURRENT_TASK = ('从 interpretation_contract.relations 选择最有研究价值的 relation_id，优先选择可明确核对的差额或短期债务，避免重复列数。'
                 '每个 relation 的 statement_ids、数值、期间、比较方向和 observation 均由程序生成，不得改写。'
                 '只能在 hypothesis 中提出需进一步核实的因果假设；假设不得包含数字或URL，不构成研究结论。')
 
@@ -69,6 +69,8 @@ def _growth_order(left_statement, right_statement, facts):
     if (left['period_end'], left['unit'], left['currency']) != (right['period_end'], right['unit'], right['currency']):
         return None
     a, b = Decimal(left['value_decimal']), Decimal(right['value_decimal'])
+    if min(a, b) <= -1:
+        return None
     direction = '高于' if a > b else '低于' if a < b else '等于'
     lf, rf = format_fact(left), format_fact(right)
     la, lb = lf['label'].replace(' TTM', ''), rf['label'].replace(' TTM', '')
@@ -77,10 +79,59 @@ def _growth_order(left_statement, right_statement, facts):
     return _relation('growth_order', [left_statement, right_statement], text)
 
 
+def _financial_checks(statements, facts):
+    """Only join single-fact reviewed statements at the latest report date."""
+    latest = max((f['period_end'] for f in facts.values()), default=None)
+    candidates = {}
+    for statement in statements.values():
+        if len(statement['fact_ids']) != 1:
+            continue
+        fact = facts[statement['fact_ids'][0]]
+        key = fact['metric_ref'].split(':', 1)[1]
+        if (fact['state'] == 'available' and fact['period_end'] == latest
+                and fact['metric_ref'] == latest + ':' + key
+                and fact['formula_id'] == 'history-metrics.1.0:' + key
+                and fact['unit'] == 'native_currency_unit' and fact['currency']):
+            candidates.setdefault(key, (statement, fact))
+
+    for kind, keys in (
+        ('rolling_cash_gap', ('operating_cash_flow_ttm', 'net_profit_ttm')),
+        ('near_term_debt', ('monetary_funds', 'short_term_borrowings', 'noncurrent_liabilities_due_one_year')),
+        ('profit_attribution', ('net_profit_ttm', 'parent_net_profit_ttm')),
+    ):
+        if not all(k in candidates for k in keys):
+            continue
+        sources, values = zip(*(candidates[k] for k in keys))
+        if len({v['currency'] for v in values}) != 1:
+            continue
+        with localcontext() as ctx:
+            ctx.prec = 300
+            amounts = [Decimal(v['value_decimal']) for v in values]
+            if kind == 'near_term_debt' and (min(amounts) < 0 or sum(amounts[1:]) <= 0):
+                continue
+            gap = amounts[0] - sum(amounts[1:])
+            if kind == 'profit_attribution' and gap == 0:
+                continue
+            difference = format_fact({**values[0], 'value_decimal': str(gap)})['text']
+            a, b, *rest = [format_fact(v)['text'] for v in values]
+            if kind == 'rolling_cash_gap':
+                text = (f'截至{latest}的最近12个月，经营现金流净额为{a}，合并净利润为{b}。'
+                        f'前者减后者为{difference}。这一差额使用滚动期间，核查累计差额须另看同期调节表。')
+            elif kind == 'near_term_debt':
+                text = (f'{latest}期末货币资金为{a}，短期借款为{b}，一年内到期的非流动负债为{rest[0]}。'
+                        f'货币资金减上述两项负债为{difference}。还需核对受限资金、其他到期债务和续贷安排。')
+            else:
+                text = (f'截至{latest}的最近12个月，合并净利润为{a}，归母净利润为{b}，'
+                        f'前者减后者为{difference}。核对少数股东损益时应使用同一期间。')
+        relation = _relation(kind, sources, text)
+        if relation:
+            yield relation
+
+
 def _relations(findings):
     statements = {s['statement_id']: s for s in findings['statements']}
     facts = {f['fact_id']: f for f in findings['facts']}
-    result = []
+    result = list(_financial_checks(statements, facts))
     for question in findings['question_results']:
         selected = [statements[sid] for sid in question['statement_ids']]
         if len(selected) >= 2:
@@ -202,7 +253,7 @@ def compile_interpretations(value, session, plan, findings, source):
                 or context['binding'] != session.context.binding.model_dump(mode='json')
                 or set(context['node_refs']) != {'planner', 'analyst', 'reviewer'}
                 or source['model_step'] != context['model_step']
-                or not re.fullmatch(r'r_interpreter_1', source['model_step'])
+                or not re.fullmatch(r'r_interpreter_[12]', source['model_step'])
                 or source['input_hash'] != review_request_hash(session.context.binding, context['request'],
                                                                context['node_refs'], context['tool_refs'])):
             raise ValueError()
@@ -210,7 +261,9 @@ def compile_interpretations(value, session, plan, findings, source):
         data = strict_json(context['request']['messages'][1]['content'].split('INPUT_DATA\n', 1)[1].split('\nOUTPUT_SCHEMA\n', 1)[0].encode('utf-8'))
         if (data.get('interpretation_contract') != contract
                 or data.get('contract', {}).get('prompt_version') != PROMPT_VERSION
-                or data.get('contract', {}).get('node') != 'interpreter'):
+                or data.get('contract', {}).get('node') != 'interpreter'
+                or data['contract'].get('repair') is not (source['model_step'] == 'r_interpreter_2')
+                or ('REPAIR_DATA' in data) != (source['model_step'] == 'r_interpreter_2')):
             raise ValueError()
         provenance = InterpretationSource.model_validate({k: source[k] for k in ('context_ref', 'operation_id', 'attempt_id', 'model_ref', 'input_hash', 'model_step')}
             | {'selection_hash': '0' * 64, 'node_refs': context['node_refs'], 'tool_refs': context['tool_refs']})

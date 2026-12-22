@@ -1,6 +1,10 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "FinRun 速读导出与详情 data.brief",
+  "title": "FinRun 速读导出与详情 data.quick、data.brief",
+  "$defs": {
+    "hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "text": {"type": "string", "minLength": 1}
+  },
   "type": "object",
   "properties": {
     "Version": {
@@ -22,6 +26,174 @@
     },
     "Provenance": {
       "type": "string"
+    },
+    "Research": {
+      "type": "object",
+      "required": ["Coverage", "Checks"],
+      "additionalProperties": false,
+      "properties": {
+        "Coverage": {"$ref": "#/$defs/text"},
+        "Checks": {
+          "type": "array",
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "required": ["Title", "Text", "Hypothesis", "Anchors"],
+            "additionalProperties": false,
+            "properties": {
+              "Title": {"$ref": "#/$defs/text"},
+              "Text": {"$ref": "#/$defs/text"},
+              "Hypothesis": {"type": "string"},
+              "Anchors": {"type": "array", "minItems": 2, "uniqueItems": true, "items": {"$ref": "#/$defs/text"}}
+            }
+          }
+        }
+      }
+    },
+    "Comparison": {
+      "type": "object",
+      "required": ["Stage", "Current", "Prior", "Currency", "Rows", "Highlights"],
+      "additionalProperties": false,
+      "properties": {
+        "Stage": {"enum": ["一季度", "上半年", "前三季度", "全年"]},
+        "Current": {"$ref": "#/$defs/text"},
+        "Prior": {"$ref": "#/$defs/text"},
+        "Currency": {"$ref": "#/$defs/text"},
+        "Highlights": {"type": "integer", "minimum": 0},
+        "Limits": {"type": "array", "items": {"$ref": "#/$defs/text"}},
+        "Rows": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["Label", "Prior", "Current", "Change", "Anchors"],
+            "additionalProperties": false,
+            "properties": {
+              "Label": {"$ref": "#/$defs/text"},
+              "Prior": {"$ref": "#/$defs/text"},
+              "Current": {"$ref": "#/$defs/text"},
+              "Change": {"$ref": "#/$defs/text"},
+              "Anchors": {
+                "type": "array",
+                "minItems": 2,
+                "uniqueItems": true,
+                "items": {"type": "string", "pattern": "^same_stage_.+"}
+              }
+            }
+          }
+        }
+      }
+    },
+    "Trends": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["Label", "Points"],
+        "additionalProperties": false,
+        "properties": {
+          "Label": {"$ref": "#/$defs/text"},
+          "Points": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "object",
+              "required": ["Date", "Value", "Anchor"],
+              "additionalProperties": false,
+              "properties": {
+                "Date": {"type": "string", "format": "date"},
+                "Value": {"$ref": "#/$defs/text"},
+                "Anchor": {"$ref": "#/$defs/text"}
+              }
+            }
+          }
+        }
+      }
+    },
+    "Disclosures": {
+      "type": "object",
+      "required": ["coverage", "schema", "analysis", "code", "company", "period", "url", "disclosed", "pdf", "total", "pages", "items", "checksum"],
+      "additionalProperties": false,
+      "if": {"properties": {"schema": {"const": "finrun-disclosure.2"}}},
+      "then": {
+        "properties": {
+          "items": {
+            "items": {
+              "if": {"properties": {"topic": {"const": "bridge"}}},
+              "then": {"not": {"anyOf": [{"required": ["amount_page"]}, {"required": ["amount_quote"]}]}},
+              "else": {"required": ["amount_page", "amount_quote"]}
+            }
+          }
+        },
+        "allOf": [
+          {"if": {"properties": {"items": {"maxItems": 3}}}, "then": {"required": ["gaps"]}},
+          {"if": {"properties": {"items": {"minItems": 1}}}, "then": {"required": ["read_pages"]}}
+        ]
+      },
+      "else": {"properties": {"items": {"minItems": 1}}, "not": {"anyOf": [{"required": ["gaps"]}, {"required": ["read_pages"]}]}},
+      "properties": {
+        "coverage": {"$ref": "#/$defs/text"},
+        "schema": {"enum": ["finrun-disclosure.1", "finrun-disclosure.2"]},
+        "analysis": {"$ref": "#/$defs/hash"},
+        "code": {"type": "string", "pattern": "^[0-9]{6}$"},
+        "company": {"$ref": "#/$defs/text"},
+        "period": {"type": "string", "format": "date"},
+        "url": {"type": "string", "format": "uri"},
+        "disclosed": {"type": "string", "format": "date-time"},
+        "pdf": {"$ref": "#/$defs/hash"},
+        "total": {"type": "integer", "minimum": 1, "maximum": 800},
+        "pages": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 40,
+          "uniqueItems": true,
+          "items": {"type": "integer", "minimum": 1}
+        },
+        "read_pages": {
+          "type": "array",
+          "maxItems": 40,
+          "uniqueItems": true,
+          "items": {"type": "integer", "minimum": 1, "maximum": 800}
+        },
+        "gaps": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "required": ["topic", "reason", "label", "explanation"],
+            "additionalProperties": false,
+            "properties": {
+              "topic": {"enum": ["revenue", "profit", "cash", "bridge"]},
+              "reason": {"enum": ["not_applicable", "quarter_only", "missing_inputs", "no_row", "mismatch", "no_reason", "ambiguous", "no_bridge"]},
+              "page": {"type": "integer", "minimum": 1, "maximum": 800},
+              "label": {"$ref": "#/$defs/text"},
+              "explanation": {"$ref": "#/$defs/text"}
+            }
+          }
+        },
+        "items": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "required": ["topic", "page", "section", "quote", "note", "label"],
+            "additionalProperties": false,
+            "properties": {
+              "topic": {"enum": ["revenue", "profit", "cash", "bridge"]},
+              "page": {"type": "integer", "minimum": 1},
+              "amount_page": {"type": "integer", "minimum": 1, "maximum": 800},
+              "amount_quote": {"$ref": "#/$defs/text"},
+              "section": {"$ref": "#/$defs/text"},
+              "quote": {"$ref": "#/$defs/text"},
+              "note": {"$ref": "#/$defs/text"},
+              "label": {"$ref": "#/$defs/text"}
+            }
+          }
+        },
+        "checksum": {"$ref": "#/$defs/hash"}
+      }
     },
     "Findings": {
       "type": [

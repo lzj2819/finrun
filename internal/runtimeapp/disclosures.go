@@ -3,21 +3,30 @@ package runtimeapp
 import (
 	"context"
 	"encoding/json"
-	"finrun/internal/history"
-	"finrun/internal/taskapi"
 	"os"
 	"path/filepath"
 	"regexp"
-	"strings"
 	"time"
 
+	"finrun/internal/history"
 	"finrun/internal/snapshot"
+	"finrun/internal/taskapi"
 	"finrun/internal/taskstore"
 )
 
 // Excerpts are a reversible display overlay from the trusted preparation
 // directory. They never modify a published report, model claim or monitor.
+type disclosureGap struct {
+	Topic       string `json:"topic"`
+	Reason      string `json:"reason"`
+	Page        int    `json:"page,omitempty"`
+	Label       string `json:"label"`
+	Explanation string `json:"explanation"`
+}
+
 type disclosureNotes struct {
+	ReadPages []int            `json:"read_pages,omitempty"`
+	Gaps      []disclosureGap  `json:"gaps,omitempty"`
 	Coverage  string           `json:"coverage"`
 	Schema    string           `json:"schema"`
 	Analysis  string           `json:"analysis"`
@@ -33,12 +42,14 @@ type disclosureNotes struct {
 	Checksum  string           `json:"checksum"`
 }
 type disclosureItem struct {
-	Topic   string `json:"topic"`
-	Page    int    `json:"page"`
-	Section string `json:"section"`
-	Quote   string `json:"quote"`
-	Note    string `json:"note"`
-	Label   string `json:"label"`
+	AmountPage  int    `json:"amount_page,omitempty"`
+	AmountQuote string `json:"amount_quote,omitempty"`
+	Topic       string `json:"topic"`
+	Page        int    `json:"page"`
+	Section     string `json:"section"`
+	Quote       string `json:"quote"`
+	Note        string `json:"note"`
+	Label       string `json:"label"`
 }
 
 var officialPDF = regexp.MustCompile(`^https://static\.cninfo\.com\.cn/finalpage/[0-9]{4}-[0-9]{2}-[0-9]{2}/[0-9]+\.[Pp][Dd][Ff]$`)
@@ -53,7 +64,14 @@ func attachNotes(dir string, run taskstore.Run, b *financialBrief) {
 	if dir == "" || run.SourceMode != "online" || run.Market != "CN" || !investigationDigest.MatchString(run.AnalysisRef) {
 		return
 	}
-	path := filepath.Join(dir, run.AnalysisRef+".disclosures-v1.json")
+	base := filepath.Join(dir, run.AnalysisRef)
+	path := base + ".disclosures-v2.json"
+	schema := "finrun-disclosure.2"
+	// Never cover up a corrupt current record by silently falling back.
+	if _, e := os.Lstat(path); os.IsNotExist(e) {
+		path = base + ".disclosures-v1.json"
+		schema = "finrun-disclosure.1"
+	}
 	info, err := os.Lstat(path)
 	if err != nil || !info.Mode().IsRegular() || info.Size() > 65536 {
 		return
@@ -69,7 +87,7 @@ func attachNotes(dir string, run taskstore.Run, b *financialBrief) {
 	delete(obj, "checksum")
 	checksum, err := agentHash(obj)
 	var d disclosureNotes
-	if err != nil || json.Unmarshal(raw, &d) != nil || d.Checksum != checksum || d.Schema != "finrun-disclosure.1" || d.Analysis != run.AnalysisRef || d.Code != run.CompanyCode || d.Company+" · CN · "+d.Code != b.Company || d.Period != b.Period || !officialPDF.MatchString(d.URL) || !investigationDigest.MatchString(d.PDF) || len(d.Items) == 0 || len(d.Items) > 4 || len(d.Pages) > 40 || d.Total > 800 {
+	if err != nil || json.Unmarshal(raw, &d) != nil || d.Checksum != checksum || d.Schema != schema || d.Analysis != run.AnalysisRef || d.Code != run.CompanyCode || d.Company+" · CN · "+d.Code != b.Company || d.Period != b.Period || !officialPDF.MatchString(d.URL) || !investigationDigest.MatchString(d.PDF) || d.Items == nil || len(d.Items) > 4 || len(d.Pages) < 1 || len(d.Pages) > 40 || d.Total < 1 || d.Total > 800 {
 		return
 	}
 	if _, err = time.Parse(time.RFC3339Nano, d.Disclosed); err != nil {
@@ -84,25 +102,9 @@ func attachNotes(dir string, run taskstore.Run, b *financialBrief) {
 		pages[page] = true
 		prev = page
 	}
-	topics := map[string]string{"revenue": "营业收入", "profit": "归母净利润", "cash": "经营现金流变化", "bridge": "净利润与经营现金流差额"}
-	for i, v := range d.Items {
-		label := topics[v.Topic]
-		if label == "" || !pages[v.Page] || strings.TrimSpace(v.Quote) == "" || len(v.Quote) > 8192 || v.Section == "" || v.Note == "" {
-			return
-		}
-		d.Items[i].Label = label
-		delete(topics, v.Topic)
+	if !d.validateCoverage(pages) {
+		return
 	}
-	d.Coverage = "本次选页未提取到经营现金流变动说明。"
-	if topics["cash"] == "" {
-		d.Coverage = "已找到经营现金流变动说明。"
-	}
-	if topics["bridge"] == "" {
-		d.Coverage += "利润与经营现金流的同期差额可由调节表核对。"
-	} else {
-		d.Coverage += "未取得可勾稽的调节表，尚不能解释同期利润与现金流差额。"
-	}
-	d.Coverage += "本期披露不直接解释滚动期变化。"
 	copy := *b
 	copy.Disclosures = &d
 	copy.Digest = ""
@@ -117,24 +119,27 @@ func (s controlStore) disclosureStatus(run taskstore.Run, b *financialBrief) str
 	if !cfg.InvestigationEnabled || cfg.HistoryLiveValidation || dir == "" || run.Market != "CN" || run.SourceMode != "online" || !investigationDigest.MatchString(run.AnalysisRef) {
 		return ""
 	}
-	if b.Disclosures != nil {
+	if b.Disclosures != nil && b.Disclosures.Schema == "finrun-disclosure.2" {
 		return "ready"
 	}
 	if info, e := os.Stat(dir); e != nil || !info.IsDir() {
 		return ""
 	}
 	base := filepath.Join(dir, run.AnalysisRef)
-	if _, e := os.Lstat(base + ".disclosures-v1.json"); e == nil {
+	if _, e := os.Lstat(base + ".disclosures-v2.json"); e == nil {
 		return "no_verified_notes"
 	}
-	if _, e := os.Lstat(base + ".notes.failed"); e == nil {
+	if _, e := os.Lstat(base + ".notes-v2.failed"); e == nil {
 		return "failed"
 	}
-	if info, e := os.Lstat(base + ".notes.request"); e == nil {
+	if info, e := os.Lstat(base + ".notes-v2.request"); e == nil {
 		if time.Since(info.ModTime()) > 2*time.Minute {
 			return "delayed"
 		}
 		return "preparing"
+	}
+	if b.Disclosures != nil {
+		return "legacy"
 	}
 	return "available"
 }
@@ -148,7 +153,7 @@ func (s controlStore) PrepareDisclosures(ctx context.Context, owner, id string) 
 	if !ok || data.Quick == nil || data.DisclosureStatus == "" {
 		return "", taskapi.ErrConflict
 	}
-	if data.DisclosureStatus != "available" {
+	if data.DisclosureStatus != "available" && data.DisclosureStatus != "legacy" {
 		return data.DisclosureStatus, nil
 	}
 	run, err := s.historyRun(ctx, owner, id)
@@ -162,7 +167,7 @@ func (s controlStore) PrepareDisclosures(ctx context.Context, owner, id string) 
 	if err != nil || len(raw) > history.MaxEnvelopeBytes || snapshot.Digest(raw) != run.AnalysisRef {
 		return "", taskapi.ErrInvalidInput
 	}
-	if err = writePreparationFile(s.runtime.cfg.InvestigationPreparationDir, run.AnalysisRef+".notes.request", raw); err != nil {
+	if err = writePreparationFile(s.runtime.cfg.InvestigationPreparationDir, run.AnalysisRef+".notes-v2.request", raw); err != nil {
 		return "", err
 	}
 	return "preparing", nil

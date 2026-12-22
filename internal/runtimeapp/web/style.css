@@ -119,6 +119,35 @@ input,select{font-size:14px}input{height:40px}.form-field label{display:block;fo
  .reader5-metrics td:last-child{grid-column:2;grid-row:1/3}
 }
 
+.period-caption{font-size:14px;color:var(--green);font-weight:600}
+.period-compare{margin:22px 0;border-top:1px solid var(--line)}
+.study-dialog{width:min(486px,calc(100vw - 32px));max-height:90dvh;border:1px solid #ccdcd9;border-radius:14px;padding:24px;background:#fff;color:#17353c;box-shadow:0 16px 64px #15302d36}
+.study-dialog::backdrop{background:#0e29385c}
+.study-dialog h2{margin-top:0;font-size:22px}
+.study-dialog label,.study-dialog select{display:block;width:100%;min-width:0}
+.study-dialog select{margin-top:8px;padding:10px;border:1px solid #9eb6b4;border-radius:6px;font-size:15px;color:inherit;background:white}
+.study-dialog .report-actions{justify-content:flex-end;margin-bottom:0}
+.study-dialog .primary-button{background:#00675b;color:white;padding:10px 16px;border-radius:6px}
+.deep-checks,.research-usage{border:1px solid #cce1de;border-radius:10px;padding:16px 20px;margin:18px 0;background:#f7fbfa;overflow-wrap:anywhere}
+.financial-brief .deep-checks h3{margin-top:0;color:#075d54}
+.deep-checks h4{margin:15px 0 4px}
+.financial-brief .research-hypothesis{font-size:15px;border-left:3px solid #b98326;padding-left:12px;color:#604a25}
+.usage-roles{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:14px;margin-top:8px}
+.financial-brief .compare-table{margin:8px 0 16px}
+.compare-table td:nth-child(3){font-weight:650;background:#f2f7f5}
+.compare-table tbody th{font-weight:500}
+.financial-brief .reading-details summary{overflow-wrap:anywhere}
+@media(max-width:660px){
+ .financial-brief .compare-table,.compare-table tbody{display:block}
+ .compare-table thead{position:absolute;clip-path:inset(100%)}
+ .compare-table tbody tr{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;padding:10px 0;border-bottom:1px solid var(--line)}
+ .financial-brief .compare-table tbody th,.financial-brief .compare-table tbody td{border:0;text-align:left;padding:3px 0}
+ .compare-table tbody th,.compare-table tbody td:last-child{grid-column:1/-1}
+ .compare-table td::before{display:block;font-size:12px;font-weight:400;color:var(--muted)}
+ .compare-table td:nth-child(2)::before{content:"上年同期"}
+ .compare-table td:nth-child(3)::before{content:"本期"}
+ .compare-table td:last-child::before{display:inline;content:"变化　"}
+}
 .financial-brief h2{font-size:clamp(21px,3vw,27px);line-height:1.45;margin:12px 0}
 .financial-brief h3{font-size:18px;margin:22px 0 6px}
 .financial-brief p,.financial-brief li{line-height:1.85;margin:6px 0;font-size:16px}
@@ -154,8 +183,23 @@ input,select{font-size:14px}input{height:40px}.form-field label{display:block;fo
 .filing-notes blockquote{border-left:3px solid #257667;margin:.5rem 0;padding:.55rem .9rem;background:#f1f7f4}
 .filing-notes details blockquote{white-space:pre-wrap;font-variant-numeric:tabular-nums}
 .filing-notes small{color:#486174}
+.filing-answer{border-top:1px solid #d3e2dd;padding-bottom:.6rem}
+.filing-answer .reading-details{margin:.4rem 0}
+.filing-notes a{text-underline-offset:.18em}
+.filing-gaps{border-left:3px solid #b48639;background:#fbf8f0;padding:.3rem 1rem;margin:.5rem 0}
+.filing-gaps p{font-size:.94rem;margin:.45rem 0}
+.filing-gaps h4{margin:.45rem 0;color:#78531f}
 
 .brief-trend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;margin-bottom:.85rem;font-variant-numeric:tabular-nums}
 .brief-trend>div{border-top:2px solid #c5d9d8;padding:.3rem 0;font-size:.91rem}
 .brief-trend>div:last-child{border-color:#08675e;font-weight:600}
 .brief-trend small{font-size:.78rem;color:#486174}
+
+.company-results{margin:0 0 20px;border:1px solid #d8e2e3;border-radius:10px;background:white;overflow:hidden}
+.company-results p{margin:0;padding:10px 16px;color:#46616d;background:#f4f8f8}
+.company-match{display:grid;grid-template-columns:minmax(0,1fr) 3em minmax(5.5em,auto);gap:10px;align-items:center;padding:13px 16px;cursor:pointer;border-bottom:1px solid #edf1f2}
+.company-match strong{font-weight:550;overflow-wrap:anywhere}
+.company-match span{color:#486174;font-size:13px}
+.company-match code{text-align:right;color:#11695f;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.company-match:hover,.company-match[aria-selected=true]{background:#e7f4f1;box-shadow:inset 3px 0 #08675e}
+@media(max-width:540px){.company-match{gap:6px;padding:12px;font-size:14px}.company-match code{max-width:7em}}

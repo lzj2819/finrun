@@ -60,7 +60,7 @@ def parent_context(report, filing_period):
     if (report.get('schema_version') != 'history-report.2.8' or report.get('formal_report') is not True
             or report.get('status') != 'published' or not report.get('published_at')
             or reading.get('schema_version') != 'research-reading.5.0'
-            or metadata.get('workflow_version') != WORKFLOW_VERSION or metadata.get('prompt_version') != PROMPT_VERSION
+            or metadata.get('workflow_version') != WORKFLOW_VERSION or metadata.get('prompt_version') not in ('research-nodes.3.2', PROMPT_VERSION)
             or source_mode not in ('online', 'sample')
             or not isinstance(snapshot_hash, str) or not HASH.fullmatch(snapshot_hash)
             or reading.get('snapshot_hash') != snapshot_hash):

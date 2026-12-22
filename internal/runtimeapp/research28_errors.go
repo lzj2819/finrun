@@ -3,6 +3,7 @@ package runtimeapp
 // Finite 2.7 diagnostics, never model-authored text.
 var research28ErrorCodes = map[string]bool{
 	"RESEARCH_PROFILE_INCOMPLETE": true, "RESEARCH_SLOT_MISMATCH": true, "RESEARCH_RELATION_INVALID": true, "RESEARCH_READING_MISMATCH": true,
+	"RESEARCH_INTERPRET_REJECTED":       true,
 	"RESEARCH_MODEL_CONTEXT_MISMATCH":   true,
 	"RESEARCH_BINDING_MISMATCH":         true,
 	"RESEARCH_CATALOG_MISMATCH":         true,

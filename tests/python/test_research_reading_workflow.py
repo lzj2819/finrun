@@ -137,15 +137,18 @@ class EnvelopeWorkflowTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(review['source']['node_refs']['analyst'],port.report['metadata']['node_refs']['analyst'])
         self.assertTrue(port.markdown.startswith('#'))
 
-    async def test_content_feedback_recovers_four_sends_and_no_feedback_fails(self):
+    async def test_feedback_recovers_in_five_sends_and_repeated_error_stops_at_four(self):
         port,model,_=await self.run_case(model=FeedbackModel())
         self.assertEqual(port.sends,5)
         # Era 3.0: reviewer rejections carry bounded issue feedback (no legacy
         # draft view); the second attempt must have seen the grounding issue.
         self.assertTrue(model.repair_inputs[-1]['feedback']['issues'])
         port=Port28()
-        with self.assertRaises(AgentError):await self.run_case(port,FeedbackModel(drop_feedback=True))
-        self.assertEqual(port.sends,5);self.assertIsNone(port.report)
+        with self.assertRaises(AgentError) as failure:
+            await self.run_case(port,FeedbackModel(drop_feedback=True))
+        self.assertEqual(failure.exception.code, 'RESEARCH_REPAIR_EXHAUSTED')
+        self.assertEqual(port.sends,4)
+        self.assertIsNone(port.report)
 
     async def test_integrity_error_stops_without_paid_repair(self):
         port=Port28();port.corrupt_context=True

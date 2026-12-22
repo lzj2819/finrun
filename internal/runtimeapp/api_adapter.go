@@ -29,7 +29,7 @@ func apiError(e error) error {
 }
 func apiRun(r taskstore.Run) taskapi.Run {
 	caps := r.Capabilities()
-	return taskapi.Run{RetryOf: r.RetryOf, ID: r.ID, Code: r.CompanyCode, ExchangeHint: r.ExchangeHint, SourceMode: r.SourceMode, Status: r.Status, DisplayStatus: caps.DisplayStatus, ControlIntent: r.ControlIntent, ControlRequestedAt: r.ControlRequestedAt, AllowedActions: caps.AllowedActions, Retryable: caps.Retryable, CreatedAt: r.CreatedAt, UpdatedAt: r.UpdatedAt, SnapshotRef: r.SnapshotRef, CandidateRef: r.CandidateRef, Epoch: r.Epoch, ActiveElapsedUS: r.ActiveElapsedUS, ModelBudgetUsed: r.ModelBudgetUsed, ReportRef: r.ReportRef, ReportQuality: r.ReportQuality}
+	return taskapi.Run{RetryOf: r.RetryOf, ID: r.ID, Code: r.CompanyCode, ExchangeHint: r.ExchangeHint, SourceMode: r.SourceMode, Status: r.Status, DisplayStatus: caps.DisplayStatus, ControlIntent: r.ControlIntent, ControlRequestedAt: r.ControlRequestedAt, AllowedActions: caps.AllowedActions, Retryable: caps.Retryable, CreatedAt: r.CreatedAt, UpdatedAt: r.UpdatedAt, SnapshotRef: r.SnapshotRef, CandidateRef: r.CandidateRef, Epoch: r.Epoch, ActiveElapsedUS: r.ActiveElapsedUS, ModelBudgetUsed: r.ModelBudgetUsed, ModelBudgetLimit: r.ModelBudgetLimit, ReportRef: r.ReportRef, ReportQuality: r.ReportQuality}
 }
 func (s apiStore) Submit(c context.Context, o string, in taskapi.SubmitInput) (taskapi.Run, bool, error) {
 	r, created, e := s.tasks.SubmitWithHint(c, o, in.RequestKey, in.Code, in.SourceMode, in.ExchangeHint)

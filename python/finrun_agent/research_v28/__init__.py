@@ -7,5 +7,6 @@ WORKFLOW_VERSION = 'finrun-research-agent.2.8'
 # and causal wording is only allowed in the hypothesis field ("待核实").
 # Era history: 3.0 = fairness review grammar (附J 方向 1, ADR-0031);
 # 2.9 = instant facts render a date point (附G #8).
-PROMPT_VERSION = 'research-nodes.3.2'
+# 3.3 adds same-basis financial checks and a bound interpreter repair.
+PROMPT_VERSION = 'research-nodes.3.3'
 ROLES = ('planner', 'analyst', 'reviewer', 'interpreter')

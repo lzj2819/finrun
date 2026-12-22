@@ -137,7 +137,7 @@ def main():
         }
         write_json(output / 'numeric-check.json', numeric)
         passed = (report['reading']['schema_version'] == 'research-reading.5.0'
-                  and report.get('metadata', {}).get('prompt_version') == 'research-nodes.3.2'
+                  and report.get('metadata', {}).get('prompt_version') == 'research-nodes.3.3'
                   and report.get('metadata', {}).get('model_mode') == 'live' and not wrong_ttm)
         if args.numeric_profile == 'tencent':
             passed = passed and expected == Decimal('64447000000.00') and cumulative_correct

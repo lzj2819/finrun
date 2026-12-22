@@ -55,10 +55,36 @@ class Reader5Tests(unittest.TestCase):
             section_text = [c['text'] for s in reader['sections'] for c in s['claims']]
             self.assertFalse(summary_text & set(section_text))
             omitted = {c['claim_id']: c for c in reader['omitted_claims']}
-            self.assertTrue(omitted)
+            from finrun_agent.research_v28.interpreter import interpretation_contract_for
+            relations = interpretation_contract_for(result[6]['report']['research']['analyst'])['relations']
+            kinds = {r['observation']: r['kind'] for r in relations}
             for claim in reader['claims']:
-                if claim['derivation'] == 'interpreter_relation' and claim['location'] == 'interpretation':
+                if claim['derivation'] != 'interpreter_relation':
+                    continue
+                if kinds[claim['text']] == 'question_profile':
                     self.assertIn(claim['claim_id'], omitted)
+                    self.assertNotIn(claim['text'], section_text)
+                else:
+                    self.assertNotIn(claim['claim_id'], omitted)
+                    self.assertEqual(section_text.count(claim['text']), 1)
+
+    def test_repeat_of_approved_facts_is_omitted_even_with_new_financial_checks(self):
+        from finrun_agent.research_v28.reader_v5 import _organize
+        from finrun_agent.research_v28.interpreter import interpretation_contract_for
+        report = self.results['CN'][6]['report']
+        reading = deepcopy(report['reading'])
+        reader = reading['reader']
+        relations = interpretation_contract_for(report['research']['analyst'])['relations']
+        repeat = next(r for r in relations if r['kind'] == 'question_profile')
+        claim = {'text': repeat['observation'], 'claim_id': 'repeat', 'derivation': 'interpreter_relation'}
+        reader['claims'].append(claim)
+        reader['sections'].append({'topic': 'interpretation', 'claims': [claim]})
+        _organize(reading, report)
+        self.assertIn({'claim_id': 'repeat', 'derivation': 'interpreter_relation',
+                       'reason': 'restatement_only'}, reader['omitted_claims'])
+        visible = [c for section in reader['sections'] for c in section['claims']]
+        self.assertNotIn(claim, visible)
+        self.assertTrue(any(c['derivation'] == 'interpreter_relation' for c in visible))
 
     def test_metric_table_is_same_source_and_evidence_bound(self):
         for result in self.results.values():

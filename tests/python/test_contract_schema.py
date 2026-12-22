@@ -27,6 +27,28 @@ class SharedSchemaTests(unittest.TestCase):
                 Draft202012Validator.check_schema(schema)
         Draft202012Validator(self.schemas["tool-request.schema.json"], registry=self.registry).validate(sample())
 
+    def test_brief_comparison_is_optional_but_requires_both_periods(self) -> None:
+        validator = Draft202012Validator(self.schemas["financial-brief.schema.json"])
+        brief = {
+            "Version": "finrun-brief.1", "SourceHash": "a" * 64, "Digest": "b" * 64,
+            "Title": "测试", "Company": "样例公司", "Period": "2025-06-30", "Provenance": "样例",
+            "Findings": [], "Notices": [], "Questions": [], "Rows": [], "Sources": [],
+        }
+        validator.validate(brief)
+        row = {
+            "Label": "营业收入", "Prior": "1 CNY", "Current": "2 CNY", "Change": "增加 1 CNY",
+            "Anchors": ["same_stage_revenue_2025-06-30", "same_stage_revenue_2024-06-30"],
+        }
+        brief["Comparison"] = {
+            "Stage": "上半年", "Current": "2025-01-01 至 2025-06-30", "Prior": "2024-01-01 至 2024-06-30",
+            "Currency": "CNY", "Highlights": 0, "Rows": [row],
+        }
+        validator.validate(brief)
+        row["Anchors"][1] = row["Anchors"][0]
+        self.assertFalse(validator.is_valid(brief))
+        row["Anchors"].pop()
+        self.assertFalse(validator.is_valid(brief))
+
     def test_actual_cli_success_and_failure_match_response_schema(self) -> None:
         validator = Draft202012Validator(self.schemas["tool-response.schema.json"], registry=self.registry)
         for raw in ((ROOT / "contracts/fixtures/tool_metrics_sample.json").read_bytes(), b"{}\n"):

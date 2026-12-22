@@ -40,7 +40,9 @@
 
 七条原文命中不等于七个完整解释。同比变化无法直接解释净利润与经营现金流的全部差额。以上样本参与了规则调整，不能当成独立准确率测试。首轮记录 filings.json，最终接口记录 filings-final.json，逐条引文与摘要见 filings-replay.json，均在 artifacts/phase5-online。
 
-## 本机维护
+## 当时的本机维护方式
+
+新版统一管理公告进程，请优先参照[当前启动与恢复指南](local-services-and-search.md)。以下保留当时的验收环境说明。
 
 运行 python scripts/history_services.py status 检查 Docker、运行时和执行后端。公告处理进程位于宿主机，独立于 Docker。此次已启动，未注册开机自启。重启电脑后，先确认 Docker 和服务恢复，再检查是否已有同目录处理进程，避免重复启动。
 

@@ -129,6 +129,11 @@ func TestInvestigationRegistryFreezesServerOwnedParentAndRejectsMismatches(t *te
 // the real taskstore, under an isolated deployment with no external sends.
 func seedReportBoundInvestigation(t *testing.T, ctx context.Context, r *Runtime, owner string, evidenceRaw []byte) taskstore.Run {
 	t.Helper()
+	return seedReportBoundVersion(t, ctx, r, owner, evidenceRaw, research28Prompt)
+}
+
+func seedReportBoundVersion(t *testing.T, ctx context.Context, r *Runtime, owner string, evidenceRaw []byte, prompt string) taskstore.Run {
+	t.Helper()
 	check := func(err error) {
 		t.Helper()
 		if err != nil {
@@ -160,7 +165,7 @@ func seedReportBoundInvestigation(t *testing.T, ctx context.Context, r *Runtime,
 	image := "sha256:" + strings.Repeat("f", 64)
 	pins := taskstore.VersionPins{WorkerImage: image, ToolImage: image, InputContract: taskstore.HistoryContract,
 		AnalysisVersion: "history-analysis.1.0", MappingVersion: "controlled-mapping.1", WorkflowVersion: research28Workflow,
-		PromptVersion: research28Prompt, RulesVersion: "history-demo.1.0", RuntimeVersion: "controlled-runtime.1", ModelName: "controlled"}
+		PromptVersion: prompt, RulesVersion: "history-demo.1.0", RuntimeVersion: "controlled-runtime.1", ModelName: "controlled"}
 	check(r.tasks.PinVersions(ctx, a.ID, a.Token, pins))
 	check(r.tasks.PrepareWorker(ctx, a.ID, a.Token, "synthetic-reading5-worker", image))
 	check(r.tasks.ConfirmWorker(ctx, a.ID, a.Token, "synthetic-reading5-container"))
@@ -184,6 +189,7 @@ func seedReportBoundInvestigation(t *testing.T, ctx context.Context, r *Runtime,
 	body["company"] = map[string]any{"market": market, "code": code, "exchange": identity["exchange"],
 		"name": identity["company"], "source_company_id": identity["source_company_id"]}
 	body["metadata"].(map[string]any)["run_id"] = parent.ID
+	body["metadata"].(map[string]any)["prompt_version"] = prompt
 	body["reading"].(map[string]any)["snapshot_hash"] = snapRef.SHA256
 	rule := body["rules"].([]any)[2].(map[string]any)
 	rule["state"] = "triggered"
@@ -208,6 +214,12 @@ func seedReportBoundInvestigation(t *testing.T, ctx context.Context, r *Runtime,
 }
 
 func TestPGReportBoundInvestigationAdmission(t *testing.T) {
+	for _, prompt := range []string{"research-nodes.3.2", research28Prompt} {
+		t.Run(prompt, func(t *testing.T) { checkReportBoundInvestigationAdmission(t, prompt) })
+	}
+}
+
+func checkReportBoundInvestigationAdmission(t *testing.T, prompt string) {
 	ctx, r, old := regressionRuntime(t)
 	err := r.tasks.FinishAttempt(ctx, old.ID, old.Token, taskstore.ExitProof{ContainerID: "regression-worker-no-container",
 		WorkerExited: true, WorkerRemoved: true, ExitedAt: time.Now().UTC(), ExitCode: 1}, "failed")
@@ -225,7 +237,7 @@ func TestPGReportBoundInvestigationAdmission(t *testing.T) {
 		t.Fatal(err)
 	}
 	owner := old.Run.OwnerID
-	parent := seedReportBoundInvestigation(t, ctx, r, owner, raw)
+	parent := seedReportBoundVersion(t, ctx, r, owner, raw, prompt)
 	store := controlStore{apiStore: apiStore{tasks: r.tasks, files: r.files}, runtime: r}
 	in := taskapi.InvestigationSubmit{RequestKey: "scoped-start", QuestionID: taskapi.CashflowInvestigationQuestion}
 	if _, disabled, err := store.StartInvestigation(ctx, owner, parent.ID, in); err != nil || disabled.Reason != "investigation_disabled" {

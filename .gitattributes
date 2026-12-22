@@ -2,6 +2,8 @@
 # Keep LF in the repository and in the working tree so Windows checkouts do not
 # silently change those hashes.
 * text=auto eol=lf
+# Keep Windows launchers in the native command interpreter format on checkout.
+*.cmd text eol=crlf
 
 # Explicit binary types (never subject to line-ending conversion).
 *.png binary

@@ -135,7 +135,7 @@ func (s controlStore) prepareReportInvestigation(ctx context.Context, run taskst
 	if !ready || runtime.historyFiles == nil {
 		return unavailableInvestigation("runtime_not_ready"), nil, nil
 	}
-	if run.Status != "succeeded" || !research28Run(run) || run.VersionPins.PromptVersion != research28Prompt || run.ReportRef == "" {
+	if run.Status != "succeeded" || !research28Run(run) || (run.VersionPins.PromptVersion != research28Prompt && run.VersionPins.PromptVersion != "research-nodes.3.2") || run.ReportRef == "" {
 		return unavailableInvestigation("parent_not_eligible"), nil, nil
 	}
 	published, err := s.tasks.GetReport(ctx, run.OwnerID, run.ID)

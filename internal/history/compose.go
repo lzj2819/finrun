@@ -69,7 +69,10 @@ func ComposeAnalysis(e *Envelope, identity []byte) ([]byte, error) {
 		if err != nil {
 			return nil, err
 		}
-		source := decodeSource(body)
+		source, err := profileObject(raw, body)
+		if err != nil {
+			return nil, err
+		}
 		ref = raw.SHA256
 		if c.Market == "HK" {
 			rows := list(dict(source["result"])["data"])

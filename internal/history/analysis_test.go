@@ -48,6 +48,7 @@ func TestCNHouseConstructionRequiresPolicyV3(t *testing.T) {
 	for _, tc := range []struct{ version, policy, state string }{
 		{"cn-industry-policy.2", CNMetadataPolicy, "unconfirmed"},
 		{"cn-industry-policy.3", CNMetadataPolicyV3, "nonfinancial"},
+		{"cn-industry-policy.4", CNMetadataPolicyV4, "nonfinancial"},
 	} {
 		t.Run(tc.version, func(t *testing.T) {
 			company := Security{Market: "CN", Code: "601668", Exchange: "SH", SectorTemplate: "4",

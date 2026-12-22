@@ -91,11 +91,13 @@ type Dataset struct {
 	Periods        []Period `json:"periods"`
 }
 type RawResponse struct {
-	ID     string `json:"id"`
-	Kind   string `json:"kind"`
-	SHA256 string `json:"sha256"`
-	Bytes  int    `json:"bytes"`
-	Base64 string `json:"body_base64"`
+	ID            string `json:"id"`
+	Kind          string `json:"kind"`
+	SHA256        string `json:"sha256"`
+	Bytes         int    `json:"bytes"`
+	Base64        string `json:"body_base64"`
+	Encoding      string `json:"body_encoding,omitempty"`
+	DecodedSHA256 string `json:"decoded_sha256,omitempty"`
 }
 type Envelope struct {
 	Version       string            `json:"schema_version"`
@@ -284,7 +286,7 @@ func Validate(raw []byte) (*Envelope, error) {
 	ids := map[string]bool{}
 	total := 0
 	for _, r := range env.RawResponses {
-		if r.ID == "" || len(r.ID) > 128 || ids[r.ID] || !digestRE.MatchString(r.SHA256) || r.Bytes < 0 || r.Bytes > MaxRawBytes {
+		if r.Encoding != "" || r.DecodedSHA256 != "" || r.ID == "" || len(r.ID) > 128 || ids[r.ID] || !digestRE.MatchString(r.SHA256) || r.Bytes < 0 || r.Bytes > MaxRawBytes {
 			return nil, errors.New("invalid source identity/size")
 		}
 		ids[r.ID] = true
@@ -306,6 +308,10 @@ func Validate(raw []byte) (*Envelope, error) {
 	}
 	partial := false
 	sourceObjects := map[string]map[string]any{}
+	var hkReports map[string]map[string]any
+	if company.Market == "HK" {
+		hkReports = hkReportList(&env)
+	}
 	for i, p := range env.Dataset.Periods {
 		if !ValidDate(p.End) || (i > 0 && env.Dataset.Periods[i-1].End <= p.End) || p.ReportType == "" || len(p.Fields) != len(FieldTables) {
 			return nil, errors.New("invalid period order/identity/fields")
@@ -359,7 +365,7 @@ func Validate(raw []byte) (*Envelope, error) {
 				}
 				sourceObjects[*f.SourceRef] = source
 			}
-			if !sourceMatches(company, name, table, f, record, source, env.Dataset.MappingVersion) {
+			if !sourceMatches(company, name, table, f, record, source, env.Dataset.MappingVersion, hkReports[p.End], p.ReportType, textValue(originalPeriod["accounting_standard"])) {
 				return nil, fmt.Errorf("history fact is not bound to source: %s/%s", p.End, name)
 			}
 		}

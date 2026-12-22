@@ -8,7 +8,7 @@ const research28Workflow = "finrun-research-agent.2.8"
 // added the interpreter role (附J 解读层, ADR-0033). Legacy reports keep their
 // original schema and replay path. Era history: 3.0 = fairness review grammar
 // (ADR-0031); 2.9 = instant date points (附G #8).
-const research28Prompt = "research-nodes.3.2"
+const research28Prompt = "research-nodes.3.3"
 
 func research28Run(run taskstore.Run) bool {
 	return researchRun(run) && run.VersionPins.WorkflowVersion == research28Workflow

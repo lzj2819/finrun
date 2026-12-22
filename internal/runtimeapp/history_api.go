@@ -15,6 +15,7 @@ import (
 
 // PublicHistory deliberately excludes Base64 bodies and dependency-only periods.
 type publicHistory struct {
+	ResearchMatch    *taskapi.Run          `json:"research_match,omitempty"`
 	QuickEligibility string                `json:"quick_eligibility,omitempty"`
 	DisclosureStatus string                `json:"disclosure_status,omitempty"`
 	Quick            *financialBrief       `json:"quick,omitempty"`
@@ -116,6 +117,13 @@ func (s controlStore) GetHistoryQuery(ctx context.Context, owner, id string) (ta
 			return out, apiError(err)
 		}
 		data := projectHistory(env, in)
+		if s.runtime.cfg.ResearchV28Enabled && !s.runtime.cfg.HistoryLiveValidation {
+			pins := s.runtime.versionsForRun(taskstore.Run{InputContract: taskstore.HistoryContract, PipelineKind: "history_research"})
+			if match, e := s.tasks.MatchingResearch(ctx, owner, id, pins); e == nil {
+				record := apiRun(match)
+				data.ResearchMatch = &record
+			}
+		}
 		if run.Quick() {
 			data.QuickStatus = "unverified"
 			if in.InputHash == env.InputHash && run.ModelBudgetUsed == 0 && run.ModelBudgetLimit == 0 {
@@ -208,7 +216,9 @@ func (s controlStore) ExportHistoryQuery(ctx context.Context, owner, id, format 
 // Never send raw provider errors, URLs, credentials or worker stderr to the browser.
 func publicHistoryFailure(code string) string {
 	switch code {
-	case "DATA_PERIOD_MISMATCH", "SOURCE_RESPONSE_TOO_LARGE", "DATA_SCOPE_UNCONFIRMED", "DATA_IDENTITY_MISMATCH", "HISTORY_STORAGE_FULL", "SOURCE_FORMAT_CHANGED":
+	case "DATA_PERIOD_MISMATCH", "SOURCE_RESPONSE_TOO_LARGE", "DATA_SCOPE_UNCONFIRMED", "DATA_IDENTITY_MISMATCH", "HISTORY_STORAGE_FULL", "SOURCE_FORMAT_CHANGED",
+		"HISTORY_PERIOD_UNCONFIRMED", "DATA_VERSION_AMBIGUOUS", "REVISION_DATA_UNCONFIRMED", "LATEST_DATA_PENDING", "HISTORY_NOT_FOUND",
+		"SOURCE_RATE_LIMITED", "SOURCE_ACCESS_DENIED", "SOURCE_TRANSPORT_FAILED", "SOURCE_TIMEOUT":
 		return code
 	}
 	return ""

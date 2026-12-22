@@ -397,7 +397,7 @@
           "const": "history-metadata.1.0"
         },
         "policy_version": {
-          "enum": ["history-identity-fiscal.1", "history-identity-fiscal.2", "history-identity-fiscal.3"]
+          "enum": ["history-identity-fiscal.1", "history-identity-fiscal.2", "history-identity-fiscal.3", "history-identity-fiscal.4"]
         },
         "history_input_hash": {
           "type": "string",
@@ -535,7 +535,16 @@
           "sha256",
           "bytes",
           "body_base64"
-        ]
+        ],
+        "properties": {
+          "body_encoding": {"const": "gzip"},
+          "decoded_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+        },
+        "if": {"anyOf": [{"required": ["body_encoding"]}, {"required": ["decoded_sha256"]}]},
+        "then": {
+          "required": ["body_encoding", "decoded_sha256"],
+          "properties": {"kind": {"const": "sec_profile"}}
+        }
       }
     },
     "request_count": {

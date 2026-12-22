@@ -2,23 +2,35 @@
 
 面向沪深、港股、美股非金融公司的本地财报研究项目。Go 管理任务、预算、隔离执行与持久化；Python 获取和标准化财务数据、运行 Planner → Analyst → Reviewer → Interpreter，并由程序生成可核对的报告。
 
-当前生产链为 **3.2 / reading-policy 5.0**，使用 Planner、Analyst、Reviewer、Interpreter 四角色；Interpreter 只选择程序生成的关系，不能自由书写派生数值。reading5提供论证式主旨、关键发现、同源指标/图表和证据manifest。每个 history research run 最多 7 次发送预留、15 分钟活动预算。当前实施状态和验证边界以 [STATUS](docs/STATUS.md) 与 [VALIDATION](docs/VALIDATION.md) 为准。应用入口为 [本机生产网页](http://127.0.0.1:8080/)，历史真实只读演示及原始工件已按 [归档说明](docs/ARCHIVE.md) 移到项目外保存。
+当前手动深度研究使用 **3.3 / reading-policy 5.0**。规划、分析、审查、解读四个角色分工，程序根据审核通过的事实计算差额并保留依据。开始前可选 4、5 或 7 次发送上限，打开已有报告不另发请求。具体操作和限制见[深度研究与模型用量](docs/implementation/deep-research-quality.md)。当前实施状态和验证边界以 [STATUS](docs/STATUS.md) 与 [VALIDATION](docs/VALIDATION.md) 为准。应用入口为 [本机生产网页](http://127.0.0.1:8080/)，历史真实只读演示及原始工件已按 [归档说明](docs/ARCHIVE.md) 移到项目外保存。
 
-## 五阶段核心功能
+## 日常启动与查公司
 
-在工作台输入证券代码，打开公司页。可按财期重看历史版本，核对报告依据，按需创建深度研究或关注公司。深度研究及订阅依部署配置可能产生费用。
+Windows 已完成[首次配置](docs/SETUP.md)后，双击根目录的 **FinRun.cmd** 即可恢复服务并打开工作台。日常管理可双击“检查 FinRun.cmd”“停止 FinRun.cmd”“重启 FinRun.cmd”或“更新 FinRun.cmd”。见[本机服务管理与搜索](docs/implementation/local-services-and-search.md)。
 
-**适用范围和限制**　公告自动摘录目前仅支持符合条件的沪深公司，需另行启动宿主公告进程。无法确认行业或不符合分析资格时仅展示数据。既往在线验证中 09988 有期间冲突，JPM 响应超过上限。真实模型增益、跨披露期自动更新和人工阅读效率尚未完成本轮验收。旧实验报告 ZIP 仍有压缩字节差异。详见[验收记录](docs/VALIDATION.md)和[公开样本复验](docs/SETUP.md#公开样本复验)。
+## 从查公司到核对公告
+
+在工作台输入公司简称、拼音首字母、英文名称或证券代码，从候选中选择市场与证券。可按财期重看历史版本，核对报告依据，按需创建深度研究或关注公司。深度研究及订阅依部署配置可能产生费用。
+
+| 需要做什么 | 从哪里开始 | 使用边界 |
+| --- | --- | --- |
+| [启动工作台、查公司](docs/implementation/local-services-and-search.md) | 搜中文名、英文名、拼音首字母或证券代码，确认市场后打开公司页 | 证券目录不可用时仍可输入代码 |
+| [核对财期与来源](docs/implementation/market-source-reliability.md) | 展开原始财务数据，查看截止日、原币和缺失原因 | 金融企业或行业未确认时只展示数据 |
+| [读懂财务变化](docs/implementation/report-analysis-depth.md) | 生成基础速读，查看同期对比、利润拆分和现金流缺口 | 期间或口径不可比时保留缺失原因 |
+| [进一步研究](docs/implementation/deep-research-quality.md) | 先查已有报告，需要新研究时选择 4、5 或 7 次发送上限 | 上限按单次任务计算，不能保证成稿或固定费用 |
+| [查阅同期公告](docs/implementation/disclosure-quality.md) | 核对公司原话和金额各自的 PDF 页码，查看仍待核实的问题 | 需启用公告进程，仅覆盖具备可核实来源的沪深非金融公司 |
+
+**验证范围**　港股 09988 的财期核验与美股 JPM 的大响应读取已经修复并完成复测。JPM 作为金融企业只展示数据。真实模型仅做了有限样本验证，跨披露期自动更新和人工阅读效率仍需长期观察。旧实验报告 ZIP 仍有压缩字节差异。详见[验收记录](docs/VALIDATION.md)和[公开样本复验](docs/SETUP.md#公开样本复验)。
 
 ## 快速阅读与公告核查
 
-从公司页选择“生成基础速读”，只取数和计算指标。已有速读可直接重开。符合条件的沪深非金融公司在启用原文准备队列后可选择“查阅同期公告（不调用模型）”。页面把公司说明、程序计算和待核实问题分开。深度研究和订阅沿用原有模型策略。详见[速读操作](docs/implementation/quick-phase4-20261214.md)、[原文核查与运行限制](docs/implementation/disclosure-phase5-20261214.md)和[最新验收与本机维护](docs/implementation/phase5-acceptance-20261215.md)。
+从公司页选择“生成基础速读”，只取数和计算指标。已有速读可直接重开。符合条件的沪深非金融公司在启用原文准备队列后可选择“查阅同期公告（不调用模型）”。新版分别标注公司说明和金额行的 PDF 页码，区分单季与累计同比，并列出缺少证据的问题。具体操作见[公告核查与证据质量](docs/implementation/disclosure-quality.md)。手动深度研究可设置发送上限。订阅仍沿用原有模型策略。速读与支持新版阅读的深度报告可以同时核对本期与上年同期，区分归母盈亏、毛利率、经营现金流和最近单季变化。详见[财务分析与样本解读](docs/implementation/report-analysis-depth.md)、[速读操作](docs/implementation/quick-phase4-20261214.md)、[原文核查与运行限制](docs/implementation/disclosure-phase5-20261214.md)和[历史验收与本机维护](docs/implementation/phase5-acceptance-20261215.md)。
 
 ## 能展示什么
 
 - 冻结输入、原币、严格累计/TTM/同比与 unknown，不补零、不猜财年。
 - 模型选择合法结构，程序核验数值、证据、逐题覆盖及父稿；Reviewer 只输出审查决定。
-- 每个 history research run 最多 7 次发送预留、15 分钟活动预算；暂停/恢复累计计数，未知模型结果不自动重发。
+- 手动深度研究默认预留上限 7 次，活动时间上限 15 分钟。暂停后恢复继续累计，结果未知不自动重发。
 - 不可变 JSON/Markdown 工件、owner/run 隔离、检查点与关联重试；新版网页、Markdown 和带图 ZIP 同源。
 - 订阅监测保留独立固定版本与去重/基准事务；不将其误称为当前四角色报告链。
 
@@ -36,7 +48,9 @@
 
 **首次 clone 请先阅读 [从零配置与运行](docs/SETUP.md)**：本仓库不含 Docker 镜像、离线 wheel 缓存、Go 工具链与私有配置，需要按文档顺序联网准备后才能启动 8080 应用。
 
-在仓库根目录 PowerShell 执行：
+新克隆的仓库请先按[公开样本复验](docs/SETUP.md#公开样本复验)验证五个优先级。完整回归还需要本地保存的历史样本。缺少这些文件时，8 个既有 Go 测试和部分 Python 测试无法完成。应用启动和公开样本检查不依赖这些归档。
+
+已有开发依赖与历史样本时，在仓库根目录使用 PowerShell 执行以下命令。
 
 ```powershell
 ./scripts/bootstrap-go.ps1

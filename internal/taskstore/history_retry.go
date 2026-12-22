@@ -86,7 +86,7 @@ func (s *Store) RetryHistory(ctx context.Context, owner, parent, key string) (Ru
 	if err != nil {
 		return Run{}, false, err
 	}
-	request := HistoryRequest{Market: old.Market, Code: old.CompanyCode, QueryID: parent}
+	request := HistoryRequest{Market: old.Market, Code: old.CompanyCode, QueryID: parent, ModelLimit: oldRequest.ModelLimit}
 	if oldRequest.InvestigationInputRef != nil {
 		request = HistoryRequest{Market: old.Market, Code: old.CompanyCode,
 			InvestigationInputRef: oldRequest.InvestigationInputRef, InvestigationSourceMode: old.SourceMode,
@@ -97,6 +97,9 @@ func (s *Store) RetryHistory(ctx context.Context, owner, parent, key string) (Ru
 	}
 	rawRequest, _ := json.Marshal(request)
 	researchBudget := BudgetFor("history_research")
+	if old.ModelBudgetLimit == 4 || old.ModelBudgetLimit == 5 {
+		researchBudget.ModelSends = old.ModelBudgetLimit
+	}
 	if request.InvestigationInputRef != nil {
 		researchBudget = BudgetFor("history_investigation")
 	}

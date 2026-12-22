@@ -164,6 +164,52 @@ class InterpretationContractTests(unittest.TestCase):
         checked = validate_interpretation(legacy, session, plan, findings)
         self.assertEqual(checked.schema_version, 'research-interpret.1')
 
+    def test_interpreter_second_attempt_must_use_bound_repair_context(self):
+        from finrun_agent.research_v28.prompts import build_node_request
+        session, plan, findings, contract, source = interpreter_case()
+        ctx = source['context']
+
+        def bind(step):
+            ctx['model_step'] = source['model_step'] = step
+            source['input_hash'] = review_request_hash(session.context.binding, ctx['request'],
+                                                       ctx['node_refs'], ctx['tool_refs'])
+
+        bind('r_interpreter_2')
+        with self.assertRaisesRegex(AgentError, 'RESEARCH_MODEL_CONTEXT_MISMATCH'):
+            compile_interpretations(item_value(contract), session, plan, findings, source)
+        ctx['request'] = build_node_request('interpreter', model='deepseek-flash', context=session.context,
+                                            tool_session=session, plan=plan, findings=findings.model_dump(mode='json'),
+                                            repair_error=ContractError('RESEARCH_INTERPRET_REJECTED'))
+        bind('r_interpreter_2')
+        doc = compile_interpretations(item_value(contract), session, plan, findings, source)
+        self.assertEqual(doc.source.model_step, 'r_interpreter_2')
+        for step in ('r_interpreter_1', 'r_interpreter_3'):
+            bind(step)
+            with self.assertRaisesRegex(AgentError, 'RESEARCH_MODEL_CONTEXT_MISMATCH'):
+                compile_interpretations(item_value(contract), session, plan, findings, source)
+
+    def test_financial_checks_only_use_compatible_statements(self):
+        from finrun_agent.research_v28.interpreter import _financial_checks
+        amounts = {'operating_cash_flow_ttm': '300000000', 'net_profit_ttm': '200000000',
+                   'parent_net_profit_ttm': '240000000', 'monetary_funds': '910000000',
+                   'short_term_borrowings': '450000000', 'noncurrent_liabilities_due_one_year': '500000000'}
+        facts = {k: dict(metric_ref='2025-12-31:' + k, period_end='2025-12-31', state='available',
+                         currency='CNY', unit='native_currency_unit', value_decimal=v, reason=None,
+                         formula_id='history-metrics.1.0:' + k) for k, v in amounts.items()}
+        statements = {k: dict(statement_id='s_' + k, fact_ids=[k]) for k in amounts}
+
+        def checks():
+            return {r['kind']: r['observation'] for r in _financial_checks(statements, facts)}
+
+        self.assertIn('前者减后者为1.00亿元', checks()['rolling_cash_gap'])
+        self.assertIn('前者减后者为-0.40亿元', checks()['profit_attribution'])
+        self.assertIn('为-0.40亿元', checks()['near_term_debt'])
+        facts['monetary_funds']['state'] = 'unknown'
+        facts['net_profit_ttm']['currency'] = 'USD'
+        self.assertEqual(checks(), {})
+        facts['net_profit_ttm'].update(currency='CNY', period_end='2024-12-31')
+        self.assertEqual(checks(), {})
+
     def test_dispatch_tampering_is_infrastructure_failure(self):
         session, plan, findings, contract, dispatch = interpreter_case()
         tampered = deepcopy(dispatch)

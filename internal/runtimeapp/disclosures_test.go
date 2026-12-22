@@ -53,6 +53,11 @@ func TestDisclosureOverlay(t *testing.T) {
 
 func TestSameStageBoundaries(t *testing.T) {
 	var p history.AnalysisInput
+	p.HistoryHash = strings.Repeat("a", 64)
+	p.Eligibility.State = "nonfinancial"
+	p.DisplayPeriods = []string{"2026-09-30", "2025-09-30"}
+	ref := strings.Repeat("c", 64)
+	p.SourceRegistry = map[string]history.SourceRecord{ref: {SHA256: ref}}
 	p.Company.Market = "CN"
 	currency := "CNY"
 	for i, end := range []string{"2026-09-30", "2025-09-30"} {
@@ -64,26 +69,32 @@ func TestSameStageBoundaries(t *testing.T) {
 			if name == "accounts_receivable" {
 				basis = "instant"
 			}
-			period.Fields[name] = history.Fact{End: end, Value: &amount, Currency: &currency, Start: &start, AmountUnit: "native_currency_unit"}
-			period.Plans[name] = history.FactPlan{State: "verified", Calendar: "calendar:12-31", Scope: "consolidated", Definition: name, Standard: "cn", Stage: "Q3", FiscalYear: 2026 - i, Basis: basis, EvidenceID: end + name}
+			period.Fields[name] = history.Fact{End: end, Value: &amount, Currency: &currency, Start: &start, Basis: "duration", SourceRef: &ref, AmountUnit: "native_currency_unit"}
+			if basis == "instant" {
+				f := period.Fields[name]
+				f.Start = nil
+				f.Basis = "instant"
+				period.Fields[name] = f
+			}
+			period.Plans[name] = history.FactPlan{State: "verified", Calendar: "calendar:12-31", Scope: "consolidated", Definition: name, Standard: "cn", Stage: "Q3", FiscalYear: 2026 - i, Basis: basis, FiscalStart: start, EvidenceID: "field:" + p.HistoryHash + ":" + end + ":" + name}
 		}
 		p.Periods = append(p.Periods, period)
 	}
-	b := financialBrief{}
-	b.workingCapital(p, p.Periods[0])
+	b := financialBrief{Period: p.DisplayPeriods[0]}
+	b.comparePeriods(p)
 	if len(b.Findings) != 2 || !strings.Contains(b.Findings[0].Title, "由盈转亏") || !strings.Contains(b.Findings[1].Text, "15.00 个百分点") {
 		t.Fatal(b.Findings)
 	}
 	currency = "USD"
-	b = financialBrief{}
-	b.workingCapital(p, p.Periods[0])
-	if len(b.Rows) != 0 {
+	b = financialBrief{Period: p.DisplayPeriods[0]}
+	b.comparePeriods(p)
+	if b.Comparison != nil || len(b.Findings) != 0 {
 		t.Fatal("unexpected currency")
 	}
 }
 
 func TestHistoryFailureOnlyPublishesKnownCodes(t *testing.T) {
-	for _, code := range []string{"DATA_PERIOD_MISMATCH", "SOURCE_RESPONSE_TOO_LARGE"} {
+	for _, code := range []string{"DATA_PERIOD_MISMATCH", "SOURCE_RESPONSE_TOO_LARGE", "HISTORY_PERIOD_UNCONFIRMED", "DATA_VERSION_AMBIGUOUS", "LATEST_DATA_PENDING", "SOURCE_RATE_LIMITED"} {
 		if publicHistoryFailure(code) != code {
 			t.Fatal(code)
 		}

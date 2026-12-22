@@ -18,7 +18,7 @@
 | 私有配置 `.env`、`.env.sec.local`、`.cache/history-services.json` | **否** | 需自行生成，绝不提交 |
 | 验证工件与测试夹具 `artifacts/` | **否** | 运行时会自动创建输出目录；全量回归需另备夹具 |
 
-**重要**：`status` 命令只读取 `.cache/history-services.json` 的配置标志，不做健康探测（`scripts/history_services.py:159`）。判断服务是否真的起来要访问 `/healthz`。
+**已有部署**可以直接双击根目录的 FinRun.cmd 或运行 `python scripts/history_services.py start --pretty`。已有配置会被复用，真实模型和已启用的订阅设置保持不变。详见[服务管理及公司搜索](implementation/local-services-and-search.md)。
 
 ## 2. 前置条件
 
@@ -90,18 +90,9 @@ python scripts/history_services.py status
 python scripts/history_services.py start --data-image <data-image-id> --worker-image <agent-image-id> --runtime-image <runtime-image-id> --model-mode mock
 ```
 
-已有配置时，`status` 用 2 秒连接超时检查配置中的本机 `/healthz`，不启动或重启容器。只有运行时已就绪且执行后端可用时才返回 `ready: true`。脚本正常结束表示完成检查，自动化应读取 JSON 的 `state` 和 `ready`。
+首次启动也可以自动选取源码一致且镜像在本机存在的成功构建记录。未找到时需要显式指定镜像。需要公告核查时，准备宿主侧 PyMuPDF 等[公告依赖](implementation/cashflow-investigation-guide.md)，在首次 start 或后续 restart 时加入 `--enable-filings` 使用默认独立目录。已有自定义目录的配置沿用原路径。
 
-| state | 含义 |
-| --- | --- |
-| ready | 本机运行时和执行后端都可用，未检查外部数据源或模型账户 |
-| degraded | 网页运行时已就绪，执行后端不可用，可尝试回看已有报告 |
-| not_ready | 运行时尚未完成恢复或返回 503 |
-| unreachable | 健康检查连接失败或超时，先检查 Docker Desktop 和容器是否运行 |
-| invalid_health | 状态码或响应内容不符合健康检查约定 |
-| cleaned | 已清理的部署，不再探测 |
-
-首次使用还没有配置时会返回 `HISTORY_CONFIG_MISSING`。已有配置但服务不可达时，请先排查原部署，避免直接新建服务覆盖配置。
+`status` 返回实际的本机服务状态。未配置时为 unconfigured，已停止为 stopped，已清理为 cleaned。就绪时还需查看公告、目录及版本警告。自动化请使用 JSON 中的 ready 和 fully_ready，人工检查可加 `--pretty`。状态检查不调用模型。
 
 `start` 会创建项目网络、3 个命名卷、PostgreSQL、finance-data 与 Runtime 容器，并轮询 PG 与 `/healthz`；只有 Runtime 把 `127.0.0.1:8080` 暴露到宿主。启动后验证：
 
@@ -109,7 +100,7 @@ python scripts/history_services.py start --data-image <data-image-id> --worker-i
 curl http://127.0.0.1:8080/healthz
 ```
 
-浏览器打开 `http://127.0.0.1:8080/`，`GET /v1/me` 会自动建立本机会话，无需登录。停止用 `cleanup`（保留数据库、报告与缓存卷），重启用 `restart`（先 `status`）。
+浏览器打开 `http://127.0.0.1:8080/`，`GET /v1/me` 会自动建立本机会话，无需登录。日常停止用 `stop`，重启用 `restart`，操作前可通过 `status` 检查。只有需要移除本部署的容器和网络时才使用 `cleanup`，保留数据库、报告与缓存卷。
 
 `--model-mode live` 需要有效模型配置；提交研究会访问外部数据源并调用模型，不能用生产任务代替离线演示或独立验收。
 
@@ -138,8 +129,11 @@ python -m unittest discover -s tests/python -p 'test_*.py'
 ```powershell
 ./scripts/go.ps1 build ./...
 ./scripts/go.ps1 vet ./...
-./scripts/go.ps1 test -count=1 -run '^(TestCompany|TestBriefReader5|TestBriefComparison|TestBriefCashflow|TestQuick|TestDisclosureOverlay|TestSameStage|TestHistoryFailure|TestResearchSummary)' ./internal/runtimeapp
-python -B -m unittest discover -s tests/python -p 'test_disclosure_notes.py'
+./scripts/go.ps1 test -count=1 -run '^(TestCompany|TestBriefReader5|TestBriefComparison|TestBriefCashflow|TestQuick|TestDisclosureOverlay|TestSameStage|TestHistoryFailure|TestResearchSummary|TestDirectory|TestEarningsBridge|TestProfitTransitions|TestComparisonRejects|TestCashGap|TestWeeklyAndUnmatched|TestNoGrowthSpeed|TestResearchValue|TestDisclosureVerification|TestVerifiedDisclosure|TestCompressedProfile|TestNonCalendarHK|TestCNVerifiedIndustry|TestResearchBudgetRejects)' ./internal/history ./internal/runtimeapp ./internal/taskstore
+python -X utf8 -B -m unittest discover -s tests/python -p 'test_disclosure*.py'
+python -X utf8 -B -m unittest discover -s tests/python -p 'test_history_control.py'
+python -X utf8 -B -m unittest discover -s tests/python -p 'test_history_source_boundaries.py'
+python -X utf8 -B -m unittest discover -s tests/python -p 'test_research28_budget.py'
 node scripts/check_research_workspace.cjs
 node scripts/check_company_workspace.cjs
 node scripts/check_cashflow_investigation_browser.cjs

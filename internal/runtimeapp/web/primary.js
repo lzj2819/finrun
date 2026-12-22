@@ -30,6 +30,8 @@ function showPrimaryPage(page) {
   if (!FINRUN_HISTORY_PRIMARY || !state.user) return;
   if (primaryPages.current===page) return;
   const previous=primaryPages.current;
+  // A delayed hashchange can arrive after the next search has already opened.
+  if(previous==="research")companySearch.close();
   closeEvidenceDrawer();
   if(primaryRunID(page)&&previous==="research")primaryPages.researchScroll=window.scrollY;
   stopPrimaryPolling();
@@ -127,15 +129,115 @@ if (FINRUN_HISTORY_PRIMARY) {
   window.dispatchEvent(new Event("finrun-primary-ready"));
 }
 
-$("primary-research-form").addEventListener("submit",event=>{
- event.preventDefault();
- if(!FINRUN_HISTORY_PRIMARY)return;
- const market=$("primary-market").value,code=$("primary-code").value.trim().toUpperCase();
- if(!companyRoute.test("company/"+market+"/"+code)){
-  message("history-study-message","请检查证券代码。",true);return;
+// Directory matches are navigation hints. The selected market/code still goes through
+// the ordinary company route and all report identities come from verified snapshots.
+const companySearch = (() => {
+ const input=$("primary-code"),market=$("primary-market"),form=$("primary-research-form");
+ const panel=node("div",null,"company-results"),list=node("div"),note=node("p",null,"fine-print");
+ list.id="company-matches";list.setAttribute("role","listbox");list.setAttribute("aria-label","匹配公司");
+ note.setAttribute("role","status");panel.append(list,note);panel.hidden=true;
+ form.nextElementSibling.after(panel);
+ const labels={CN:"沪深",HK:"港股",US:"美股"};
+ const aliases={AAPL:"苹果 苹果公司",MSFT:"微软",GOOGL:"谷歌",GOOG:"谷歌",NVDA:"英伟达",
+  TSLA:"特斯拉",AMZN:"亚马逊",META:"脸书",BABA:"阿里巴巴",PDD:"拼多多",JD:"京东",
+  BIDU:"百度",JPM:"摩根大通",NFLX:"奈飞",AMD:"超微半导体",TSM:"台积电",BILI:"哔哩哔哩"};
+ const normalize=s=>s.normalize("NFKC").toUpperCase().replace(/\s+/g,"");
+ let pending,items=[],issues=[],matches=[],active=-1,revision=0,composing=false;
+ function directory(){
+  if(!pending)pending=fetch("/companies.json",{cache:"no-store",redirect:"error"})
+    .then(r=>r.ok?r.json():{}).catch(()=>({})).then(data=>{
+     const index=[],warnings=[];
+     for(const key of Object.keys(labels)){
+      const part=data?.[key];
+      if(!Array.isArray(part?.rows)||!part.rows.length){warnings.push(labels[key]+"目录不可用");continue;}
+      if(Date.now()/1000-part.updated>604800)warnings.push(labels[key]+"使用缓存目录");
+      for(const row of part.rows){
+       if(!Array.isArray(row))continue;
+       const [code,name,py]=row;
+       if(typeof code!=="string"||typeof name!=="string"||!companyRoute.test("company/"+key+"/"+code))continue;
+       index.push({market:key,code,name,keys:[name,py,key==="US"&&Object.hasOwn(aliases,code)?aliases[code]:""]
+        .filter(v=>typeof v==="string"&&v).map(normalize)});
+      }
+     }
+     items=index;issues=warnings;
+     if(!index.length)pending=null;
+    });
+  return pending;
  }
- openCompany(market,code);
-});
+ function close(){
+  revision++;panel.hidden=true;active=-1;matches=[];list.replaceChildren();
+  input.setAttribute("aria-expanded","false");input.removeAttribute("aria-activedescendant");
+ }
+ function choose(item){
+  close();input.value=item.code;
+  openCompany(item.market,item.code);
+ }
+ function direct(q){
+  const m=market.value;
+  if((m==="ALL"||m==="CN")&&/^(SH|SZ)?\d{6}(\.SH|\.SZ)?$/.test(q))return {market:"CN",code:q};
+  if((m==="ALL"||m==="HK")&&/^\d{1,5}(\.HK)?$/.test(q))return {market:"HK",code:q.replace(/\.HK$/,"").padStart(5,"0")};
+  if((m==="ALL"||m==="US")&&/^[A-Z][A-Z0-9.-]{0,14}$/.test(q))return {market:"US",code:q};
+ }
+ function rank(q){
+  const found=[];
+  for(const item of items){
+   if(market.value!=="ALL"&&item.market!==market.value)continue;
+   let score=item.code===q?0:item.code.startsWith(q)?3:9;
+   for(const k of item.keys){
+    if(k===q)score=Math.min(score,1);
+    else if(k.startsWith(q))score=Math.min(score,2);
+    else if(k.includes(q))score=Math.min(score,4);
+   }
+   if(score<9)found.push({...item,score});
+  }
+  return found.sort((a,b)=>a.score-b.score||a.name.length-b.name.length||a.code.localeCompare(b.code)).slice(0,8);
+ }
+ async function show(submit=false){
+  const q=normalize(input.value),code=direct(q);
+  const selected=matches[active];
+  close();message("history-study-message","",false);
+  if(!q||composing||!FINRUN_HISTORY_PRIMARY)return;
+  if(submit&&selected)return choose(selected);
+  if(submit&&code&&(code.market!=="US"||q.endsWith(".US")))return choose(code);
+  const id=revision;
+  panel.hidden=false;note.textContent="正在读取本机证券目录…";
+  await directory();
+  if(id!==revision||primaryPages.current!=="research")return;
+  matches=rank(q);
+  if(submit){
+   const exact=matches.filter(x=>x.score<=1);
+   if(exact.length===1)return choose(exact[0]);
+   if(matches.length===1)return choose(matches[0]);
+   if(!matches.length&&code&&!/\s/.test(input.value.trim()))return choose(code);
+  }
+  matches.forEach((item,i)=>{
+   const option=node("div",null,"company-match");
+   option.id="company-option-"+i;option.setAttribute("role","option");option.setAttribute("aria-selected","false");
+   option.append(node("strong",item.name),node("span",labels[item.market]),node("code",item.code));
+   option.addEventListener("mousedown",e=>e.preventDefault());
+   option.addEventListener("click",()=>choose(item));list.append(option);
+  });
+  input.setAttribute("aria-expanded",String(!!matches.length));
+  note.textContent=[matches.length?"选择公司进入工作台，或用 ↑ ↓ 选择、回车打开。":"未找到匹配公司。请调整市场或直接输入证券代码。",...issues].join(" ");
+ }
+ input.addEventListener("compositionstart",()=>{composing=true;close();});
+ input.addEventListener("compositionend",()=>{composing=false;show();});
+ input.addEventListener("input",()=>show());
+ market.addEventListener("change",()=>show());
+ input.addEventListener("keydown",e=>{
+  if(e.isComposing||composing)return;
+  if(e.key==="Escape"){close();return;}
+  if(!matches.length||!["ArrowDown","ArrowUp"].includes(e.key))return;
+  e.preventDefault();
+  active=(active<0?(e.key==="ArrowDown"?0:matches.length-1):active+(e.key==="ArrowDown"?1:-1)+matches.length)%matches.length;
+  Array.from(list.children).forEach((el,i)=>el.setAttribute("aria-selected",String(i===active)));
+  const option=list.children[active];input.setAttribute("aria-activedescendant",option.id);
+  option.scrollIntoView({block:"nearest"});
+ });
+ form.addEventListener("submit",e=>{e.preventDefault();if(!composing)show(true);});
+ document.addEventListener("pointerdown",e=>{if(!form.contains(e.target)&&!panel.contains(e.target))close();});
+ return {close,name:(key,code)=>items.find(i=>i.market===key&&i.code===code.split(/\.(?:SH|SZ)$/)[0])?.name};
+})();
 
 
 function companyButton(label,action,style="text-button"){
@@ -221,7 +323,7 @@ function companyPanel(result,code,entries,follows,identity){
  const reports=entries.filter(e=>e.kind==="history_research"&&e.summary&&!e.summary.investigation)
   .sort((a,b)=>(b.summary.period_end||"").localeCompare(a.summary.period_end||""));
  const quick=entries.find(e=>e.quick);
- const latest=reports[0],name=latest?.summary.company_name;
+ const latest=reports[0],name=latest?.summary.company_name||companySearch.name(market,code);
  const title=[name,market,code].filter(Boolean).join(" · ");
  const actions=node("div",null,"report-actions company-actions");
  panel.append(node("h2",title));
@@ -256,7 +358,7 @@ function companyPanel(result,code,entries,follows,identity){
  const research=companyButton(latest?"更新深度研究":"深度研究（调用模型）",async()=>{
   if(historyResearch.busy)return;
   research.disabled=true;
-  try{await submitHistoryResearch({market,code,refresh:!!latest},panel);}
+  try{await chooseResearch({market,code,refresh:!!latest},panel);}
   finally{research.disabled=false;}
  });
  actions.append(research);

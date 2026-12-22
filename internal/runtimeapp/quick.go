@@ -173,7 +173,7 @@ func quickBrief(p history.AnalysisInput, data map[string]any, source string) (*f
 			b.Findings = append(b.Findings, briefFinding{"货币资金低于两项近期债务合计", "报告日货币资金 " + funds.Value + "，短期借款与一年内到期的非流动负债合计 " + quickAmount(amount, "CNY") + "。需另查受限资金、授信及还款安排，不能据此认定违约。", []string{funds.Anchor, short.Anchor, due.Anchor}})
 		}
 	}
-	b.workingCapital(p, current)
+	b.comparePeriods(p)
 	b.trends(p, rows)
 	if len(b.Findings) > 0 {
 		b.Title = b.Findings[0].Title

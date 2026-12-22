@@ -12,7 +12,7 @@ import uuid
 import weakref
 
 from .errors import DataError
-from .history_model import digest, json_bytes, symbol, validate_envelope
+from .history_model import CN_INDUSTRY_POLICY_V2, CN_INDUSTRY_POLICY_V3, digest, json_bytes, symbol, validate_envelope
 from .history_provider import HistoryProvider, replay
 from .sources import utc_now
 from .quota import DirectoryQuota, secure_directory
@@ -134,7 +134,12 @@ class HistoryService:
                 if args['version'] or not args['refresh'] and 0 <= age < TTL_SECONDS:
                     value = json.loads(chosen['path'].read_bytes())
                     replay(value)
-                    return self._view(value, chosen['path'].parent.name, 'explicit_version' if args['version'] else 'hit')
+                    # Old policy snapshots remain explicitly addressable. A new
+                    # query must obtain its own current source-backed decision.
+                    old_policy = market == 'CN' and value['dataset']['company'].get('industry_policy') in (
+                        CN_INDUSTRY_POLICY_V2, CN_INDUSTRY_POLICY_V3)
+                    if args['version'] or not old_policy:
+                        return self._view(value, chosen['path'].parent.name, 'explicit_version' if args['version'] else 'hit')
             try:
                 value = await self.provider.fetch(market, code)
                 replay(value)

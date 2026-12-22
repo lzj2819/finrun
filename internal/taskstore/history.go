@@ -15,12 +15,16 @@ import (
 const HistoryContract = "history.1"
 
 type HistoryRequest struct {
-	Quick   bool   `json:"quick,omitempty"`
-	Market  string `json:"market"`
-	Code    string `json:"code"`
-	Refresh bool   `json:"refresh,omitempty"`
-	Version string `json:"version,omitempty"`
-	QueryID string `json:"query_id,omitempty"`
+	Quick      bool `json:"quick,omitempty"`
+	ModelLimit int  `json:"model_limit,omitempty"`
+	NewStudy   bool `json:"new_study,omitempty"`
+	// Only the runtime can select a compatible workflow for reuse.
+	ReusePins *VersionPins `json:"-"`
+	Market    string       `json:"market"`
+	Code      string       `json:"code"`
+	Refresh   bool         `json:"refresh,omitempty"`
+	Version   string       `json:"version,omitempty"`
+	QueryID   string       `json:"query_id,omitempty"`
 	// InvestigationInputRef 只能由受控 Runtime 入口设置；公共提交结构没有此字段。
 	InvestigationInputRef   *artifacts.Ref       `json:"investigation_input_ref,omitempty"`
 	InvestigationParent     *InvestigationParent `json:"investigation_parent,omitempty"`
@@ -46,6 +50,11 @@ func (p InvestigationParent) valid() bool {
 // against owner-scoped frozen inputs before this call, and retained here.
 func (s *Store) SubmitHistory(ctx context.Context, owner, key, kind string, request HistoryRequest) (Run, bool, error) {
 	if request.Quick && kind != "history_view" || !idPattern.MatchString(owner) || !idPattern.MatchString(key) || (kind != "history_view" && kind != "history_research") {
+		return Run{}, false, ErrInvalid
+	}
+	if (request.ModelLimit != 0 && request.ModelLimit != 4 && request.ModelLimit != 5 && request.ModelLimit != 7) ||
+		(request.NewStudy && request.QueryID == "") ||
+		((request.ModelLimit != 0 || request.NewStudy || request.ReusePins != nil) && (kind != "history_research" || request.InvestigationInputRef != nil)) {
 		return Run{}, false, ErrInvalid
 	}
 	code, err := history.Normalize(request.Market, request.Code)
@@ -106,6 +115,15 @@ func (s *Store) SubmitHistory(ctx context.Context, owner, key, kind string, requ
 	if !errors.Is(err, ErrNotFound) {
 		return Run{}, false, err
 	}
+	if request.ReusePins != nil {
+		existing, err = s.matchResearch(ctx, tx, owner, request)
+		if err == nil {
+			return existing, false, nil
+		}
+		if !errors.Is(err, ErrNotFound) {
+			return Run{}, false, err
+		}
+	}
 	if request.InvestigationParent != nil {
 		existing, err = s.latestInvestigation(ctx, tx, owner, *request.InvestigationParent,
 			request.InvestigationInputRef.SHA256, false)
@@ -128,6 +146,9 @@ func (s *Store) SubmitHistory(ctx context.Context, owner, key, kind string, requ
 		return Run{}, false, err
 	}
 	budget := BudgetFor(kind)
+	if request.ModelLimit != 0 {
+		budget.ModelSends = request.ModelLimit
+	}
 	if request.Quick {
 		budget.ActiveUS = BudgetFor("history_check").ActiveUS
 	}
